@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Change order · Eagle I</title>
+<link rel="icon" href="/lcg-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a08;--card:#15130f;--ink:#f3ecdc;--ink2:#cfc5ae;--ink3:#9a917f;--gold:#d4af61;--gold2:#e8c983;--line:rgba(212,175,97,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,var(--bg) 60%) fixed;color:var(--ink);font:19px/1.55 Inter,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 150px}
+.k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 2px;color:#f6ecd4}
+.sub{color:var(--ink2);font-size:17px}
+.chat{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+.m{max-width:88%;padding:12px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.u{align-self:flex-end;background:linear-gradient(180deg,#3a3020,#2a2317);border:1px solid rgba(232,201,131,.5);border-bottom-right-radius:6px}
+.m.t{align-self:flex-start;color:var(--ink3);background:none;border:0;padding:4px 6px;font-style:italic}
+.pics{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pics img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(11,10,8,0),rgba(11,10,8,.96) 22%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar .in{max-width:680px;margin:0 auto}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-width:0;font:inherit;font-size:18px;color:var(--ink);background:#100e0b;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:none;max-height:180px}
+button,.btn{font:inherit;font-weight:800;font-size:17px;border-radius:14px;padding:12px 16px;min-height:52px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.go{border:0;color:#16130c;background:linear-gradient(180deg,#f2d690 0%,#dab364 45%,#b98d3c 100%)}
+button:disabled{opacity:.55;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tools .btn input{display:none}
+#talk{margin:6px 0 4px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin:16px 0}
+.card h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin:0 0 6px;color:#f6ecd4}
+.card h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.card ul{margin:0;padding-left:22px}
+.urgent{color:#ff9b84;font-weight:800}
+.note{color:var(--ink3);font-size:15px}
+.err{color:#ff9b84}
+.prog{margin:10px 0 0;font-size:15px;color:var(--ink2)}.prog b{color:var(--gold2)}
+.bar-p{height:8px;border-radius:6px;background:#2a241a;overflow:hidden;margin-top:6px}.bar-p i{display:block;height:100%;background:linear-gradient(90deg,#b98d3c,#f2d690)}
+.ph{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.ph h3{margin:0 0 6px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.area{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(212,175,97,.15)}
+.area:first-of-type{border-top:0}.area .n{font-weight:800}.area .n.ok{color:#9be3a1}.area .n.no{color:#ffcf7a}
+.area label.btn{min-height:44px;padding:8px 12px;font-size:16px}
+.ready{outline:3px solid #e8c983;outline-offset:3px}
+@media(max-width:420px){h1{font-size:30px}.m{max-width:94%}}
+.q{border-top:1px solid rgba(212,175,97,.15);padding:10px 0}.q:first-of-type{border-top:0}
+.q .who{font-weight:800}.q .st{font-size:15px;color:var(--ink2)}.q .st b{color:var(--gold2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.acts button,.acts a.btn{min-height:46px;padding:8px 14px;font-size:16px;text-decoration:none}
+.num{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(212,175,97,.18)}.num b{color:#f6ecd4}
+.steps{list-style:none;padding:0;margin:8px 0 0}.steps li{padding:3px 0;color:var(--ink3)}.steps li.on{color:#9be3a1;font-weight:700}.steps li.now{color:var(--gold2);font-weight:800}
+.ok{color:#9be3a1}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">Change order</div>
+  <h1 id="job">Loading…</h1>
+  <div class="sub" id="sub">Reading the job and its signed contract…</div>
+  <div class="ph" id="panel" hidden></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+</main>
+<div class="bar" id="bar" hidden><div class="in">
+  <div id="talk"></div>
+  <div class="row"><textarea id="txt" rows="1" placeholder="Type here…" aria-label="Your answer"></textarea><button class="go" id="send" type="button" aria-label="Send">Send</button></div>
+  <div class="tools"><button type="button" id="mode" hidden>🎙 Talk instead</button><button type="button" class="go" id="okjump" hidden></button></div>
+  <div class="note err" id="msg"></div>
+</div></div>
+<script src="/talk.js"></script>
+<script>
+const TOKEN=(location.pathname.match(/^\/co\/([0-9a-f]{48})/)||[])[1]||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Number(n)<0?'-':'')+'$'+Math.abs(Number(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const day=d=>d?new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):'';
+let S={busy:false,st:null},TALK=null,MODE='type';
+async function api(path,opts){const r=await fetch('/api/crm-public/co/'+TOKEN+path,opts);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error&&d.error.message)||'Something went wrong. Try again.');return d;}
+function bubble(role,text){text=String(text||'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^#{1,4}\s+/gm,'');const d=document.createElement('div');d.className='m '+(role==='user'?'u':role==='thinking'?'t':'a');d.textContent=text;$('chat').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
+const QS={approval:'Waiting for your OK',sent:'Sent: waiting for their price',received:'Price in',rejected:'Not sent'};
+const STEPS=[['approval','You approve it'],['waiting_signature','Sent to the client to sign, and to the office'],['to_invoice','Signed by the client'],['invoiced','Invoiced by the office'],['done','Job updated: value, budget and schedule']];
+function draw(st){
+  S.st=st;const el=$('panel'),d=st.draft||{},co=st.co,qs=st.quotes||[];
+  let h='';
+  if(d.title||d.description||co){h+=`<h3>The change</h3><div><b>${esc((co&&co.title)||d.title||'')}</b></div>${(co&&co.description)||d.description?`<div class="st">${esc((co&&co.description)||d.description)}</div>`:''}${d.location?`<div class="note">Where: ${esc(d.location)}</div>`:''}${d.work_started?'<div class="note err">Work has started: Samantha was told (no work before the client signs).</div>':''}`;}
+  if(qs.length){h+=`<h3 style="margin-top:14px">Quotes</h3>`+qs.map(q=>`<div class="q"><div class="who">${esc(q.vendor)}${q.trade?` · ${esc(q.trade)}`:''}</div><div class="st">${q.status==='received'&&q.amount!=null?`<b>${money(q.amount)}</b> · `:''}${esc(QS[q.status]||q.status)}${q.due&&q.status!=='received'?` · needed by ${esc(day(q.due))}`:''}</div>
+    ${q.status==='approval'?`<details><summary class="note" style="cursor:pointer">Read the email</summary><div class="st" style="white-space:pre-wrap">${esc(q.scope)}${q.specs?'\n\n'+esc(q.specs):''}</div></details><div class="acts"><button class="go" onclick="decide('quote','approve','${q.id}',this)">✓ Approve and send</button><button onclick="decide('quote','reject','${q.id}',this)">Don’t send</button></div>`:''}
+    ${q.reply?`<details><summary class="note" style="cursor:pointer">Their reply</summary><div class="st" style="white-space:pre-wrap">${esc(q.reply)}</div></details>`:''}</div>`).join('');}
+  if(co){const f=co.form||{};
+    h+=`<h3 style="margin-top:14px">Change order #${co.number}</h3>
+    <div class="num"><span>Price change for the client</span><b>${money(co.amount)}</b></div><div class="num"><span>Our cost</span><b>${money(co.cost)}</b></div>
+    <div class="num"><span>Extra working days</span><b>${co.days||0}</b></div>${f.newSum!=null?`<div class="num"><span>New contract sum</span><b>${money(f.newSum)}</b></div>`:''}${f.newFinish?`<div class="num"><span>New finish</span><b>${esc(day(f.newFinish))}</b></div>`:''}
+    <div class="acts"><a class="btn" href="/api/crm-public/co/${TOKEN}/pdf" target="_blank" rel="noopener">📄 See the change order</a></div>`;
+    if(co.stage==='approval'||co.stage==='draft')h+=`<div class="acts"><button class="go ready" onclick="decide('change_order','approve',null,this)">✓ Approve and send</button><button onclick="decide('change_order','reject',null,this)">Not yet</button></div><div class="note">Approve: it goes to ${esc(S.client||'the client')} to sign and to the office to invoice. To change anything, just tell Eagle I.</div>`;
+    const at=STEPS.findIndex(s=>s[0]===co.stage);
+    if(at>0||co.stage==='declined')h+=`<ul class="steps">${STEPS.map((s,i)=>`<li class="${i<at||co.stage==='done'?'on':i===at?'now':''}">${i<at||co.stage==='done'?'✓':i===at?'➜':'○'} ${esc(s[1])}</li>`).join('')}</ul>${co.stage==='waiting_signature'&&co.followups?`<div class="note">${co.followups} reminder${co.followups>1?'s':''} sent to the client.</div>`:''}${co.stage==='declined'?'<div class="note err">The client declined it.</div>':''}`;
+  }
+  el.hidden=!h;el.innerHTML=h;
+  // What's waiting for the PM's OK, one tap away from the bottom of the screen.
+  const waiting=qs.filter(q=>q.status==='approval').length+(co&&(co.stage==='approval'||co.stage==='draft')?1:0);
+  const j=$('okjump');j.hidden=!waiting;j.textContent=`↑ ${waiting} to approve`;j.onclick=()=>el.scrollIntoView({behavior:'smooth'});
+}
+async function decide(what,decision,id,btn){
+  if(what==='change_order'&&decision==='approve'&&!confirm(`Send change order #${S.st.co.number} to ${S.client||'the client'} to sign, and to the office?`))return;
+  if(what==='quote'&&decision==='approve'&&!confirm('Send this quote request?'))return;
+  btn.disabled=true;$('msg').textContent='';
+  try{draw(await api('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({what,decision,id})}));
+    if(what==='change_order'&&decision==='approve')bubble('assistant','Sent. The client gets it to sign (with a reminder each working day until they do), and the office gets it to invoice. Once it’s signed and invoiced, the job’s value, budget and schedule update.');}
+  catch(e){$('msg').textContent=e.message;btn.disabled=false;}
+}
+async function ask(text,voice){
+  if(S.busy)return'';S.busy=true;$('send').disabled=true;$('msg').textContent='';
+  bubble('user',text);const th=bubble('thinking','Eagle I is thinking…');
+  try{const r=await api('/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:!!voice})});th.remove();if(r.reply)bubble('assistant',r.reply);draw(r);return r.reply||'';}
+  catch(e){th.remove();$('msg').textContent=e.message;return'';}
+  finally{S.busy=false;$('send').disabled=false;}
+}
+$('send').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';$('txt').style.height='';ask(t);};
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click();}});
+$('txt').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(180,e.target.scrollHeight)+'px';});
+function setMode(m){
+  MODE=m;const talk=m==='talk'&&EagleTalk.can();
+  $('mode').hidden=!EagleTalk.can();$('mode').textContent=talk?'⌨ Type instead':'🎙 Talk instead';
+  $('talk').hidden=!talk;document.querySelector('.row').hidden=talk;
+  if(talk&&!TALK)TALK=EagleTalk.mount($('talk'),{lang:()=>'en',ask:(t)=>ask(t,true),host:false});
+  if(!talk&&TALK)TALK.stop();
+  try{localStorage.setItem('eu-mode',m);}catch(e){}
+}
+$('mode').onclick=()=>setMode(MODE==='talk'?'type':'talk');
+(async()=>{
+  if(!TOKEN){$('job').textContent='This link isn’t right';return;}
+  try{
+    const d=await api('');S.client=d.client;
+    $('job').textContent=d.job;$('sub').textContent=[d.client,d.contract&&d.contract.sum?'Contract '+money(d.contract.sum):''].filter(Boolean).join(' · ');document.title=`${d.job} · Change order`;
+    if(!d.messages.length)bubble('assistant',d.opener);
+    for(const m of d.messages)bubble(m.role,m.text);
+    draw(d);
+    if(!d.ai)$('msg').textContent='Eagle I’s AI isn’t available right now. Try again in a little while.';
+    $('bar').hidden=false;
+    let m='talk';try{m=localStorage.getItem('eu-mode')||'talk';}catch(e){}
+    setMode(m);
+  }catch(e){$('job').textContent='This link has expired';$('sub').innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+})();
+</script>
+</body>
+</html>

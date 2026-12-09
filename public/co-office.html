@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Change order to invoice · Eagle I</title>
+<link rel="icon" href="/lcg-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a08;--card:#15130f;--ink:#f3ecdc;--ink2:#cfc5ae;--ink3:#9a917f;--gold:#d4af61;--gold2:#e8c983;--line:rgba(212,175,97,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,var(--bg) 60%) fixed;color:var(--ink);font:19px/1.55 Inter,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 150px}
+.k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 2px;color:#f6ecd4}
+.sub{color:var(--ink2);font-size:17px}
+.chat{display:flex;flex-direction:column;gap:12px;margin:20px 0}
+.m{max-width:88%;padding:12px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.u{align-self:flex-end;background:linear-gradient(180deg,#3a3020,#2a2317);border:1px solid rgba(232,201,131,.5);border-bottom-right-radius:6px}
+.m.t{align-self:flex-start;color:var(--ink3);background:none;border:0;padding:4px 6px;font-style:italic}
+.pics{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pics img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(11,10,8,0),rgba(11,10,8,.96) 22%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar .in{max-width:680px;margin:0 auto}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-width:0;font:inherit;font-size:18px;color:var(--ink);background:#100e0b;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:none;max-height:180px}
+button,.btn{font:inherit;font-weight:800;font-size:17px;border-radius:14px;padding:12px 16px;min-height:52px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.go{border:0;color:#16130c;background:linear-gradient(180deg,#f2d690 0%,#dab364 45%,#b98d3c 100%)}
+button:disabled{opacity:.55;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tools .btn input{display:none}
+#talk{margin:6px 0 4px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin:16px 0}
+.card h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin:0 0 6px;color:#f6ecd4}
+.card h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.card ul{margin:0;padding-left:22px}
+.urgent{color:#ff9b84;font-weight:800}
+.note{color:var(--ink3);font-size:15px}
+.err{color:#ff9b84}
+.prog{margin:10px 0 0;font-size:15px;color:var(--ink2)}.prog b{color:var(--gold2)}
+.bar-p{height:8px;border-radius:6px;background:#2a241a;overflow:hidden;margin-top:6px}.bar-p i{display:block;height:100%;background:linear-gradient(90deg,#b98d3c,#f2d690)}
+.ph{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.ph h3{margin:0 0 6px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.area{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(212,175,97,.15)}
+.area:first-of-type{border-top:0}.area .n{font-weight:800}.area .n.ok{color:#9be3a1}.area .n.no{color:#ffcf7a}
+.area label.btn{min-height:44px;padding:8px 12px;font-size:16px}
+.ready{outline:3px solid #e8c983;outline-offset:3px}
+@media(max-width:420px){h1{font-size:30px}.m{max-width:94%}}
+.q{border-top:1px solid rgba(212,175,97,.15);padding:10px 0}.q:first-of-type{border-top:0}
+.q .who{font-weight:800}.q .st{font-size:15px;color:var(--ink2)}.q .st b{color:var(--gold2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.acts button,.acts a.btn{min-height:46px;padding:8px 14px;font-size:16px;text-decoration:none}
+.num{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(212,175,97,.18)}.num b{color:#f6ecd4}
+.steps{list-style:none;padding:0;margin:8px 0 0}.steps li{padding:3px 0;color:var(--ink3)}.steps li.on{color:#9be3a1;font-weight:700}.steps li.now{color:var(--gold2);font-weight:800}
+.ok{color:#9be3a1}
+</style>
+</head>
+<body>
+<main style="padding-bottom:40px">
+  <div class="k">Change order to invoice</div>
+  <h1 id="job">Loading…</h1>
+  <div class="sub" id="sub"></div>
+  <div class="card" id="card" hidden></div>
+</main>
+<script>
+const TOKEN=(location.pathname.match(/^\/co-office\/([0-9a-f]{48})/)||[])[1]||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Number(n)<0?'-':'')+'$'+Math.abs(Number(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const day=d=>d?new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
+function draw(d){
+  $('job').textContent=d.job;$('sub').textContent=`${d.client} · Change order #${d.number}`;document.title=`#${d.number} ${d.job} · Change order`;
+  const signed=d.signedAt?`<div class="ok">✓ Signed by ${esc(d.signedBy)} on ${esc(day(d.signedAt))}</div>`:d.stage==='declined'?'<div class="err">The client declined it: don’t invoice it.</div>':'<div class="note">Not signed by the client yet (they get a reminder each working day).</div>';
+  const inv=d.invoicedAt?`<div class="ok">✓ Invoiced on ${esc(day(d.invoicedAt))}${d.invoiceNo?` (invoice ${esc(d.invoiceNo)})`:''}</div>${d.appliedAt?'<div class="ok">✓ The job’s value, budget and schedule are updated.</div>':'<div class="note">The job updates once the client signs.</div>'}`
+    :d.stage==='declined'||d.stage==='cancelled'?'':`<h3>Invoiced it in QuickBooks?</h3><label for="no" class="note">QuickBooks invoice number (optional)</label><div class="row" style="margin-top:6px"><input id="no" style="flex:1;min-width:0;font:inherit;color:var(--ink);background:#100e0b;border:1.5px solid var(--line);border-radius:14px;padding:12px" inputmode="text"></div>
+      <div class="acts"><button class="go" id="mark">✓ Mark it invoiced</button></div><div class="note err" id="msg"></div>`;
+  $('card').hidden=false;
+  $('card').innerHTML=`<h2>${esc(d.title)}</h2>${d.description?`<div class="st">${esc(d.description)}</div>`:''}
+    <div class="num"><span>Price change</span><b>${money(d.amount)}</b></div><div class="num"><span>Extra working days</span><b>${d.days||0}</b></div>${d.form&&d.form.newSum!=null?`<div class="num"><span>New contract sum</span><b>${money(d.form.newSum)}</b></div>`:''}
+    <div class="acts"><a class="btn" href="/api/crm-public/co-office/${TOKEN}/pdf" target="_blank" rel="noopener">📄 Open the change order</a></div>
+    <h3>Status</h3>${signed}${inv}`;
+  const b=$('mark');if(b)b.onclick=async()=>{b.disabled=true;
+    try{const r=await fetch('/api/crm-public/co-office/'+TOKEN+'/invoiced',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invoiceNo:$('no').value.trim()})});const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error((x.error&&x.error.message)||'That didn’t save.');draw(x);}
+    catch(e){$('msg').textContent=e.message;b.disabled=false;}};
+}
+(async()=>{
+  try{const r=await fetch('/api/crm-public/co-office/'+TOKEN);const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message);draw(d);}
+  catch(e){$('job').textContent='This link isn’t right';$('sub').innerHTML=`<span class="err">${esc(e.message||'')}</span>`;}
+})();
+</script>
+</body>
+</html>

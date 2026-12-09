@@ -2200,6 +2200,11 @@ describe('CRM running the job', () => {
     assert.equal(portal.job.changeOrders[0].status, 'sent');
     assert.equal((await homeowner.post(`/api/crm-public/portal/${token}/change-orders/${co.id}`, { approve: true, name: 'J' })).status, 400, 'full name needed');
     assert.equal((await homeowner.post(`/api/crm-public/portal/${token}/change-orders/${co.id}`, { approve: true, name: 'Jo Builder' })).status, 200);
+    // Phase 4: signed is not enough; the job's value moves once the office has invoiced it too.
+    const signedOnly = (await (await o.get(`/api/crm/deals/${deal.id}`)).json()).deal;
+    assert.equal(Number(signedOnly.value), 80000, 'not until invoiced');
+    const inv = await (await o.post(`/api/crm/change-orders/${co.id}/invoiced`, { invoiceNo: 'QB-1042' })).json();
+    assert.equal(inv.applied, true);
     const after = (await (await o.get(`/api/crm/deals/${deal.id}`)).json()).deal;
     assert.equal(Number(after.value), 81200);
 
