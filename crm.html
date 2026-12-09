@@ -1484,6 +1484,7 @@ body.on-home .ai-fab{display:none}
       <div class="cr-mh pm-hide">Reports</div>
       <button class="pm-hide" onclick="crMenu(false);crView(crCan('reports')?'reports':'refs')">📈 Reports, referrals &amp; marketing</button>
       <button class="pm-only" id="cr-pm-reports" onclick="crMenu(false);crView('reports')">📈 Weekly reports</button>
+      <button onclick="crMenu(false);crView('emails')">📧 Email tracking</button>
       <div class="cr-mh">Help</div>
       <button onclick="crMenu(false);gbOpen()">📖 How Eagle I works</button>
       <button onclick="crMenu(false);hpOpen()">🙋 Help me set up</button>
@@ -1674,6 +1675,14 @@ body.on-home .ai-fab{display:none}
     <div class="pl-list" id="mk-channels"></div>
     <div class="pl-h">Marketing spend</div>
     <div id="mk-spend"></div>
+  </section>
+  <section class="view" id="view-emails">
+    <nav class="cr-subnav" id="sn-emails" aria-label="Sections"></nav>
+    <div class="sh"><div><div class="st">Email tracking</div><div class="ss">Every email between your team and people outside the company, sorted by job and client, and how often each PM writes to each client.</div></div>
+      <div><label for="et-days" class="sm" style="margin:0">Period</label> <select id="et-days" onchange="etLoad()"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select></div></div>
+    <div class="pl-strip" id="et-strip"></div>
+    <div class="cr-subnav" id="et-tabs" role="tablist" style="margin-top:12px"></div>
+    <div id="et-body"><div class="sm">Loading…</div></div>
   </section>
   <section class="view" id="view-refs">
     <nav class="cr-subnav" id="sn-refs" aria-label="Sections"></nav>
@@ -2114,7 +2123,7 @@ function crMark(){
   const ic=document.querySelector('link[rel="icon"]');if(ic){ic.type=logo?'image/png':'image/svg+xml';ic.href=logo||'/lcg-mark.svg';}
 }
 // The switcher at the top of screens that share one place: Jobs and SOPs; the three reports.
-const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['sops','📋 SOPs']],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
+const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['sops','📋 SOPs']],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
 function crSubnav(v){
   const g=CR_SUBNAV[CR_TAB_OF[v]||v];const el=document.getElementById('sn-'+v);if(!g||!el)return;
   const items=g.filter(x=>!x[2]||x[2]());
@@ -2122,7 +2131,7 @@ function crSubnav(v){
 }
 // Screens that live inside another tab: Today is part of Home, SOPs part of Jobs, and the
 // three reports screens share one place in the Account menu.
-const CR_TAB_OF={sops:'jobs',refs:'reports',growth:'reports'};
+const CR_TAB_OF={sops:'jobs',refs:'reports',growth:'reports',emails:'reports'};
 function crView(v){
   // Today is the middle of Home now: old links and buttons still land there.
   let toToday=false;if(v==='needs'){v='home';toToday=true;}
@@ -2154,6 +2163,7 @@ function crView(v){
   if(v==='co')cpLoad();
   if(v==='checkin')ckLoad();
   if(v==='refs')rfLoad();
+  if(v==='emails')etLoad();
   if(v==='growth')mkLoad();
   if(v==='setup')suLoad();
   if(v==='billing')blLoad();
@@ -2285,10 +2295,12 @@ async function crInit(){
   // A link to one project (#deal/<deal id>, from Claude or ChatGPT): opens it.
   const openDeal=start==='deal'&&/^[0-9a-f-]{36}$/.test(hashParts[1]||'')?hashParts[1]:null;
   // A new company (or a new person) is walked through setting up first.
-  crView(me.needsSetup?'start':priceDeal||jobDeal||openDeal?'pipeline':['home','approvals','sops','ask','pipeline','needs','calendar','jobs','estimates','auto','team','company','reports','refs','growth','setup','billing','start','co','checkin'].includes(start)?start:'home');
+  crView(me.needsSetup?'start':priceDeal||jobDeal||openDeal?'pipeline':['home','approvals','emails','sops','ask','pipeline','needs','calendar','jobs','estimates','auto','team','company','reports','refs','growth','setup','billing','start','co','checkin'].includes(start)?start:'home');
   if(priceDeal&&!me.needsSetup)prOpen(priceDeal);
   if(jobDeal&&!me.needsSetup)jbOpen(jobDeal);
   if(openDeal&&!me.needsSetup)plOpenDeal(openDeal);
+  // From the "connect your email" request: straight to the Connect my Gmail button.
+  if(start==='connect-gmail')setTimeout(()=>dyOpen(),600);
   // Important things not set up yet: a reminder each time the CRM is opened (a slim bar when they came from a link to something).
   crSetupRemind(!!priceDeal||!!jobDeal||!!openDeal||start==='checkin'||(start==='ask'&&!!hashParts[1]));
   crSetupBanner();
@@ -4622,7 +4634,7 @@ async function plOpenDeal(id){
     ${(()=>{const why={replied:'they replied',stage_changed:'the deal moved to another stage',opted_out:'they asked not to get emails',no_email:'there’s no email address for them',switched_off:'that automatic email was switched off',not_approved:'its wording wasn’t approved yet',no_address:'your business address is missing (Account → Company details)',rescheduled:'the visit was rescheduled',too_late:'it was too late to send',skipped:'someone chose to skip it',invoice_changed:'the invoice changed or was paid',estimate_changed:'the estimate changed or was signed',no_review_link:'no review link is set up yet',deal_closed:'the deal was closed',item_removed:'the item was removed',warranty_changed:'the warranty date changed',deal_deleted:'the deal was deleted'};
       const not=d.automations.filter(a=>a.status==='cancelled'&&a.cancel_reason&&a.cancel_reason!=='rescheduled_auto'&&Date.now()-new Date(a.due_at)<30*86400000).slice(-6);
       return not.length?'<div class="pl-h">Not sent</div><ul class="pl-tl">'+not.map(a=>`<li class="eagle_i">🚫 ${uxEsc(a.playbook_name)}, email ${a.step}<div class="pl-tl-meta">Not sent because ${uxEsc(why[a.cancel_reason]||a.cancel_reason.replace(/_/g,' '))}</div></li>`).join('')+'</ul>':'';})()}
-    </div><div id="pld-loop"></div>
+    </div><div id="pld-emails"></div><div id="pld-loop"></div>
     <div class="pl-h">History</div>
     <ul class="pl-tl">${d.activities.map(a=>`<li class="${a.actor}">${kindIcon[a.kind]||'•'} ${uxEsc(a.body||'')}<div class="pl-tl-meta">${uxEsc(a.actor==='owner'&&a.user_name?(CR.me&&a.user_name===(CR.me.name||CR.me.email)?'You':a.user_name):(actorLbl[a.actor]||a.actor))} · ${crWhen(a.created_at)}</div></li>`).join('')||'<li>No history yet.</li>'}</ul>`);
   plDealEstimates(x.id);
@@ -4636,6 +4648,7 @@ async function plOpenDeal(id){
   ivLoad(x.id);
   pqLoad(x.id);
   lpLoad(x.id,'pld-loop');
+  etDeal(x.id,'pld-emails');
 }
 /* ---------- the companies in the group (lib/crmSubsidiaries.js) ----------
    One team for all of them; each company has its own profile, projects and files.
@@ -4850,6 +4863,82 @@ async function ckBanner(){
   try{const d=await plApi('/api/crm/checkins/today');const c=d.checkin;
     el.innerHTML=!c||c.status==='done'?'':`<div class="nx" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="nx-l">Daily check-in</div><div class="nx-t">${c.status==='started'?'Finish today’s check-in':'How did today go? Two minutes with Eagle I.'}</div></div><button class="btn btn-blue" onclick="ckOpen('mine')">${c.status==='started'?'Keep going':'Start my check-in'}</button></div>`;
   }catch(e){el.innerHTML='';}
+}
+/* ---------- email tracking (phase 1): emails by job and client, how often PMs write to clients ---------- */
+const ET={tab:'pms',data:null};
+const etAgo=(d)=>d==null?'Never':d===0?'Today':d===1?'Yesterday':d+' days ago';
+const etHrs=(h)=>h==null?'—':h<1?'under an hour':h<48?Math.round(h)+' h':Math.round(h/24)+' days';
+async function etLoad(){
+  const body=document.getElementById('et-body');if(!body)return;
+  if(!PL.data)await plLoad().catch(()=>{}); // the status names
+  try{ET.data=await plApi('/api/crm/email-tracking?days='+document.getElementById('et-days').value);}catch(e){body.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';return;}
+  const d=ET.data;
+  document.getElementById('et-strip').innerHTML=[[d.emails,'Emails kept'],[d.sortedEmails,'Sorted to a job'],[d.unsorted,'To sort'],[d.pms.reduce((n,p)=>n+p.emailsToClients,0),'PM emails to clients']]
+    .map(([v,l])=>`<div class="pl-tile"><div class="pl-tile-v">${uxEsc(v)}</div><div class="pl-tile-l">${uxEsc(l)}</div></div>`).join('');
+  const tabs=[['pms','By PM'],['jobs','By job & client'],['unsorted',`To sort (${d.unsorted})`],...(d.all?[['boxes','Mailboxes']]:[])];
+  document.getElementById('et-tabs').innerHTML=tabs.map(([k,l])=>`<button type="button" class="${ET.tab===k?'on':''}" role="tab" aria-selected="${ET.tab===k}" onclick="ET.tab='${k}';etLoad()">${uxEsc(l)}</button>`).join('');
+  if(ET.tab==='pms')etPms(body,d);else if(ET.tab==='jobs')etJobs(body,d.jobs);else if(ET.tab==='unsorted')etUnsorted(body);else etBoxes(body);
+}
+function etRow(j){
+  const quiet=j.active&&(j.daysSincePm==null||j.daysSincePm>=7);
+  return `<div class="pl-item"><div class="pl-card-top"><div><div class="pl-item-t">${uxEsc(j.client||'')} · ${uxEsc(j.job)}</div>
+      <div class="pl-item-d">${uxEsc(plStage(j.stage).label)}${j.pm?' · PM: '+uxEsc(j.pm):' · <span style="color:var(--amber,#e0a84a)">No PM set</span>'}</div></div><button class="btn-xs" onclick="plOpenDeal('${j.dealId}')">Open</button></div>
+    <div class="pl-tags" style="margin-top:6px"><span class="pl-tag${quiet?' warn':''}">PM last wrote: ${uxEsc(etAgo(j.daysSincePm))}</span><span class="pl-tag">PM emails: ${j.sentByPm} (${j.perWeekByPm}/wk)</span><span class="pl-tag">Team: ${j.sentByTeam} sent · ${j.received} from client</span>
+      <span class="pl-tag">Answers in ${uxEsc(etHrs(j.avgReplyHours))}</span>${j.unanswered?`<span class="pl-tag warn">${j.unanswered} not answered</span>`:''}</div></div>`;
+}
+function etPms(el,d){
+  if(!d.pms.length){el.innerHTML='<div class="pl-empty">No project managers yet. Make someone a project manager in Team, and set them as PM on their jobs.</div>';return;}
+  el.innerHTML=(d.noPm&&d.all?`<div class="pl-banner" style="display:block;margin-bottom:10px">${d.noPm} job${d.noPm>1?'s':''} underway ${d.noPm>1?'have':'has'} no PM set, so ${d.noPm>1?'their':'its'} emails don’t count for anyone. Set the PM on each job.</div>`:'')+
+    d.pms.map(p=>`<div class="nx" style="margin-bottom:14px"><div class="nx-l">${uxEsc(p.name)}</div>
+      <div class="pl-strip" style="margin-top:8px">${[[p.emailsToClients,'Emails to clients'],[p.perWeek,'Per week'],[p.clientsEmailed,'Clients emailed'],[etHrs(p.avgReplyHours),'Answers clients in'],[p.unanswered,'Not answered'],[p.quietJobs,'Jobs quiet 7+ days']]
+        .map(([v,l])=>`<div class="pl-tile"><div class="pl-tile-v">${uxEsc(v)}</div><div class="pl-tile-l">${uxEsc(l)}</div></div>`).join('')}</div>
+      <div class="pl-list" style="margin-top:10px">${p.detail.map(etRow).join('')||'<div class="sm">No jobs with them as PM yet.</div>'}</div></div>`).join('');
+}
+function etJobs(el,jobs){el.innerHTML=`<div class="pl-list">${jobs.map(etRow).join('')||'<div class="pl-empty">No emails with clients yet.</div>'}</div>`;}
+async function etUnsorted(el){
+  el.innerHTML='<div class="sm">Loading…</div>';
+  let r;try{r=await plApi('/api/crm/email-tracking/unsorted');}catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';return;}
+  if(!PL.data)await plLoad();
+  const opts=(PL.data.deals||[]).map(x=>`<option value="${x.id}">${uxEsc(x.title)}${x.contact_name?' · '+uxEsc(x.contact_name):''}</option>`).join('');
+  el.innerHTML=`<div class="sm" style="margin-top:0">Emails Eagle I couldn’t place on its own. Pick the job once: the rest of that conversation, and the next emails from that person, sort themselves.</div>
+    <div class="pl-list">${r.items.map(x=>`<div class="pl-item" data-et="${x.id}"><div class="pl-item-t">${uxEsc(x.subject||'(no subject)')}</div>
+      <div class="pl-item-d">${x.direction==='in'?'From':'To'} ${uxEsc(x.otherName||x.other||'')} · ${crWhen(x.at)}${x.emails>1?' · '+x.emails+' emails':''}</div>
+      ${x.snippet?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(x.snippet)}</div>`:''}
+      <div class="pl-acts" style="margin-top:8px"><select id="et-d-${x.id}" aria-label="Which job"><option value="">Which job?</option>${opts}</select>
+        <select id="et-p-${x.id}" aria-label="Who they are"><option value="client"${x.party==='client'?' selected':''}>The client</option><option value="vendor"${x.party==='vendor'?' selected':''}>A sub or vendor</option><option value="other"${x.party==='other'?' selected':''}>Someone else</option></select>
+        <button class="btn-xs p" onclick="etSort('${x.id}',this)">Put it on the job</button><button class="btn-xs" onclick="etSort('${x.id}',this,'other')">Not a job</button><button class="btn-xs" onclick="etSort('${x.id}',this,'personal')">Personal</button>
+        ${x.gmail?`<a class="btn-xs" href="${uxEsc(x.gmail)}" target="_blank" rel="noopener">Open in Gmail</a>`:''}</div></div>`).join('')||'<div class="pl-empty">Nothing to sort. Every email is on its job.</div>'}</div>`;
+}
+// A project's emails with the client (and subs), and how the PM is keeping in touch.
+async function etDeal(dealId,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  let r;try{r=await plApi('/api/crm/deals/'+dealId+'/emails');}catch(e){el.innerHTML='';return;}
+  if(!r.emails.length){el.innerHTML='';return;}
+  const n=r.numbers,show=r.emails.slice(0,8);
+  el.innerHTML=`<div class="pl-h">Emails (${r.emails.length}${r.emails.length>=50?'+':''})</div>
+    ${n?`<div class="pl-tags" style="margin:0 0 8px"><span class="pl-tag${n.active&&(n.daysSincePm==null||n.daysSincePm>=7)?' warn':''}">${n.pm?'PM '+uxEsc(n.pm)+' last wrote: '+uxEsc(etAgo(n.daysSincePm)):'No PM set'}</span><span class="pl-tag">Last 30 days: ${n.sentByTeam} sent · ${n.received} from client</span><span class="pl-tag">Answers in ${uxEsc(etHrs(n.avgReplyHours))}</span>${n.unanswered?`<span class="pl-tag warn">${n.unanswered} not answered</span>`:''}</div>`:''}
+    <div class="pl-list">${show.map(m=>`<div class="pl-item"><div class="pl-item-t">${m.direction==='out'?'→':'←'} ${uxEsc(m.subject||'(no subject)')}</div><div class="pl-item-d">${uxEsc(m.from||'')} · ${crWhen(m.at)}${m.party&&m.party!=='client'?' · '+(m.party==='vendor'?'sub/vendor':m.party):''}</div>
+      ${m.snippet?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(m.snippet)}</div>`:''}${m.gmail?`<div class="pl-acts"><a class="btn-xs" href="${uxEsc(m.gmail)}" target="_blank" rel="noopener">Open in Gmail</a></div>`:''}</div>`).join('')}</div>
+    ${r.emails.length>show.length?`<div class="sm">${r.emails.length-show.length} more in Gmail.</div>`:''}`;
+}
+async function etSort(id,btn,notJob){
+  const deal=notJob?null:document.getElementById('et-d-'+id).value;
+  if(!notJob&&!deal){showNotif('Pick the job','Choose which job this email is about.');return;}
+  try{const r=await plApi('/api/crm/email-tracking/'+id+'/sort',{body:{dealId:deal,party:notJob||document.getElementById('et-p-'+id).value}});
+    showNotif(notJob?'Done':'Put on the job',r.sorted>1?r.sorted+' emails in that conversation sorted.':'Sorted.');etLoad();}
+  catch(e){showNotif('Could not sort it',e.message);}
+}
+async function etBoxes(el){
+  let r;try{r=await plApi('/api/crm/email-tracking/coverage');}catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';return;}
+  const off=r.people.filter(p=>!p.connected).length;
+  el.innerHTML=`<div class="sm" style="margin-top:0">Eagle I reads the email of everyone who connected their Gmail (read only: it never sends, deletes or changes anything). ${off?`<b>${off} ${off>1?'people haven’t':'person hasn’t'} connected yet</b>, so emails only they are on aren’t tracked.`:'Everyone is connected.'}</div>
+    <div class="pl-list">${r.people.map(p=>`<div class="pl-item"><div class="pl-card-top"><div><div class="pl-item-t">${uxEsc(p.name)}</div><div class="pl-item-d">${uxEsc(p.email)}${p.connected?` · ✓ Connected${p.lastRead?' · read '+crWhen(p.lastRead):''}${p.historyDone?' · past year read':' · reading the past year…'}`:' · Not connected'}${p.problem?' · ⚠ access lost, they need to connect again':''}</div></div>
+      ${!p.connected||p.problem?`<button class="btn-xs p" onclick="etAsk('${p.id}','${uxEsc(p.name)}',this)">Ask them to connect</button>`:''}</div></div>`).join('')}</div>`;
+}
+async function etAsk(id,name,btn){
+  if(!confirm(`Email ${name} a link to connect their Gmail?`))return;
+  try{await plApi('/api/crm/email-tracking/ask/'+id,{body:{}});showNotif('Sent',name+' got a link to connect their email.');btn.disabled=true;btn.textContent='Asked ✓';}
+  catch(e){showNotif('Could not send it',e.message);}
 }
 /* ---------- approvals: nothing automatic goes out until the PM approves it (lib/crmApprovals.js) ---------- */
 const AP={all:false,items:[],open:{},scroll:false};

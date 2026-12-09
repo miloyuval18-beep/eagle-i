@@ -59,6 +59,7 @@ const crmMarketingRoutes = require('./routes/crmMarketing');
 const crmAssistRoutes = require('./routes/crmAssist');
 const crmDrawsPulseRoutes = require('./routes/crmDrawsPulse');
 const crmDailyRoutes = require('./routes/crmDaily');
+const crmEmailTrackingRoutes = require('./routes/crmEmailTracking'); // phase 1: email tracking
 const crmApprovalRoutes = require('./routes/crmApprovals'); // nothing automatic goes out until the PM approves it
 const crmConnectorRoutes = require('./routes/crmConnector'); // Claude and ChatGPT: OAuth sign-in and the MCP endpoint at /mcp
 const crmSubsRoutes = require('./routes/crmSubs');
@@ -244,6 +245,7 @@ app.use(crmMarketingRoutes);
 app.use(crmAssistRoutes);
 app.use(crmDrawsPulseRoutes);
 app.use(crmDailyRoutes);
+app.use(crmEmailTrackingRoutes);
 app.use(crmApprovalRoutes);
 app.use(crmConnectorRoutes);
 app.use(crmSubsRoutes);
