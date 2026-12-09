@@ -1377,6 +1377,8 @@ body.on-home .ai-fab{display:none}
 .db-stt b .db-i{width:26px;height:26px;flex-basis:26px}
 .db-vb{display:flex;align-items:center;gap:22px;padding:18px 22px}
 .dz{padding:18px 20px;margin-top:16px}
+.ap{border:1.5px solid rgba(232,201,131,.7);border-radius:18px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(180deg,rgba(212,175,97,.09),rgba(212,175,97,.02));box-shadow:0 0 26px -12px rgba(212,175,97,.7)}
+.ap-item .ap-text{white-space:pre-wrap;font-size:17px;line-height:1.5;margin-top:6px;color:var(--ink2,#cfc5ae);overflow-wrap:anywhere}
 .dz-zone{display:flex;align-items:center;gap:18px;border:2.5px dashed rgba(212,175,97,.55);border-radius:16px;padding:20px 22px;background:rgba(212,175,97,.04);cursor:pointer;transition:background .15s,border-color .15s}
 .dz-zone:hover,.dz-zone:focus-visible{background:rgba(212,175,97,.09)}
 .dz-zone.over{background:rgba(212,175,97,.16);border-color:#e8c983;border-style:solid}
@@ -1524,6 +1526,7 @@ body.on-home .ai-fab{display:none}
     <!-- Today: what needs a person (it was its own tab) -->
     <div id="hm-today">
     <h2 class="hm-today-h">Today</h2>
+    <div id="ap-box"></div>
     <div id="ck-banner"></div>
     <div id="cl-box"></div>
     <div class="pl-h hm-sec" style="margin-top:4px">Needs you</div>
@@ -1707,7 +1710,7 @@ body.on-home .ai-fab{display:none}
   </section>
   <section class="view" id="view-team">
     <div class="sh"><div><div class="st">Team</div><div class="ss">Everyone at your company who uses Eagle I CRM, what each person does, and who they report to. People see the schedules of those above and below them.</div></div></div>
-    <div class="vd-mbtns" style="margin:0 0 12px"><button class="btn-xs" id="cr-lookas-btn" hidden onclick="lkOpen()">👁 See as someone else</button><button class="btn-xs" id="cr-activity-btn" hidden onclick="alOpen()">📋 Activity log: who changed what</button></div>
+    <div class="vd-mbtns" style="margin:0 0 12px"><button class="btn-xs" id="cr-lookas-btn" hidden onclick="lkOpen()">👁 See as someone else</button><button class="btn-xs" id="cr-activity-btn" hidden onclick="alOpen()">📋 Activity log: who changed what</button><button class="btn-xs" onclick="apLogOpen()">✋ Approval log</button></div>
     <div id="tm-invite"></div>
     <div id="tm-join"></div>
     <div id="tm-sees"></div>
@@ -1973,6 +1976,7 @@ const CR_GUIDES={
   home:{icon:'🏠',steps:[
     ['Your dashboard','Eagle I opens here every time. Each tile opens what it says: your leads, active projects, Ask Eagle I, draws due, orders, quotes, takeoffs and more. Tools for one project ask which project first.','.db-r1'],
     ['Drop any file','Drag a file onto the box at the top, or tap “Choose a file”. Eagle I works out what it is, puts it in the right project and fills in what it says: a receipt’s cost, a permit’s number and dates, a sub’s insurance date, new vendors from a business card. Wrong? Tap “Wrong? Change it”, or Undo.','#dz-zone'],
+    ['Waiting for your approval','Eagle I does the work for you: emails to customers, subs and vendors, and more. Nothing goes out until you approve it. Tap ✓ Approve, ✎ Edit to change it first, or ✕ Reject. If you don’t answer, you get a reminder, then your backup is told. Every decision is in the Approval log.','#ap-box .ap',()=>!!document.querySelector('#ap-box .ap')],
     ['Needs you','What Eagle I flagged for you. When it’s taken care of, tap ✓ Done. Not now? Snooze it and it comes back later. Tapped by mistake? Undo.','#pl-needs'],
     ['Your email','📬 Email lists the emails waiting for your answer (Eagle I can draft the reply), and the ones you were only copied on, marked “No action needed”.'],
     ['Maybe needs you','Emails Eagle I wasn’t sure about. It doesn’t flag them or send reminders. Tap “Yes, it needs me” and it moves to Needs you, or “No, nothing needed” and it’s cleared.','#mb-today .mb-item',()=>!!document.querySelector('#mb-today .mb-item')],
@@ -2122,6 +2126,7 @@ const CR_TAB_OF={sops:'jobs',refs:'reports',growth:'reports'};
 function crView(v){
   // Today is the middle of Home now: old links and buttons still land there.
   let toToday=false;if(v==='needs'){v='home';toToday=true;}
+  if(v==='approvals'){v='home';AP.scroll=true;}
   if(CR.vDirty&&CR.vDirty!==v&&CR.view===CR.vDirty&&!confirm('You typed something on this screen that isn’t saved yet. Leave without saving?'))return;
   CR.vDirty=null;
   CR.view=v;setTimeout(()=>crTip(v),0);setTimeout(crMark,0);
@@ -2134,7 +2139,7 @@ function crView(v){
   document.body.classList.toggle('on-ask',v==='ask');
   document.body.classList.toggle('on-start',v==='start');
   document.body.classList.toggle('on-home',v==='home');
-  if(v==='home'){CR.toToday=toToday;hmLoad();plLoadNeeds();clLoad('cl-box');mbToday();lpToday();ckBanner();}
+  if(v==='home'){CR.toToday=toToday;hmLoad();plLoadNeeds();clLoad('cl-box');apLoad();mbToday();lpToday();ckBanner();}
   if(v==='sops')spLoad();
   if(v==='pipeline')plLoad();
   if(v==='calendar')cvLoad();
@@ -2280,7 +2285,7 @@ async function crInit(){
   // A link to one project (#deal/<deal id>, from Claude or ChatGPT): opens it.
   const openDeal=start==='deal'&&/^[0-9a-f-]{36}$/.test(hashParts[1]||'')?hashParts[1]:null;
   // A new company (or a new person) is walked through setting up first.
-  crView(me.needsSetup?'start':priceDeal||jobDeal||openDeal?'pipeline':['home','sops','ask','pipeline','needs','calendar','jobs','estimates','auto','team','company','reports','refs','growth','setup','billing','start','co','checkin'].includes(start)?start:'home');
+  crView(me.needsSetup?'start':priceDeal||jobDeal||openDeal?'pipeline':['home','approvals','sops','ask','pipeline','needs','calendar','jobs','estimates','auto','team','company','reports','refs','growth','setup','billing','start','co','checkin'].includes(start)?start:'home');
   if(priceDeal&&!me.needsSetup)prOpen(priceDeal);
   if(jobDeal&&!me.needsSetup)jbOpen(jobDeal);
   if(openDeal&&!me.needsSetup)plOpenDeal(openDeal);
@@ -4845,6 +4850,69 @@ async function ckBanner(){
   try{const d=await plApi('/api/crm/checkins/today');const c=d.checkin;
     el.innerHTML=!c||c.status==='done'?'':`<div class="nx" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="nx-l">Daily check-in</div><div class="nx-t">${c.status==='started'?'Finish today’s check-in':'How did today go? Two minutes with Eagle I.'}</div></div><button class="btn btn-blue" onclick="ckOpen('mine')">${c.status==='started'?'Keep going':'Start my check-in'}</button></div>`;
   }catch(e){el.innerHTML='';}
+}
+/* ---------- approvals: nothing automatic goes out until the PM approves it (lib/crmApprovals.js) ---------- */
+const AP={all:false,items:[],open:{},scroll:false};
+async function apLoad(){
+  const el=document.getElementById('ap-box');if(!el)return;
+  let d;try{d=await plApi('/api/crm/approvals'+(AP.all?'?all=1':''));}catch(e){el.innerHTML='';return;}
+  AP.items=d.items;AP.canAll=d.canSeeAll;
+  if(!d.items.length&&!AP.all){el.innerHTML='';return;}
+  el.innerHTML=`<section class="ap"><div class="pl-h" style="margin-top:0">✋ Waiting for ${AP.all?'approval':'your approval'} (${d.items.length})</div>
+      ${d.canSeeAll?`<label class="pl-switch" style="font-size:16px;margin:0 0 6px"><input type="checkbox" ${AP.all?'checked':''} onchange="AP.all=this.checked;apLoad()"> Show everyone’s</label>`:''}
+    <div class="sm" style="margin-top:0">Eagle I did these for you. Nothing goes out until you approve it. You can change it first, or reject it. <a href="#" onclick="apLogOpen();return false">Approval log</a></div>
+    <div class="pl-list">${d.items.map(apCard).join('')||'<div class="pl-empty">Nothing waiting.</div>'}</div></section>`;
+  if(AP.scroll){AP.scroll=false;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));}
+}
+function apCard(x){
+  const long=(x.text||'').length>420,open=AP.open[x.id];
+  const tags=[`<span class="pl-tag">${uxEsc(x.kindLabel)}</span>`,x.deal?`<button class="pl-tag" style="cursor:pointer;background:none" onclick="plOpenDeal('${x.dealId}')">${uxEsc(x.deal)}</button>`:'',`<span class="pl-tag${x.escalated?' warn':''}">Waiting ${uxEsc(plAgo(x.createdAt))}</span>`,AP.all&&x.approver?`<span class="pl-tag">PM: ${uxEsc(x.approver)}</span>`:'',x.escalated?'<span class="pl-tag warn">Backup told</span>':x.reminded?'<span class="pl-tag">Reminded</span>':''].join('');
+  return `<div class="pl-item ap-item" data-ap="${x.id}"><div class="pl-tags" style="margin:0 0 6px">${tags}</div>
+    ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
+    <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
+    ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.slice(0,420)+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'Read it all'}</button>`:''}`:''}
+    <div class="pl-acts" style="margin-top:10px"><button class="btn-xs p" onclick="apDecide('${x.id}','approve',this)">✓ Approve${x.subject?' &amp; send':''}</button>${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
+}
+async function apDecide(id,decision,btn,extra){
+  try{const r=await plApi('/api/crm/approvals/'+id,{body:{decision,...(extra||{})}});uxClose();
+    showNotif(decision==='reject'?'Rejected':'Approved',decision==='reject'?'It won’t go out. It’s in the approval log.':(r.item&&r.item.result)||'Done.');
+    apLoad();if(CR.view==='home')plLoadNeeds();}
+  catch(e){showNotif('Could not save',e.message);apLoad();}
+}
+function apEdit(id){
+  const x=AP.items.find(i=>i.id===id);if(!x)return;
+  uxOpen(uxHead('Change it, then send',x.to?'To: '+uxEsc(x.to):'')+`<div class="pl-form">
+    <div class="full"><label for="ape-s">Subject</label><input id="ape-s" class="cred-input" value="${uxEsc(x.subject||'')}"></div>
+    <div class="full"><label for="ape-t">Message</label><textarea id="ape-t" class="cred-input" rows="14">${uxEsc(x.text||'')}</textarea></div></div>
+    <div class="vd-mbtns"><button class="btn btn-blue" onclick="apDecide('${id}','approve',this,{subject:document.getElementById('ape-s').value,text:document.getElementById('ape-t').value})">Save and send</button><button class="btn-xs" onclick="uxClose()">Cancel</button></div>
+    <div class="sm">What you change is kept in the approval log.</div>`);
+  CR.dirty=false;
+}
+function apReject(id){
+  const x=AP.items.find(i=>i.id===id);if(!x)return;
+  uxOpen(uxHead('Reject it?',uxEsc(x.subject||x.title))+`<div class="sm">It won’t go out. Why? (optional, kept in the log)</div>
+    <textarea id="apr-r" class="cred-input" rows="3" placeholder="e.g. Wrong price, I’ll call them instead"></textarea>
+    <div class="vd-mbtns"><button class="btn btn-blue" onclick="apDecide('${id}','reject',this,{reason:document.getElementById('apr-r').value})">Reject</button><button class="btn-xs" onclick="uxClose()">Keep it</button></div>`);
+}
+async function apLogOpen(){
+  uxOpen(uxHead('Approval log','Loading…'));
+  let d,st;try{[d,st]=await Promise.all([plApi('/api/crm/approvals/log'),plApi('/api/crm/approvals/settings')]);}catch(e){uxOpen(uxHead('Approval log',uxEsc(e.message)));return;}
+  if(!CR.team||!CR.team.length)await crLoadTeam().catch(()=>{});
+  const s=st.settings,people=(CR.team||[]).filter(m=>!m.disabled_at);
+  const when=x=>x.decidedAt?new Date(x.decidedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  uxOpen(uxHead('Approval log','Every decision on what Eagle I prepared: who decided, when, and what they changed.')+
+    (st.canEdit?`<div class="nx" style="margin-bottom:12px"><div class="nx-l">If the PM doesn’t answer</div>
+      <div class="pl-form" style="margin-top:6px"><div><label for="aps-r">Remind them after</label><select id="aps-r">${[1,2,4,8,24].map(h=>`<option value="${h}"${s.remindHours===h?' selected':''}>${h} hour${h>1?'s':''}</option>`).join('')}</select></div>
+      <div><label for="aps-e">Then tell the backup after</label><select id="aps-e">${[4,8,24,48,72].map(h=>`<option value="${h}"${s.escalateHours===h?' selected':''}>${h} hours</option>`).join('')}</select></div>
+      <div class="full"><label for="aps-b">Backup</label><select id="aps-b"><option value="">The first admin</option>${people.map(m=>`<option value="${m.id}"${s.backupUserId===m.id?' selected':''}>${uxEsc(m.name||m.email)}</option>`).join('')}</select></div></div>
+      <div class="vd-mbtns"><button class="btn-xs p" onclick="apSaveSettings(this)">Save</button></div><div class="sm">Reminders and the backup’s notice go out on weekdays, 7am to 7pm.</div></div>`:'')+
+    `<div class="pl-list">${d.items.map(x=>`<div class="pl-item"><div class="pl-tags" style="margin:0 0 4px"><span class="pl-tag${x.status==='rejected'||x.status==='failed'?' warn':' auto'}">${x.status==='rejected'?'Rejected':x.status==='failed'?'Didn’t go out':x.edited?'Edited and approved':'Approved'}</span><span class="pl-tag">${uxEsc(x.kindLabel)}</span>${x.deal?`<span class="pl-tag">${uxEsc(x.deal)}</span>`:''}</div>
+      <div class="pl-item-t">${uxEsc(x.subject||x.title)}</div><div class="pl-item-d">${x.to?'To '+uxEsc(x.to)+' · ':''}${uxEsc(x.decidedBy||'')} · ${uxEsc(when(x))}${x.reason?' · Why: '+uxEsc(x.reason):''}${x.result&&x.status!=='rejected'?' · '+uxEsc(x.result):''}</div></div>`).join('')||'<div class="pl-empty">No decisions yet.</div>'}</div>
+    <div class="vd-mbtns"><button class="btn-xs" onclick="uxClose()">Close</button></div>`);
+}
+async function apSaveSettings(btn){
+  try{await plApi('/api/crm/approvals/settings',{method:'PATCH',body:{remindHours:+document.getElementById('aps-r').value,escalateHours:+document.getElementById('aps-e').value,backupUserId:document.getElementById('aps-b').value||null}});showNotif('Saved','');}
+  catch(e){showNotif('Could not save',e.message);}
 }
 /* ---------- Account → Claude & ChatGPT: Eagle I as a connector in their AI (routes/crmConnector.js) ---------- */
 async function acOpen(){

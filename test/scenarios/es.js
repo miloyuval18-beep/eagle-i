@@ -18,8 +18,8 @@ const sent = []; const send = async (m) => { sent.push(m); return { id: 'x' + se
     const key = await intake.getIntakeKey(t);
     await intake.submitForm({ key, body: { name: 'María López', email: 'maria@es.test', lang: 'es' } });
     await intake.submitForm({ key, body: { name: 'John Smith', email: 'john@es.test' } });
-    await new Promise(r => setTimeout(r, 500)); // the form's own instant-send attempt (no mail key here) settles first
-    await query(`UPDATE crm_playbook_sends SET status = 'pending', error = NULL WHERE tenant_id = $1 AND status IN ('failed', 'sending')`, [t]);
+    await new Promise(r => setTimeout(r, 500)); // the form's own instant-send attempt settles first (it waits for the PM's approval now)
+    await query(`UPDATE crm_playbook_sends SET status = 'pending', error = NULL WHERE tenant_id = $1 AND status IN ('failed', 'sending', 'sent', 'approval')`, [t]);
     await query(`DELETE FROM crm_inbox WHERE tenant_id = $1 AND kind = 'send_failed'`, [t]);
     await pb.processDueSends({ send });
     const toMaria = sent.find(m => m.to === 'maria@es.test'), toJohn = sent.find(m => m.to === 'john@es.test');

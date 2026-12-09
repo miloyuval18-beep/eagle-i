@@ -251,7 +251,7 @@ async function signUp(e){
 }
 // From the portfolio (?co=levi-homes): once signed in, the CRM opens on that company.
 // A link from an email to a screen (/crm/app#checkin, #needs…) comes here first when signed out: open that screen after.
-const NEXT=/^#((checkin|needs|calendar|pipeline|jobs|estimates|team|company|reports|ask|co|auto|growth|refs|billing|deal|job)(\/[\w-]+)?)$/.test(location.hash)?location.hash.slice(1):'';
+const NEXT=/^#((checkin|needs|approvals|calendar|pipeline|jobs|estimates|team|company|reports|ask|co|auto|growth|refs|billing|deal|job)(\/[\w-]+)?)$/.test(location.hash)?location.hash.slice(1):'';
 try{if(NEXT)sessionStorage.setItem('crm-next',NEXT);}catch(e){}
 // Signing in to connect Claude or ChatGPT (routes/crmConnector.js): back to its Allow page after.
 const OAUTH_NEXT=(()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^\/oauth\/authorize\?[\w%=&.\-~+]*$/.test(n)?n:'';})();
