@@ -78,20 +78,30 @@ function at(weekday, hour) {
 
     // 3. The link opens without signing in; Eagle I opens on what the Gantt chart says is underway.
     const o = await JU.open(tok);
-    assert.equal(o.job, 'Shapiro remodel'); assert.match(o.opener, /Tile/);
+    assert.equal(o.job, 'Shapiro remodel'); assert.match(o.opener, /Which rooms or areas/, 'the guided update starts with the areas (no open issues yet)');
+    assert.equal(o.photoRule.ok, false); assert.equal(o.photoRule.min, 5);
     const ctx = await JU.contextFor(shapiro.id, o.day);
     assert.equal(ctx.gantt.phases.length, 2); assert.ok(ctx.clientFile && Array.isArray(ctx.earlierUpdates));
     // A photo: on the job (Photos), and on the update.
-    const ph = await JU.addPhoto(tok, { filename: 'tile.jpg', buf: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 2)]) });
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 2)]);
+    const ph = await JU.addPhoto(tok, { filename: 'tile.jpg', buf: jpg, area: 'Primary bath' });
     assert.equal((await query(`SELECT folder FROM crm_files WHERE id = $1`, [ph.id])).rows[0].folder, 'photos');
     // The conversation; the end of it files the summary.
     answers.push('Nice. Anything holding you up?');
     const m1 = await JU.message(tok, 'Tile is about half done in the primary bath.', { photoIds: [ph.id] });
-    assert.equal(m1.done, false); assert.match(m1.reply, /holding/);
+    assert.equal(m1.ready, false); assert.match(m1.reply, /holding/);
     answers.push('Thanks Alex, got it. [[DONE]]');
     answers.push({ headline: 'Tile half done in the primary bath.', done: ['Primary bath tile about 50%'], issues: [{ text: 'Water leak found under the kitchen sink', urgent: true }, { text: 'Grout color not picked', urgent: false }], next: ['Finish tile Thursday'], client: ['Beverly to pick grout'], materials: [] });
     const m2 = await JU.message(tok, 'Found a leak under the kitchen sink, plumber needed today. Grout color still not picked.');
-    assert.equal(m2.done, true); assert.equal(m2.summary.issues.length, 2); assert.equal(m2.summary.photos, 1);
+    assert.equal(m2.ready, true, 'Eagle I has what it needs; the PM submits');
+    // Submitting needs 5 photos of each area worked on.
+    const upd = (await JU.byToken(tok)).id;
+    L('crmJobGuide').registerTools();
+    await L('crmAssistant').TOOLS.ju_answer.run({ jobUpdateId: upd }, { section: 'areas', data: { list: ['Primary bath'] } });
+    await assert.rejects(JU.finishByToken(tok), /5 photos of each area first: Primary bath \(1 of 5\)/);
+    for (let i = 0; i < 4; i++) await JU.addPhoto(tok, { filename: `bath${i}.jpg`, buf: jpg, area: 'Primary bath' });
+    const m2s = await JU.finishByToken(tok);
+    assert.equal(m2s.issues.length, 2); assert.equal(m2s.photos, 5);
     const rep = (await query(`SELECT filename, folder, data FROM crm_files WHERE deal_id = $1 AND folder = 'reports'`, [shapiro.id])).rows[0];
     assert.match(rep.filename, /Daily update - Shapiro remodel\.md$/); assert.match(rep.data.toString(), /URGENT: Water leak/);
     assert.ok((await query(`SELECT body FROM crm_daily_logs WHERE deal_id = $1`, [shapiro.id])).rows.some(x => /Tile half done/.test(x.body)), 'on the site log');

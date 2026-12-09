@@ -27,7 +27,8 @@ router.post('/api/crm-public/update/:token/message', wrap('Eagle I didn’t answ
 router.post('/api/crm-public/update/:token/photo', raw('52mb'), wrap('The photo didn’t upload', async (req, res) => {
   if (tooFast('p' + req.params.token, 40)) return res.status(429).json({ error: { message: 'Slow down a little.' } });
   if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: { message: 'Choose a photo.' } });
-  res.json(await updates.addPhoto(req.params.token, { filename: nameOf(req), buf: req.body }));
+  const area = (() => { const v = req.get('X-Area'); try { return v ? decodeURIComponent(v) : null; } catch (e) { return v || null; } })();
+  res.json(await updates.addPhoto(req.params.token, { filename: nameOf(req), buf: req.body, area }));
 }));
 router.post('/api/crm-public/update/:token/finish', wrap('Failed to finish', async (req, res) => res.json({ summary: await updates.finishByToken(req.params.token) })));
 

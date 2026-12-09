@@ -40,6 +40,14 @@ button:disabled{opacity:.55;cursor:default}
 .urgent{color:#ff9b84;font-weight:800}
 .note{color:var(--ink3);font-size:15px}
 .err{color:#ff9b84}
+.prog{margin:10px 0 0;font-size:15px;color:var(--ink2)}.prog b{color:var(--gold2)}
+.bar-p{height:8px;border-radius:6px;background:#2a241a;overflow:hidden;margin-top:6px}.bar-p i{display:block;height:100%;background:linear-gradient(90deg,#b98d3c,#f2d690)}
+.ph{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.ph h3{margin:0 0 6px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.area{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(212,175,97,.15)}
+.area:first-of-type{border-top:0}.area .n{font-weight:800}.area .n.ok{color:#9be3a1}.area .n.no{color:#ffcf7a}
+.area label.btn{min-height:44px;padding:8px 12px;font-size:16px}
+.ready{outline:3px solid #e8c983;outline-offset:3px}
 @media(max-width:420px){h1{font-size:30px}.m{max-width:94%}}
 </style>
 </head>
@@ -48,6 +56,8 @@ button:disabled{opacity:.55;cursor:default}
   <div class="k">Daily update</div>
   <h1 id="job">Loading…</h1>
   <div class="sub" id="sub"></div>
+  <div class="prog" id="prog"></div>
+  <div class="ph" id="photos" hidden></div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <div id="summary"></div>
 </main>
@@ -55,9 +65,8 @@ button:disabled{opacity:.55;cursor:default}
   <div id="talk"></div>
   <div class="row"><textarea id="txt" rows="1" placeholder="Type here…" aria-label="Your answer"></textarea><button class="go" id="send" type="button" aria-label="Send">Send</button></div>
   <div class="tools">
-    <label class="btn">📷 Add photos<input type="file" id="pics" accept="image/*" multiple></label>
     <button type="button" id="mode" hidden>🎙 Talk instead</button>
-    <button type="button" id="end">✓ That’s all for today</button>
+    <button type="button" id="end">✓ Submit update</button>
   </div>
   <div class="note err" id="msg"></div>
 </div></div>
@@ -66,15 +75,40 @@ button:disabled{opacity:.55;cursor:default}
 const TOKEN=(location.pathname.match(/^\/u\/([0-9a-f]{48})/)||[])[1]||'';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={done:false,busy:false},TALK=null,MODE='type';
+let S={done:false,busy:false,rule:null,known:[],progress:null},TALK=null,MODE='type';
 async function api(path,opts){const r=await fetch('/api/crm-public/update/'+TOKEN+path,opts);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error&&d.error.message)||'Something went wrong. Try again.');return d;}
 function bubble(role,text){const d=document.createElement('div');d.className='m '+(role==='user'?'u':role==='thinking'?'t':'a');d.textContent=text;$('chat').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d;}
+// The photos rule: at least N photos of each area worked on, tagged by area. Submit waits for it.
+function drawPhotos(){
+  const r=S.rule,el=$('photos');if(!r||S.done){el.hidden=true;return;}
+  el.hidden=false;
+  const areas=r.areas||[];
+  const row=(a)=>{const n=(r.counts||{})[a]||0,ok=n>=r.min;return `<div class="area"><div><div>${esc(a)}</div><div class="n ${ok?'ok':'no'}">${ok?'✓ ':''}${n} of ${r.min} photos</div></div><label class="btn">📷 Add<input type="file" accept="image/*" multiple hidden data-area="${esc(a)}"></label></div>`;};
+  el.innerHTML=`<h3>Photos: ${r.min} of each area</h3>${areas.length?areas.map(row).join(''):(r.areas?'<div class="note">No areas worked today, so no photos needed.</div>':'<div class="note">Eagle I will ask which rooms or areas you worked in. Then add '+r.min+' photos of each here.</div>')}
+    <div class="area"><div class="note">Another area</div><label class="btn">📷 Add<input type="file" accept="image/*" multiple hidden data-area=""></label></div>`;
+  el.querySelectorAll('input[type=file]').forEach(i=>i.onchange=(e)=>{let a=e.target.dataset.area;if(!a){a=(prompt('Which room or area are these photos of?'+(S.known.length?'\n(e.g. '+S.known.slice(0,4).join(', ')+')':''))||'').trim();if(!a){e.target.value='';return;}}upload([...e.target.files],a);e.target.value='';});
+  const b=$('end');b.disabled=!r.ok;b.title=r.ok?'':'Add the photos first';
+}
+function drawProgress(p){if(!p)return;S.progress=p;$('prog').innerHTML=`<b>${p.done} of ${p.of}</b> questions answered<div class="bar-p"><i style="width:${Math.round(100*p.done/Math.max(1,p.of))}%"></i></div>`;}
+async function upload(files,area){
+  const strip=document.createElement('div');strip.className='pics';$('chat').appendChild(strip);
+  const ids=[];
+  for(const f of files){
+    const img=document.createElement('img');img.alt=area+': '+f.name;try{img.src=URL.createObjectURL(f);}catch(x){}strip.appendChild(img);
+    try{const r=await fetch('/api/crm-public/update/'+TOKEN+'/photo',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(f.name),'X-Area':encodeURIComponent(area)},body:f});const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error((d.error&&d.error.message)||'That photo didn’t upload.');ids.push(d.id);if(d.photoRule){S.rule=d.photoRule;drawPhotos();}}
+    catch(x){img.style.opacity=.35;$('msg').textContent=x.message;}
+  }
+  strip.scrollIntoView({block:'end'});
+  if(ids.length)ask(`(${ids.length} photo${ids.length>1?'s':''} of ${area})`,false,ids);
+}
 function showSummary(s){
   if(!s)return;
   const list=(t,l,f)=>l&&l.length?`<h3>${t}</h3><ul>${l.map(f||(x=>`<li>${esc(x)}</li>`)).join('')}</ul>`:'';
   $('summary').innerHTML=`<div class="card"><h2>Thank you, it’s on the job</h2><div>${esc(s.headline||'')}</div>
     ${list('Done today',s.done)}${list('Problems',s.issues,i=>`<li>${i.urgent?'<span class="urgent">Urgent:</span> ':''}${esc(i.text)}</li>`)}${list('Next',s.next)}${list('Client',s.client)}${list('Materials',s.materials)}
-    ${s.photos?`<h3>Photos</h3><div>${s.photos} added to the job</div>`:''}<p class="note">Saved to the job’s files (Daily reports). You can close this page.</p></div>`;
+    ${s.photos?`<h3>Photos</h3><div>${s.photos} added to the job</div>`:''}
+    ${(()=>{const a=s.actions||{};const l=[...(a.samantha||[]).map(x=>'Samantha was told: '+x),...(a.office||[]).map(x=>'The office will '+x.replace(/^call/,'call')),a.delayNotice&&a.delayNotice.held?'A delay notice to the client is waiting for your approval in Eagle I':a.delayNotice&&a.delayNotice.drafted?'A delay notice was drafted (no client email on file: it’s in Needs you)':'',...(a.carried||[]).length?[`${a.carried.length} item${a.carried.length>1?'s':''} carried over to tomorrow’s update`]:[]].filter(Boolean);return l.length?`<h3>What happens next</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';})()}<p class="note">Saved to the job’s files (Daily reports). You can close this page.</p></div>`;
   $('bar').hidden=true;S.done=true;if(TALK)TALK.stop();
 }
 async function ask(text,voice,photoIds){
@@ -82,28 +116,19 @@ async function ask(text,voice,photoIds){
   if(text)bubble('user',text);
   const th=bubble('thinking','Eagle I is thinking…');
   try{const r=await api('/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:!!voice,photoIds:photoIds||[]})});
-    th.remove();if(r.reply)bubble('assistant',r.reply);if(r.done){showSummary(r.summary);}return r.reply||'';}
+    th.remove();if(r.reply)bubble('assistant',r.reply);
+    if(r.photoRule){S.rule=r.photoRule;drawPhotos();}if(r.progress)drawProgress(r.progress);
+    if(r.ready){$('end').classList.add('ready');$('end').scrollIntoView({block:'end'});}
+    return r.reply||'';}
   catch(e){th.remove();$('msg').textContent=e.message;return'';}
   finally{S.busy=false;$('send').disabled=false;}
 }
 $('send').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';$('txt').style.height='';ask(t);};
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click();}});
 $('txt').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(180,e.target.scrollHeight)+'px';});
-$('pics').onchange=async(e)=>{
-  const files=[...e.target.files];e.target.value='';if(!files.length)return;
-  const row=document.createElement('div');row.className='pics';$('chat').appendChild(row);
-  const ids=[];
-  for(const f of files){
-    const img=document.createElement('img');img.alt=f.name;try{img.src=URL.createObjectURL(f);}catch(x){}row.appendChild(img);
-    try{const r=await fetch('/api/crm-public/update/'+TOKEN+'/photo',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(f.name)},body:f});const d=await r.json().catch(()=>({}));
-      if(!r.ok)throw new Error((d.error&&d.error.message)||'That photo didn’t upload.');ids.push(d.id);}
-    catch(x){img.style.opacity=.35;$('msg').textContent=x.message;}
-  }
-  row.scrollIntoView({block:'end'});
-  if(ids.length)ask(`(${ids.length} photo${ids.length>1?'s':''})`,false,ids);
-};
 $('end').onclick=async()=>{
-  if(!confirm('Finish today’s update? Eagle I saves what you said to the job.'))return;
+  if(S.progress&&S.progress.done<S.progress.of&&!confirm(`Only ${S.progress.done} of ${S.progress.of} questions are answered. Submit anyway?`))return;
+  if(!(S.progress&&S.progress.done<S.progress.of)&&!confirm('Submit today’s update? It goes on the job.'))return;
   $('end').disabled=true;
   try{const r=await api('/finish',{method:'POST'});showSummary(r.summary);}catch(e){$('msg').textContent=e.message;$('end').disabled=false;}
 };
@@ -124,6 +149,7 @@ $('mode').onclick=()=>setMode(MODE==='talk'?'type':'talk');
     if(!d.messages.length)bubble('assistant',d.opener);
     for(const m of d.messages)bubble(m.role,m.text);
     if(d.status==='done'){showSummary(d.summary);return;}
+    S.rule=d.photoRule;S.known=d.knownAreas||[];drawPhotos();drawProgress(d.progress);
     if(!d.ai)$('msg').textContent='Eagle I’s AI isn’t available right now. Type your update and tap “That’s all for today”.';
     $('bar').hidden=false;
     let m='type';try{m=localStorage.getItem('eu-mode')||'type';}catch(e){}
