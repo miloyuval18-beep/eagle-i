@@ -15,8 +15,10 @@ function limited(key, max = 40, ms = 60 * 1000) {
 }
 async function allowed(req) {
   if (req.session && (req.session.userId || req.session.accountId)) return true;
-  const m = /^\/(p|s)\/([0-9a-f]{20,80})(?:[/?#]|$)/i.exec(String((req.body || {}).page || ''));
+  const m = /^\/(p|s|u)\/([0-9a-f]{20,80})(?:[/?#]|$)/i.exec(String((req.body || {}).page || ''));
   if (!m) return false;
+  // A PM's daily update page (lib/crmJobUpdates.js): its link's key.
+  if (m[1] === 'u') return !!(await require('../lib/crmJobUpdates').byToken(m[2]).catch(() => null));
   const sql = m[1] === 'p' ? 'SELECT 1 FROM crm_deals WHERE portal_token = $1' : 'SELECT 1 FROM crm_vendors WHERE portal_token = $1';
   return !!(await query(sql, [m[2]]).catch(() => ({ rows: [] }))).rows.length;
 }

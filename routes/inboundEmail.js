@@ -29,7 +29,7 @@ const { getVerifiedFromAddress } = require('../lib/sendingDomain');
 // Matches only the reply+<kind>-<uuid>@... local-part this app generates
 // itself (lib/email.js's buildReplyToAddress) — an inbound address in any
 // other shape is ignored rather than trusted.
-const REPLY_ADDRESS_RE = /^reply\+(vendor|review|partner|crm|day|bid)-([0-9a-f-]{36})@/i;
+const REPLY_ADDRESS_RE = /^reply\+(vendor|review|partner|crm|day|bid|gantt)-([0-9a-f-]{36})@/i;
 // Eagle I CRM's lead-forwarding address (lib/crmIntake.js): lead-<24 hex>@...
 const LEAD_ADDRESS_RE = /^lead-([0-9a-f]{24})@/i;
 
@@ -166,6 +166,11 @@ async function processInboundEmail(data, { baseUrl = '' } = {}) {
     // Someone answered "what did you get done today?" (lib/crmCheckins.js).
     const r = await require('../lib/crmCheckins').handleReply({ checkinId: id, fromEmail: senderAddress(full.from), text: full.text || htmlToText(full.html) });
     if (!r.ok) console.log('[inboundEmail] check-in reply not filed:', r.reason);
+  } else if (kind === 'gantt') {
+    // A PM sent this week's Gantt charts (lib/crmGantt.js reads each attachment and files it on its jobs).
+    const r = await require('../lib/crmGantt').handleReply({ requestId: id, fromEmail: senderAddress(full.from), emailId: data.email_id, attachments: full.attachments || [] })
+      .catch(e => { console.error('[inboundEmail] Gantt reply failed:', e.message); return null; });
+    if (r && !r.files) console.log('[inboundEmail] Gantt reply had no readable attachments');
   } else if (kind === 'bid') {
     // A vendor answered a price request by email (lib/crmPricing.js reads the prices).
     const text = full.text || htmlToText(full.html);

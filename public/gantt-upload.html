@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gantt charts · Eagle I</title>
+<link rel="icon" href="/lcg-mark.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,#0b0a08 60%) fixed;color:#f3ecdc;font:19px/1.55 Inter,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:24px 16px 60px}
+.k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#d4af61}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 6px;color:#f6ecd4}
+.zone{display:block;border:2.5px dashed rgba(212,175,97,.55);border-radius:18px;padding:26px 18px;text-align:center;cursor:pointer;margin:18px 0;background:rgba(212,175,97,.04)}
+.zone.over{background:rgba(212,175,97,.15);border-style:solid}
+.zone b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;color:#f6ecd4}
+.go{display:inline-block;margin-top:12px;font-weight:800;color:#16130c;background:linear-gradient(180deg,#f2d690,#dab364 45%,#b98d3c);border-radius:14px;padding:13px 22px}
+.item{background:#15130f;border:1px solid rgba(212,175,97,.3);border-radius:14px;padding:12px 14px;margin:10px 0}
+.note{color:#b9ae96;font-size:16px}.err{color:#ff9b84}
+</style>
+</head>
+<body><main>
+  <div class="k">Eagle I</div>
+  <h1>This week’s Gantt charts</h1>
+  <div class="note" id="who">Loading…</div>
+  <label class="zone" id="zone">
+    <b>Drop the Gantt charts here</b>
+    <span class="note">PDF, picture, Excel, anything. One file per job, or one with every job.</span><br>
+    <span class="go">Choose files</span>
+    <input type="file" id="f" multiple hidden>
+  </label>
+  <div id="list"></div>
+  <div id="got"></div>
+</main>
+<script>
+const TOKEN=(location.pathname.match(/^\/g\/([0-9a-f]{48})/)||[])[1]||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+  const r=await fetch('/api/crm-public/gantt/'+TOKEN);const d=await r.json().catch(()=>({}));
+  if(!r.ok){$('who').innerHTML='<span class="err">'+esc((d.error&&d.error.message)||'This link has expired.')+'</span>';$('zone').hidden=true;return;}
+  $('who').textContent=`${d.name||''}, ${d.company||''}. Eagle I reads them before each daily update, so it only asks about what’s happening that day.`;
+  $('got').innerHTML=d.received.length?`<div class="k" style="margin-top:20px">Received this week</div>${d.received.map(g=>`<div class="item">${esc(g.file)}<div class="note">${esc(g.job)}</div></div>`).join('')}`:'';
+}
+async function send(files){
+  for(const f of files){
+    const row=document.createElement('div');row.className='item';row.textContent='⏳ Reading '+f.name+'…';$('list').prepend(row);
+    try{const r=await fetch('/api/crm-public/gantt/'+TOKEN,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(f.name)},body:f});const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error((d.error&&d.error.message)||'Couldn’t read that file.');
+      const m=(d.jobs||[]).filter(j=>j.dealId);
+      row.innerHTML=`✓ ${esc(f.name)}<div class="note">${m.length?'Saved to '+m.map(j=>`${esc(j.job)} (${j.phases} phases)`).join(', '):'Read, but Eagle I couldn’t tell which job it’s for. Put the job’s name in the file name and send it again, or add it on the job in Eagle I.'}</div>`;}
+    catch(e){row.innerHTML=`<span class="err">⚠ ${esc(f.name)}: ${esc(e.message)}</span>`;}
+  }
+  load();
+}
+$('f').onchange=e=>{send([...e.target.files]);e.target.value='';};
+['dragover','dragenter'].forEach(k=>$('zone').addEventListener(k,e=>{e.preventDefault();$('zone').classList.add('over');}));
+$('zone').addEventListener('dragleave',()=>$('zone').classList.remove('over'));
+$('zone').addEventListener('drop',e=>{e.preventDefault();$('zone').classList.remove('over');send([...e.dataTransfer.files]);});
+load();
+</script>
+</main></body></html>

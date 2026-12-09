@@ -4634,7 +4634,7 @@ async function plOpenDeal(id){
     ${(()=>{const why={replied:'they replied',stage_changed:'the deal moved to another stage',opted_out:'they asked not to get emails',no_email:'there’s no email address for them',switched_off:'that automatic email was switched off',not_approved:'its wording wasn’t approved yet',no_address:'your business address is missing (Account → Company details)',rescheduled:'the visit was rescheduled',too_late:'it was too late to send',skipped:'someone chose to skip it',invoice_changed:'the invoice changed or was paid',estimate_changed:'the estimate changed or was signed',no_review_link:'no review link is set up yet',deal_closed:'the deal was closed',item_removed:'the item was removed',warranty_changed:'the warranty date changed',deal_deleted:'the deal was deleted'};
       const not=d.automations.filter(a=>a.status==='cancelled'&&a.cancel_reason&&a.cancel_reason!=='rescheduled_auto'&&Date.now()-new Date(a.due_at)<30*86400000).slice(-6);
       return not.length?'<div class="pl-h">Not sent</div><ul class="pl-tl">'+not.map(a=>`<li class="eagle_i">🚫 ${uxEsc(a.playbook_name)}, email ${a.step}<div class="pl-tl-meta">Not sent because ${uxEsc(why[a.cancel_reason]||a.cancel_reason.replace(/_/g,' '))}</div></li>`).join('')+'</ul>':'';})()}
-    </div><div id="pld-emails"></div><div id="pld-loop"></div>
+    </div><div id="pld-updates"></div><div id="pld-emails"></div><div id="pld-loop"></div>
     <div class="pl-h">History</div>
     <ul class="pl-tl">${d.activities.map(a=>`<li class="${a.actor}">${kindIcon[a.kind]||'•'} ${uxEsc(a.body||'')}<div class="pl-tl-meta">${uxEsc(a.actor==='owner'&&a.user_name?(CR.me&&a.user_name===(CR.me.name||CR.me.email)?'You':a.user_name):(actorLbl[a.actor]||a.actor))} · ${crWhen(a.created_at)}</div></li>`).join('')||'<li>No history yet.</li>'}</ul>`);
   plDealEstimates(x.id);
@@ -4649,6 +4649,7 @@ async function plOpenDeal(id){
   pqLoad(x.id);
   lpLoad(x.id,'pld-loop');
   etDeal(x.id,'pld-emails');
+  juDeal(x.id,'pld-updates');
 }
 /* ---------- the companies in the group (lib/crmSubsidiaries.js) ----------
    One team for all of them; each company has its own profile, projects and files.
@@ -4939,6 +4940,19 @@ async function etAsk(id,name,btn){
   if(!confirm(`Email ${name} a link to connect their Gmail?`))return;
   try{await plApi('/api/crm/email-tracking/ask/'+id,{body:{}});showNotif('Sent',name+' got a link to connect their email.');btn.disabled=true;btn.textContent='Asked ✓';}
   catch(e){showNotif('Could not send it',e.message);}
+}
+/* ---------- phase 2: the PM's daily job updates and Gantt chart, on the project ---------- */
+async function juDeal(dealId,elId){
+  const el=document.getElementById(elId);if(!el)return;
+  let r;try{r=await plApi('/api/crm/deals/'+dealId+'/updates');}catch(e){el.innerHTML='';return;}
+  if(!r.updates.length&&!r.gantt){el.innerHTML='';return;}
+  const g=r.gantt,now=g?(g.phases||[]).filter(p=>p.status==='underway'||p.status==='late'):[];
+  const li=(l)=>l&&l.length?`<ul style="margin:4px 0 0;padding-left:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  el.innerHTML=`<div class="pl-h">Daily updates</div>
+    ${g?`<div class="pl-item" style="margin-bottom:8px"><div class="pl-item-t">📊 Gantt chart</div><div class="pl-item-d">Received ${crWhen(g.received)} · ${(g.phases||[]).length} phases${now.length?' · now: '+uxEsc(now.map(p=>p.name+(p.status==='late'?' (late)':'')).join(', ')):''}</div></div>`:'<div class="sm">No Gantt chart yet. The PM is asked for it every Monday.</div>'}
+    <div class="pl-list">${r.updates.slice(0,6).map(u=>{const s=u.summary||{};return `<div class="pl-item"><div class="pl-item-t">${uxEsc(new Date(u.day+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))} · ${uxEsc(u.pm)}</div>
+      ${u.status==='done'?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(s.headline||'')}</div>${(s.issues||[]).length?li(s.issues.map(i=>(i.urgent?'<b style="color:var(--red,#ff9b84)">Urgent:</b> ':'')+uxEsc(i.text))):''}${(s.next||[]).length?`<div class="pl-item-d">Next: ${uxEsc(s.next.join('; '))}</div>`:''}${u.photos?`<div class="pl-item-d">📷 ${u.photos} photo${u.photos>1?'s':''}</div>`:''}`
+        :`<div class="pl-item-d">${u.status==='started'?'Started, not finished':'Not done yet'}</div>`}</div>`;}).join('')}</div>`;
 }
 /* ---------- approvals: nothing automatic goes out until the PM approves it (lib/crmApprovals.js) ---------- */
 const AP={all:false,items:[],open:{},scroll:false};
