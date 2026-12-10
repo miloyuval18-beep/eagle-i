@@ -53,8 +53,10 @@ const dayOf = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chica
     assert.match(f.filename, /Daily report - Shapiro remodel\.pdf$/);
     const pdf = f.data.toString('latin1');
     assert.match(pdf, /^%PDF/); assert.match(pdf, /Daily Report/i); assert.match(pdf, /Cabinets hung/); assert.match(pdf, /URGENT: Water leak/); assert.match(pdf, /4 people on site/);
-    assert.equal((pdf.match(/\/Subtype \/Image/g) || []).length, 2, 'both JPEGs are in it');
-    assert.match(pdf, /PHOTOS \\\(3\\\)/); assert.match(pdf, /Kitchen \\\(2\\\)/); assert.match(pdf, /Bath\.png/, 'a photo that can’t be placed is named');
+    assert.equal((pdf.match(/\/Subtype \/Image/g) || []).length, 3, 'all three are in it (the PNG made a JPEG)');
+    assert.match(pdf, /PHOTOS \\\(3\\\)/); assert.match(pdf, /Kitchen \\\(2\\\)/); assert.doesNotMatch(pdf, /Bath\.png/, 'none left out');
+    // Shrunk for the report: not the photos' full size.
+    assert.ok(f.data.length < photo.length * 2 + 200000, 'smaller than the photos as taken');
     assert.match(pdf, /startxref\n\d+\n%%EOF/);
     const xref = +pdf.match(/startxref\n(\d+)/)[1]; assert.equal(pdf.slice(xref, xref + 4), 'xref', 'the PDF’s index points at the right place');
 
