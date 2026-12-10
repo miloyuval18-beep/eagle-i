@@ -82,7 +82,7 @@ function idCard(w,{pm=false,added=false}={}){
     ${w.trade||w.role?`<div class="tr">${esc([w.trade,w.role].filter(Boolean).join(' · '))}</div>`:''}
     <span class="badge">${w.kind==='crew'?'Our crew':'Subcontractor'}</span></div></div>
     <div class="doing"><b>Working on:</b> ${esc((w.doing||['On site']).join(', '))}</div>
-    ${lic||cert||w.years?`<div class="q">${lic?`<h3>Licenses</h3><ul>${lic}</ul>`:''}${cert?`<h3>Certifications</h3><ul>${cert}</ul>`:''}${w.years?`<h3>Experience</h3><div>${w.years} year${w.years===1?'':'s'} in the trade</div>`:''}</div>`:''}
+    ${lic||cert||w.years||(w.skills||[]).length?`<div class="q">${lic?`<h3>Licenses</h3><ul>${lic}</ul>`:''}${cert?`<h3>Certifications</h3><ul>${cert}</ul>`:''}${(w.skills||[]).length?`<h3>Skills</h3><div>${esc(w.skills.join(' · '))}</div>`:''}${w.years?`<h3>Experience</h3><div>${w.years} year${w.years===1?'':'s'} in the trade</div>`:''}</div>`:''}
     ${pm?(added?`<button class="tog" onclick="unAdd('${w.id}')">Take ${esc(w.name.split(' ')[0])} back off</button>`:`<button class="tog" onclick="toggle('${w.id}')" aria-pressed="${off}">${off?`↺ Put ${esc(w.name.split(' ')[0])} back on`:`Not coming: take ${esc(w.name.split(' ')[0])} off`}</button>`):''}</div>`;
 }
 function render(){
@@ -111,7 +111,8 @@ function render(){
       <div class="note" style="margin-top:6px">Not in the list? The office adds ID cards in Eagle I (Jobs → ID cards).</div></div>
       <div class="box"><h2>A note to ${esc(R.client||'the client')}</h2><div class="note">Optional. It goes under the ID cards.</div><textarea id="note" placeholder="e.g. The plumber will need the water off for an hour around 10am.">${esc(R.note||'')}</textarea></div>`;
   }
-  h+=`<p class="note" style="margin-top:22px">${R.mode==='pm'?'':'Questions about who’s coming? Reply to the email or call your project manager'+(R.pmName?`, ${esc(R.pmName)}`:'')+'.'}</p>`;
+  const c=R.contacts||{},tel=p=>`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}" style="color:var(--gold2)">${esc(p)}</a>`,mail=e=>`<a href="mailto:${esc(e)}" style="color:var(--gold2)">${esc(e)}</a>`;
+  if(c.pmName||c.officePhone||c.officeEmail)h+=`<div class="box"><h2>Questions? Contact</h2>${c.pmName?`<div style="margin-bottom:8px"><b>${esc(c.pmName)}</b>, your project manager${c.pmPhone?`<br>📞 ${tel(c.pmPhone)}`:''}${c.pmEmail?`<br>✉️ ${mail(c.pmEmail)}`:''}</div>`:''}${c.officePhone||c.officeEmail?`<div><b>The office</b>${c.officePhone?`<br>📞 ${tel(c.officePhone)}`:''}${c.officeEmail?`<br>✉️ ${mail(c.officeEmail)}`:''}</div>`:''}</div>`;
   $('body').innerHTML=h;$('bar').hidden=!pm;
 }
 function toggle(id){OFF.has(id)?OFF.delete(id):OFF.add(id);const n=$('note')&&$('note').value;render();if(n!=null)$('note').value=n;}

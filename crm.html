@@ -5060,9 +5060,16 @@ async function juDeal(dealId,elId){
   let r;try{r=await plApi('/api/crm/deals/'+dealId+'/updates');}catch(e){el.innerHTML='';return;}
   if(!r.updates.length&&!r.gantt){el.innerHTML='';return;}
   const g=r.gantt,now=g?(g.phases||[]).filter(p=>p.status==='underway'||p.status==='late'):[];
+  // The chart's phases, with the draws expected at each (people who see money).
+  let gList='';
+  if(g&&(g.phases||[]).length){
+    let dr=[];if(crCan('money')){try{dr=(await plApi('/api/crm/deals/'+dealId+'/draw-schedule')).items.filter(i=>i.expected&&i.expected.gantt);}catch(e){}}
+    const st={done:'✓',underway:'▶',late:'⚠',upcoming:'·'};
+    gList=`<details style="margin-top:6px"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer">See the phases${dr.length?' and draws':''}</summary><div style="margin-top:6px">${g.phases.map(p=>`<div style="padding:4px 0;border-bottom:1px dashed var(--bdr2)"><b>${st[p.status]||'·'} ${uxEsc(p.name)}</b> <span class="sm" style="margin:0">${p.start?fdate(p.start):''}${p.end&&p.end!==p.start?' to '+fdate(p.end):''}</span>${dr.filter(i=>i.expected.from===p.name).map(i=>`<div style="color:var(--gold,#d4af61);font-weight:700">💵 ${uxEsc(i.title)}${i.amount!=null?' · '+esMoney(i.amount):''} · expected about ${fdate(i.expected.on)}</div>`).join('')}</div>`).join('')}</div></details>`;
+  }
   const li=(l)=>l&&l.length?`<ul style="margin:4px 0 0;padding-left:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   el.innerHTML=`<div class="pl-h">Daily updates</div>
-    ${g?`<div class="pl-item" style="margin-bottom:8px"><div class="pl-item-t">📊 Gantt chart</div><div class="pl-item-d">Received ${crWhen(g.received)} · ${(g.phases||[]).length} phases${now.length?' · now: '+uxEsc(now.map(p=>p.name+(p.status==='late'?' (late)':'')).join(', ')):''}</div></div>`:'<div class="sm">No Gantt chart yet. The PM is asked for it every Monday.</div>'}
+    ${g?`<div class="pl-item" style="margin-bottom:8px"><div class="pl-item-t">📊 Gantt chart</div><div class="pl-item-d">Received ${crWhen(g.received)} · ${(g.phases||[]).length} phases${now.length?' · now: '+uxEsc(now.map(p=>p.name+(p.status==='late'?' (late)':'')).join(', ')):''}</div>${gList}</div>`:'<div class="sm">No Gantt chart yet. The PM is asked for it every Monday.</div>'}
     <div class="pl-list">${r.updates.slice(0,6).map(u=>{const s=u.summary||{};return `<div class="pl-item"><div class="pl-item-t">${uxEsc(new Date(u.day+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))} · ${uxEsc(u.pm)}</div>
       ${u.status==='done'?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(s.headline||'')}</div>${(s.issues||[]).length?li(s.issues.map(i=>(i.urgent?'<b style="color:var(--red,#ff9b84)">Urgent:</b> ':'')+uxEsc(i.text))):''}${(s.next||[]).length?`<div class="pl-item-d">Next: ${uxEsc(s.next.join('; '))}</div>`:''}${u.photos?`<div class="pl-item-d">📷 ${u.photos} photo${u.photos>1?'s':''}</div>`:''}`
         :`<div class="pl-item-d">${u.status==='started'?'Started, not finished':'Not done yet'}</div>`}</div>`;}).join('')}</div>`;
@@ -5800,10 +5807,13 @@ async function jbOpen(dealId){
     <div id="jc-box"><div class="sm">Loading…</div></div>
     <div class="pl-h">Where this job is heading</div>
     <div id="jo-box"><div class="sm">Loading…</div></div>
+    <div id="jb-gantt"></div>
     <div class="pl-h">Payment schedule</div>
     <div id="dw-box"><div class="sm">Loading…</div></div>
     <div class="pl-h">Who’s working at the house</div>
     <div id="cn-box"><div class="sm">Loading…</div></div>
+    <div class="pl-h">Client survey</div>
+    <div id="sv-box"><div class="sm">Loading…</div></div>
     <div class="pl-h">Schedule</div>
     ${d.schedule.length?sched:`<div class="sm">No schedule yet.</div><div class="vd-mbtns"><input type="date" id="jb-start" class="cred-input" style="width:auto" aria-label="Start date"><button class="btn-xs p" onclick="jbTemplate(this)">Lay it out from my template</button></div>`}
     <div class="vd-mbtns"><button class="btn-xs" onclick="jbAddItem()">＋ Add a phase</button>${d.schedule.length&&crCan('settings')?'<button class="btn-xs" onclick="jbSaveTpl()">Save as my template</button>':''}</div>
@@ -5854,7 +5864,7 @@ async function jbOpen(dealId){
   jcLoad(dealId);
   flLoad(dealId); // the project's files, the same as on the deal
   lpLoad(dealId,'jb-loop');
-  dwLoad(dealId);cnLoad(dealId);
+  dwLoad(dealId);cnLoad(dealId);svLoad(dealId);juDeal(dealId,'jb-gantt');
   joLoad(dealId);
 }
 async function bdLoad(dealId){
@@ -5922,7 +5932,7 @@ async function dwLoad(dealId){
       ${w.schedule_note?`<div class="sm">📄 ${uxEsc(w.schedule_note)}</div>`:''}
       ${w.next_ask?`<div class="sm">💬 The PM is asked about the next draw in the daily update on ${jbdDay(String(w.next_ask).slice(0,10))}${w.timeline?` (they said “${uxEsc(w.timeline)}”)`:' (once a week)'}.</div>`:''}
       <div class="pl-strip" style="margin-top:8px"><div class="pl-tile"><div class="pl-tile-v">${esMoney(d.contract)}</div><div class="pl-tile-l">Contract</div></div><div class="pl-tile"><div class="pl-tile-v">${esMoney(d.requested)}</div><div class="pl-tile-l">Requested</div></div><div class="pl-tile"><div class="pl-tile-v">${esMoney(left)}</div><div class="pl-tile-l">Left</div></div></div>
-      ${d.items.length?'<div class="pl-list">'+d.items.map(i=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t" style="font-size:17px">${uxEsc(i.title)}</div><div class="pl-item-d">${amt(i)}${i.milestone?' · when: '+uxEsc(i.milestone):''}${i.source&&src[i.source]?' · '+src[i.source]:''}</div></div>${pill(i)}</div>
+      ${d.items.length?'<div class="pl-list">'+d.items.map(i=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t" style="font-size:17px">${uxEsc(i.title)}</div><div class="pl-item-d">${amt(i)}${i.milestone?' · when: '+uxEsc(i.milestone):''}${i.expected?` · <b>expected about ${fdate(i.expected.on)}</b>${i.expected.gantt?' (Gantt chart)':''}`:''}${i.source&&src[i.source]?' · '+src[i.source]:''}</div></div>${pill(i)}</div>
         <div class="pl-acts">${i.status==='upcoming'?`<button class="btn-xs p" onclick="dwRequest('${dealId}','${i.id}',this)">Request it now</button><button class="btn-xs" onclick="dwDel('${i.id}','${dealId}')">Remove</button>`:''}${i.status==='waiting'&&i.request?`<button class="btn-xs p" onclick="apDraw('${i.request.id}',this)">💵 Check and approve</button>`:''}${i.request&&i.request.status!=='skipped'?`<a class="btn-xs" href="/api/crm/draw-requests/${i.request.id}/pdf" target="_blank" rel="noopener">📄 Draw request #${i.request.number}</a>`:''}</div></div>`).join('')+'</div>'
         :`<div class="sm">No draw schedule yet. Eagle I reads it from the contract in the job’s Drive folder, from draws marked on the Gantt chart, or the PM gives it in the daily update.</div>`}
       <div class="vd-mbtns"><button class="btn-xs p" onclick="dwRead('${dealId}',this,${d.items.some(i=>i.source&&i.source!=='template'&&i.source!=='gantt')})">📄 Read the draw schedule from the contract</button>${!d.items.length?`<button class="btn-xs" onclick="dwStandard('${dealId}')">Use ${old.customTemplate?'your':'the standard'} schedule</button>`:''}</div>
@@ -5961,9 +5971,9 @@ function idRender(){
   if(!chips.some(c=>c[0]===IDS.show))IDS.show='all';
   document.getElementById('id-chips').innerHTML=all.length>1?chips.map(([k,l])=>`<button class="pl-chip${IDS.show===k?' active':''}" aria-pressed="${IDS.show===k}" data-k="${uxEsc(k)}" onclick="IDS.show=this.dataset.k;idRender()">${uxEsc(l)}</button>`).join(''):'';
   const q=IDS.q.trim().toLowerCase();
-  const shown=all.filter(w=>(IDS.show==='all'||(IDS.show==='crew'?w.kind==='crew':w.kind==='sub'&&'co:'+w.company===IDS.show))&&(!q||[w.name,w.company,w.trade,w.role].filter(Boolean).join(' ').toLowerCase().includes(q)));
+  const shown=all.filter(w=>(IDS.show==='all'||(IDS.show==='crew'?w.kind==='crew':w.kind==='sub'&&'co:'+w.company===IDS.show))&&(!q||[w.name,w.company,w.trade,w.role,...(w.skills||[])].filter(Boolean).join(' ').toLowerCase().includes(q)));
   el.innerHTML=shown.length?shown.map(w=>`<div class="pl-item" role="button" tabindex="0" onclick="idEdit('${w.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"><div class="idc">${idPhoto(w)}<div style="min-width:0;flex:1"><div class="pl-item-t" style="font-size:19px">${uxEsc(w.name)}</div><div class="pl-item-d">${uxEsc([w.company,w.trade,w.role].filter(Boolean).join(' · '))}</div>
-    <div class="pl-tags">${w.active?'':'<span class="pl-tag">No longer with us</span>'}${w.kind==='crew'?'<span class="pl-tag auto">Our crew</span>':'<span class="pl-tag">Sub</span>'}${w.licenses.length?`<span class="pl-tag">${w.licenses.length} license${w.licenses.length>1?'s':''}</span>`:''}${w.certifications.length?`<span class="pl-tag">${w.certifications.length} certification${w.certifications.length>1?'s':''}</span>`:''}${w.years!=null?`<span class="pl-tag">${w.years} years</span>`:''}${w.hasPhoto?'':'<span class="pl-tag warn">No photo</span>'}${idWarn(w)}</div></div></div></div>`).join('')
+    <div class="pl-tags">${w.active?'':'<span class="pl-tag">No longer with us</span>'}${w.kind==='crew'?'<span class="pl-tag auto">Our crew</span>':'<span class="pl-tag">Sub</span>'}${w.licenses.length?`<span class="pl-tag">${w.licenses.length} license${w.licenses.length>1?'s':''}</span>`:''}${w.certifications.length?`<span class="pl-tag">${w.certifications.length} certification${w.certifications.length>1?'s':''}</span>`:''}${w.years!=null?`<span class="pl-tag">${w.years} years</span>`:''}${(w.skills||[]).length?`<span class="pl-tag">${uxEsc(w.skills.slice(0,3).join(', '))}${w.skills.length>3?'…':''}</span>`:''}${w.hasPhoto?'':'<span class="pl-tag warn">No photo</span>'}${idWarn(w)}</div></div></div></div>`).join('')
     :all.length?`<div class="pl-empty">No one matches. <button class="btn-xs" onclick="IDS.q='';IDS.show='all';document.getElementById('id-q').value='';idRender()">Show everyone</button></div>`
     :'<div class="pl-empty">No ID cards yet. Tap “＋ Add an ID card” to make the first one: a photo, their name, who they work for, their trade and their licenses.</div>';
 }
@@ -5981,6 +5991,7 @@ function idEdit(id){
       <div><label for="idf-trade">Trade</label><input id="idf-trade" class="cred-input" placeholder="e.g. Electrical" value="${uxEsc(w.trade||'')}"></div>
       <div><label for="idf-role">Role</label><input id="idf-role" class="cred-input" placeholder="e.g. Foreman, Helper" value="${uxEsc(w.role||'')}"></div>
       <div><label for="idf-years">Years of experience</label><input id="idf-years" class="cred-input" inputmode="numeric" placeholder="e.g. 12" value="${w.years!=null?w.years:''}"></div>
+      <div class="full"><label for="idf-skills">Skills <span class="sm">(separate with commas)</span></label><input id="idf-skills" class="cred-input" placeholder="e.g. Tile, waterproofing, trim carpentry" value="${uxEsc((w.skills||[]).join(', '))}"></div>
       <div><label for="idf-phone">Phone <span class="sm">(not shown to clients)</span></label><input id="idf-phone" class="cred-input" type="tel" inputmode="tel" value="${uxEsc(w.phone||'')}"></div>
     </div>
     <div class="pl-h">Licenses</div><div id="idf-lic"></div><button class="btn-xs" onclick="idQAdd('licenses')">＋ Add a license</button>
@@ -6023,7 +6034,7 @@ async function idSave(btn){
   const v=id=>document.getElementById(id).value,m=document.getElementById('idf-msg');m.textContent='';
   const kind=document.querySelector('input[name="idf-kind"]:checked').value,vend=v('idf-vendor');
   if(!v('idf-name').trim()){m.textContent='Add the person’s name.';document.getElementById('idf-name').focus();return;}
-  const body={name:v('idf-name'),kind,vendorId:kind==='sub'&&vend&&vend!=='other'?vend:null,company:kind==='sub'&&vend==='other'?v('idf-company'):null,trade:v('idf-trade'),role:v('idf-role'),years:v('idf-years'),phone:v('idf-phone'),notes:v('idf-notes'),licenses:IDS.draft.licenses,certifications:IDS.draft.certifications,photo:IDS.draft.photo};
+  const body={name:v('idf-name'),kind,vendorId:kind==='sub'&&vend&&vend!=='other'?vend:null,company:kind==='sub'&&vend==='other'?v('idf-company'):null,trade:v('idf-trade'),role:v('idf-role'),years:v('idf-years'),skills:v('idf-skills'),phone:v('idf-phone'),notes:v('idf-notes'),licenses:IDS.draft.licenses,certifications:IDS.draft.certifications,photo:IDS.draft.photo};
   btn.disabled=true;
   try{const id=IDS.draft.id;await plApi('/api/crm/workers'+(id?'/'+id:''),{method:id?'PATCH':'POST',body});uxClose();showNotif('ID card saved',body.name);idLoad();}
   catch(e){m.textContent=e.message;btn.disabled=false;}
@@ -6052,6 +6063,24 @@ async function cnLoad(dealId){
         <div class="pl-acts"><button class="btn-xs${x.status==='pending'?' p':''}" onclick="apCrew('${x.id}',this)">${x.status==='pending'?'👷 Check and approve':'See it'}</button></div></div>`).join('')+'</div>':''}`;
   }catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';}
 }
+/* ---------- the client survey: how often, the answers, send one now ---------- */
+async function svLoad(dealId){
+  const el=document.getElementById('sv-box');if(!el)return;
+  try{
+    const d=await plApi('/api/crm/deals/'+dealId+'/survey');
+    const when=x=>new Date(x).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
+    const sc=(n,l)=>`<span class="pl-tag${n<=2?' warn':''}">${l} ${n}/5</span>`;
+    el.innerHTML=`<div class="sm" style="margin-top:0">The client is asked about punctuality, communication and quality of work (1 to 5) and any issues. It counts toward the PM’s record. Low scores or an issue tell Samantha and the PM right away.</div>
+      <div class="pl-form" style="margin-top:8px"><div class="full"><label for="sv-every">How often this client gets it</label><select id="sv-every" class="cred-input" onchange="svEvery('${dealId}',this)">${d.options.map(o=>`<option value="${o.value}"${o.value===d.every?' selected':''}>${uxEsc(o.label)}</option>`).join('')}</select></div></div>
+      <div class="sm">${d.every==='off'?'Surveys are off for this job.':d.nextDue?`Next one: about ${when(d.nextDue)}.`:'It starts once the job is underway.'}${d.average!=null?` Average so far: <b>${d.average} out of 5</b>.`:''}</div>
+      ${d.surveys.length?'<div class="pl-list">'+d.surveys.map(s=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t" style="font-size:16px">Sent ${when(s.sent_at)}${s.sent_by?' by '+uxEsc(s.sent_by):''}</div>
+        ${s.answered_at?`<div class="pl-tags">${sc(s.punctuality,'Punctuality')}${sc(s.communication,'Communication')}${sc(s.quality,'Quality')}</div>${s.issues?`<div class="pl-item-d" style="color:var(--ink)">“${uxEsc(s.issues)}”</div>`:''}`:`<div class="pl-item-d">Not answered yet${s.reminded_at?' (reminded '+when(s.reminded_at)+')':''}</div>`}</div>
+        ${s.answered_at?`<span class="pl-pill ${s.unhappy?'':'accepted'}">${s.average}/5</span>`:''}</div></div>`).join('')+'</div>':'<div class="sm">No surveys yet.</div>'}
+      <div class="vd-mbtns">${d.canEmail?`<button class="btn-xs" onclick="svSend('${dealId}',this)">Send one now</button>`:'<span class="sm" style="margin:0">Add the client’s email to send it.</span>'}</div>`;
+  }catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';}
+}
+async function svEvery(dealId,sel){sel.disabled=true;try{await plApi('/api/crm/deals/'+dealId+'/survey',{method:'PUT',body:{every:sel.value}});showNotif('Saved',sel.options[sel.selectedIndex].text);svLoad(dealId);}catch(e){showNotif('Couldn’t save it',e.message);sel.disabled=false;}}
+async function svSend(dealId,btn){if(!confirm('Send the survey to the client now?'))return;btn.disabled=true;try{await plApi('/api/crm/deals/'+dealId+'/survey/send',{body:{}});showNotif('Survey sent','The answers show here when they come in.');svLoad(dealId);}catch(e){showNotif('Couldn’t send it',e.message);btn.disabled=false;}}
 async function cnSave(btn,dealId){const box=btn.closest('.cn-pick');btn.disabled=true;
   try{await plApi('/api/crm/deals/'+dealId+'/crew',{method:'PUT',body:{key:box.dataset.key,workerIds:[...box.querySelectorAll('input:checked')].map(i=>i.value)}});showNotif('Saved','The next notice uses it.');cnLoad(dealId);}
   catch(e){showNotif('Couldn’t save it',e.message);btn.disabled=false;}}

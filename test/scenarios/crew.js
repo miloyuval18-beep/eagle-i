@@ -39,9 +39,10 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
   const t = (await query(`INSERT INTO tenants (company_name, industry, products) VALUES ('Crew Homes', 'home_services', '{crm}') RETURNING id`)).rows[0].id;
   try {
     const D = `crw${tag}.test`;
-    await query(`INSERT INTO business_profile (tenant_id, email) VALUES ($1, $2)`, [t, `office@${D}`]);
+    await query(`INSERT INTO business_profile (tenant_id, email, phone) VALUES ($1, $2, '713-555-0100')`, [t, `office@${D}`]);
     const add = async (n, role, name) => (await query(`INSERT INTO users (tenant_id, email, password_hash, name, role, app) VALUES ($1, $2, 'x', $3, $4, 'crm') RETURNING id`, [t, `${n}@${D}`, name, role])).rows[0].id;
     const levi = await add('levi', 'owner', 'Moran Levi'), alex = await add('alex', 'project_manager', 'Alex Cheng');
+    await query(`UPDATE users SET phone = '713-555-0142' WHERE id = $1`, [alex]);
     const vendor = async (name, trade) => (await query(`INSERT INTO crm_vendors (tenant_id, name, trade) VALUES ($1, $2, $3) RETURNING id`, [t, name, trade])).rows[0].id;
     const ace = await vendor('Ace Plumbing', 'Plumbing'), volt = await vendor('Volt Electric LLC', 'Electrical'), dry = await vendor('Smooth Drywall', 'Drywall');
 
@@ -53,8 +54,8 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
     const sam = await W.save({ tenantId: t, userId: levi, body: { name: 'Sam Ortiz', kind: 'crew', trade: 'Carpentry', role: 'Lead carpenter', years: 14, photo: { data: PNG, type: 'image/png' },
       certifications: [{ name: 'OSHA 30', issuer: 'OSHA' }, { name: 'EPA Lead-Safe', expires: '2020-01-01' }] } });
     assert.deepEqual([sam.company, sam.years, sam.hasPhoto, sam.certifications.map(c => c.standing)], ['Crew Homes', 14, true, ['current', 'expired']]);
-    const joe = await W.save({ tenantId: t, body: { name: 'Joe Ruiz', kind: 'sub', vendorId: ace, role: 'Plumber', licenses: [{ name: 'Journeyman Plumber', number: 'J-4471', state: 'TX', expires: addDays(new Date().toISOString().slice(0, 10), 400) }] } });
-    assert.deepEqual([joe.company, joe.trade], ['Ace Plumbing', 'Plumbing'], 'the sub’s company and trade');
+    const joe = await W.save({ tenantId: t, body: { name: 'Joe Ruiz', kind: 'sub', vendorId: ace, role: 'Plumber', skills: 'PEX, water heaters; PEX', licenses: [{ name: 'Journeyman Plumber', number: 'J-4471', state: 'TX', expires: addDays(new Date().toISOString().slice(0, 10), 400) }] } });
+    assert.deepEqual([joe.company, joe.trade, joe.skills], ['Ace Plumbing', 'Plumbing', ['PEX', 'water heaters']], 'the sub’s company and trade; skills');
     const kim = await W.save({ tenantId: t, body: { name: 'Kim Vo', kind: 'sub', vendorId: volt, trade: 'Electrical', role: 'Master electrician', licenses: [{ name: 'Master Electrician', number: 'ME-88', state: 'TX' }] } });
     const ray = await W.save({ tenantId: t, body: { name: 'Ray Diaz', kind: 'sub', vendorId: volt, role: 'Apprentice' } });
     const lee = await W.save({ tenantId: t, body: { name: 'Lee Park', kind: 'crew', trade: 'Carpentry', role: 'Carpenter' } });
@@ -116,12 +117,14 @@ const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
     const cm = to(client);
     assert.equal(cm.length, 1); assert.match(cm[0].subject, /^Who’s working at your home/);
     assert.match(cm[0].html, /Sam Ortiz/); assert.match(cm[0].html, /Working on:<\/b> Rough plumbing/); assert.match(cm[0].html, /Journeyman Plumber #J-4471 \(TX\)/);
-    assert.match(cm[0].html, /14 years of experience/); assert.match(cm[0].text, /water will be off/);
+    assert.match(cm[0].html, /14 years of experience/); assert.match(cm[0].text, /water will be off/); assert.match(cm[0].html, /Skills: PEX, water heaters/);
+    assert.match(cm[0].text, /Questions\? Contact:\n- Your project manager, Alex Cheng: 713-555-0142, alex@/); assert.match(cm[0].text, /- The office: 713-555-0100, office@/);
     assert.ok(!/EPA Lead-Safe/.test(cm[0].html), 'an expired certification isn’t shown');
     const cTok = tokIn(cm[0].text);
     assert.match(cm[0].html, new RegExp(`/api/crm-public/crew/${cTok}/photo/${sam.id}`));
     const cv = await CN.view(cTok);
     assert.equal(cv.mode, 'client'); assert.equal(cv.others, undefined); assert.equal(cv.gaps, undefined);
+    assert.deepEqual([cv.contacts.pmName, cv.contacts.pmPhone, cv.contacts.officePhone], ['Alex Cheng', '713-555-0142', '713-555-0100']);
     assert.ok(await CN.photoFor(cTok, sam.id)); assert.equal(await CN.photoFor(cTok, '00000000-0000-0000-0000-000000000000'), null);
     await assert.rejects(CN.decideOnPage(cTok, { decision: 'approve' }), /Only the PM/);
 

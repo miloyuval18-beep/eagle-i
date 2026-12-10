@@ -65,8 +65,9 @@ const crmApprovalRoutes = require('./routes/crmApprovals'); // nothing automatic
 const crmChangeOrderRoutes = require('./routes/crmChangeOrders'); // phase 4: change orders by talking, quotes, signing, invoicing
 const crmWeeklyReportRoutes = require('./routes/crmWeeklyReports'); // phase 6: the weekly client report (PM's OK)
 const crmAccountabilityRoutes = require('./routes/crmAccountability'); // phase 7: the PM ledger, read back
-const crmDrawRequestRoutes = require('./routes/crmDrawRequests');
-const crmWorkerRoutes = require('./routes/crmWorkers'); // phase 10: draw requests (PM's OK)
+const crmDrawRequestRoutes = require('./routes/crmDrawRequests'); // phase 10: draw requests (PM's OK)
+const crmWorkerRoutes = require('./routes/crmWorkers'); // phase 11: ID cards and the who's-working notice
+const crmSurveyRoutes = require('./routes/crmSurveys'); // the client survey
 const crmConnectorRoutes = require('./routes/crmConnector'); // Claude and ChatGPT: OAuth sign-in and the MCP endpoint at /mcp
 const crmSubsRoutes = require('./routes/crmSubs');
 const crmAssistantRoutes = require('./routes/crmAssistant');
@@ -259,6 +260,7 @@ app.use(crmWeeklyReportRoutes);
 app.use(crmAccountabilityRoutes);
 app.use(crmDrawRequestRoutes);
 app.use(crmWorkerRoutes);
+app.use(crmSurveyRoutes);
 app.use(crmConnectorRoutes);
 app.use(crmSubsRoutes);
 app.use(crmAssistantRoutes);

@@ -1542,6 +1542,14 @@ describe('CRM team safety, money, homeowner and sub extras, help and errors', ()
     assert.equal((await o.get('/api/crm/deals/00000000-0000-0000-0000-000000000000/crew')).status, 404);
     assert.equal((await o.post('/api/crm/crew-notices/00000000-0000-0000-0000-000000000000/link', {})).status, 404);
     assert.equal((await makeClient().get('/api/crm-public/crew/' + 'a'.repeat(48))).status, 404);
+    // The client survey: how often, per job; another company can't see or change it.
+    const { deal } = await (await o.post('/api/crm/deals', { name: 'Survey Lead', email: 'sv@x.test' })).json();
+    const sv = await (await off.get(`/api/crm/deals/${deal.id}/survey`)).json(); assert.equal(sv.every, 'monthly');
+    assert.equal((await o.put(`/api/crm/deals/${deal.id}/survey`, { every: '3months' })).status, 200);
+    assert.equal((await o.put(`/api/crm/deals/${deal.id}/survey`, { every: 'hourly' })).status, 400);
+    assert.equal((await other.get(`/api/crm/deals/${deal.id}/survey`)).status, 404);
+    assert.equal((await other.put(`/api/crm/deals/${deal.id}/survey`, { every: 'off' })).status, 404);
+    assert.equal((await makeClient().get('/api/crm-public/survey/' + 'a'.repeat(48))).status, 404);
   });
 
   test('turning someone off, handing over their work, and the activity log', async () => {
