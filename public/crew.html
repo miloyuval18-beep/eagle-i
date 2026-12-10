@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Who’s working at your home</title>
+<link rel="icon" href="/lcg-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a08;--card:#15130f;--ink:#f3ecdc;--ink2:#cfc5ae;--ink3:#9a917f;--gold:#d4af61;--gold2:#e8c983;--line:rgba(212,175,97,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,var(--bg) 60%) fixed;color:var(--ink);font:19px/1.55 Inter,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 60px}
+main.pm{padding-bottom:230px}
+.k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 2px;color:#f6ecd4}
+.sub{color:var(--ink2);font-size:17px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.box h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0 0 4px;color:#f6ecd4}
+.id{position:relative;background:linear-gradient(160deg,#1d1912,#120f0b);border:1.5px solid var(--line);border-radius:20px;padding:16px;margin:14px 0;overflow:hidden}
+.id::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#b98d3c,#f2d690,#b98d3c)}
+.id.off{opacity:.45}
+.top{display:flex;gap:14px;align-items:flex-start}
+.ph{width:108px;height:128px;border-radius:14px;object-fit:cover;flex:none;border:1.5px solid var(--line);background:#2a2418}
+.ini{width:108px;height:128px;border-radius:14px;flex:none;border:1.5px solid var(--line);background:#2a2418;color:var(--gold2);font:700 40px 'Cormorant Garamond',Georgia,serif;display:flex;align-items:center;justify-content:center}
+.nm{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;line-height:1.05;color:#f6ecd4;margin:2px 0 4px;overflow-wrap:anywhere}
+.co{font-weight:800;color:var(--ink)}
+.badge{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:2px 10px;margin-top:6px}
+.tr{color:var(--ink2);font-size:17px}
+.doing{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(212,175,97,.09);font-size:18px}
+.doing b{color:var(--gold2)}
+.q{margin-top:10px}
+.q h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:8px 0 2px}
+.q li{margin:2px 0}
+.q ul{margin:0;padding-left:20px}
+.soon{color:#ffcf7a;font-size:15px}
+.note{color:var(--ink3);font-size:15px}
+.err{color:#ff9b84;font-weight:700}
+.ok{color:#9be3a1}
+.warnbox{border-color:#ffcf7a}
+button,.btn{font:inherit;font-weight:800;font-size:18px;border-radius:14px;padding:12px 16px;min-height:56px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.go{border:0;color:#16130c;background:linear-gradient(180deg,#f2d690 0%,#dab364 45%,#b98d3c 100%)}
+button:disabled{opacity:.55;cursor:default}
+.tog{margin-top:12px;width:100%}
+select,textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:#100e0b;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(11,10,8,0),rgba(11,10,8,.96) 22%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar .in{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.bar .go{width:100%}
+@media(max-width:420px){h1{font-size:30px}.ph,.ini{width:92px;height:110px}.nm{font-size:26px}}
+</style>
+</head>
+<body>
+<main id="main">
+  <div class="k" id="kick">Who’s working at your home</div>
+  <h1 id="job">Loading…</h1>
+  <div class="sub" id="sub"></div>
+  <div id="body"></div>
+</main>
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="err" id="msg" role="alert"></div>
+  <button class="go" id="send">✓ Approve and send</button>
+  <button id="skip">Don’t send it</button>
+</div></div>
+<script>
+const T=location.pathname.split('/').pop();
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=(d)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
+let R=null;const OFF=new Set(),ADD=[];
+async function api(path,opt){const r=await fetch('/api/crm-public/crew/'+T+path,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Something went wrong.');return j;}
+const ini=(n)=>esc(String(n).split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase());
+function idCard(w,{pm=false,added=false}={}){
+  const photo=w.hasPhoto?`<img class="ph" src="/api/crm-public/crew/${T}/${added?'card-photo':'photo'}/${w.id}" alt="Photo of ${esc(w.name)}">`:`<div class="ini" aria-hidden="true">${ini(w.name)}</div>`;
+  const lic=(w.licenses||[]).map(l=>`<li>${esc(l.name)}${l.number?` #${esc(l.number)}`:''}${l.state?` (${esc(l.state)})`:''}${l.expires?` <span class="note">to ${nice(l.expires)}</span>`:''}${l.standing==='soon'?' <span class="soon">renewing soon</span>':''}</li>`).join('');
+  const cert=(w.certifications||[]).map(c=>`<li>${esc(c.name)}${c.issuer?` <span class="note">(${esc(c.issuer)})</span>`:''}${c.expires?` <span class="note">to ${nice(c.expires)}</span>`:''}</li>`).join('');
+  const off=OFF.has(w.id);
+  return `<div class="id${off?' off':''}"><div class="top">${photo}<div style="min-width:0">
+    <div class="nm">${esc(w.name)}</div><div class="co">${esc(w.company)}</div>
+    ${w.trade||w.role?`<div class="tr">${esc([w.trade,w.role].filter(Boolean).join(' · '))}</div>`:''}
+    <span class="badge">${w.kind==='crew'?'Our crew':'Subcontractor'}</span></div></div>
+    <div class="doing"><b>Working on:</b> ${esc((w.doing||['On site']).join(', '))}</div>
+    ${lic||cert||w.years?`<div class="q">${lic?`<h3>Licenses</h3><ul>${lic}</ul>`:''}${cert?`<h3>Certifications</h3><ul>${cert}</ul>`:''}${w.years?`<h3>Experience</h3><div>${w.years} year${w.years===1?'':'s'} in the trade</div>`:''}</div>`:''}
+    ${pm?(added?`<button class="tog" onclick="unAdd('${w.id}')">Take ${esc(w.name.split(' ')[0])} back off</button>`:`<button class="tog" onclick="toggle('${w.id}')" aria-pressed="${off}">${off?`↺ Put ${esc(w.name.split(' ')[0])} back on`:`Not coming: take ${esc(w.name.split(' ')[0])} off`}</button>`):''}</div>`;
+}
+function render(){
+  const pm=R.mode==='pm'&&R.status==='pending';
+  $('main').className=pm?'pm':'';
+  $('kick').textContent=R.mode==='pm'?'Notice to the client: check it':R.kind==='update'?'Update: who’s working at your home':'Who’s working at your home';
+  $('job').textContent=R.job;
+  $('sub').textContent=`${R.dayLabel.replace(/^./,c=>c.toUpperCase())} · ${R.brand||''}`;
+  let h='';
+  if(R.mode==='pm'){
+    const c=R.changes||{};
+    const st=R.status==='sent'?'<div class="ok">Sent to the client.</div>':R.status==='pending'?'':`<div class="note">This notice ${R.status==='skipped'?'was not sent':'is out of date'}.</div>`;
+    h+=`<div class="box"><h2>${c.first?'The first notice on this job':R.kind==='update'?'The crew changed after the notice went out':'The crew changed'}</h2>
+      ${c.added&&c.added.length&&!c.first?`<div>Coming now: <b>${esc(c.added.join(', '))}</b></div>`:''}${c.removed&&c.removed.length?`<div>Not coming: <b>${esc(c.removed.join(', '))}</b></div>`:''}
+      <div class="note">${R.canEmail?`It goes to ${esc(R.client||'the client')} once you approve it.`:'There’s no client email on file. Add one on the job to send it.'}</div>${st}</div>`;
+    if((R.gaps||[]).length)h+=`<div class="box warnbox"><h2>No one on file for</h2><ul>${R.gaps.map(g=>`<li>${esc(g.what)}${g.sub?` (${esc(g.sub)})`:''} <span class="note">from the ${g.source==='gantt'?'Gantt chart':g.source}</span></li>`).join('')}</ul><div class="note">Add who’s doing it below, or pick them on the job in Eagle I so it’s right next time.</div></div>`;
+  }else{
+    h+=`<p>${R.kind==='update'?'Here is who is coming now.':'So you know who to expect, here is who will be working at your home, with their ID cards.'}</p>`;
+  }
+  h+=(R.workers||[]).map(w=>idCard(w,{pm})).join('')||'<div class="box">No one is on this notice yet.</div>';
+  h+=ADD.map(w=>idCard(w,{pm,added:true})).join('');
+  if(R.note&&!pm)h+=`<div class="box">${esc(R.note).replace(/\n/g,'<br>')}</div>`;
+  if(pm){
+    const others=(R.others||[]).filter(o=>!ADD.some(a=>a.id===o.id));
+    h+=`<div class="box"><h2>Add someone</h2><label class="note" for="add">Someone else coming</label><select id="add" onchange="addOne(this.value)"><option value="">Pick a person…</option>${others.map(o=>`<option value="${o.id}">${esc(o.name)} · ${esc(o.company)}${o.trade?' · '+esc(o.trade):''}</option>`).join('')}</select>
+      <div class="note" style="margin-top:6px">Not in the list? The office adds ID cards in Eagle I (Jobs → ID cards).</div></div>
+      <div class="box"><h2>A note to ${esc(R.client||'the client')}</h2><div class="note">Optional. It goes under the ID cards.</div><textarea id="note" placeholder="e.g. The plumber will need the water off for an hour around 10am.">${esc(R.note||'')}</textarea></div>`;
+  }
+  h+=`<p class="note" style="margin-top:22px">${R.mode==='pm'?'':'Questions about who’s coming? Reply to the email or call your project manager'+(R.pmName?`, ${esc(R.pmName)}`:'')+'.'}</p>`;
+  $('body').innerHTML=h;$('bar').hidden=!pm;
+}
+function toggle(id){OFF.has(id)?OFF.delete(id):OFF.add(id);const n=$('note')&&$('note').value;render();if(n!=null)$('note').value=n;}
+function addOne(id){if(!id)return;const o=(R.others||[]).find(x=>x.id===id);if(o)ADD.push({...o,kind:'',hasPhoto:false,doing:['On site']});const n=$('note').value;render();$('note').value=n;}
+function unAdd(id){const i=ADD.findIndex(a=>a.id===id);if(i>=0)ADD.splice(i,1);const n=$('note').value;render();$('note').value=n;}
+async function decide(decision){
+  const left=(R.workers||[]).filter(w=>!OFF.has(w.id)).length+ADD.length;
+  if(decision==='approve'&&!left){$('msg').textContent='No one is on the notice. Add someone, or choose “Don’t send it”.';return;}
+  if(decision==='approve'&&!confirm(`Send this to ${R.client||'the client'} now, with ${left} ID card${left===1?'':'s'}?`))return;
+  if(decision==='reject'&&!confirm('Don’t send this notice? The client won’t get one for this day.'))return;
+  $('send').disabled=$('skip').disabled=true;$('msg').textContent='';
+  try{R=await api('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision,note:$('note')?$('note').value:null,remove:[...OFF],add:ADD.map(a=>a.id)})});OFF.clear();ADD.length=0;render();
+    $('body').insertAdjacentHTML('afterbegin',`<div class="box"><h2 class="${decision==='approve'?'ok':''}">${decision==='approve'?'✓ Sent':'Not sent'}</h2><div class="note">${decision==='approve'?`${esc(R.client||'The client')} has the notice with the ID cards.`:'Nothing went to the client for this day.'}</div></div>`);window.scrollTo(0,0);}
+  catch(e){$('msg').textContent=e.message;$('send').disabled=$('skip').disabled=false;}
+}
+$('send').onclick=()=>decide('approve');$('skip').onclick=()=>decide('reject');
+api('').then(j=>{R=j;render();}).catch(e=>{$('job').textContent='This link has expired';$('sub').textContent=e.message;});
+</script>
+</body>
+</html>

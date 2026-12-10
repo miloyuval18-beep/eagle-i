@@ -74,6 +74,9 @@ select{width:auto;cursor:pointer}
 .tbadge{background:var(--red);color:#fff;font-size:15px;padding:0 6px;border-radius:9px;font-weight:800;display:none;margin-left:4px}
 .tbadge.on{display:inline-block}
 .vd-modal{position:fixed;inset:0;background:rgba(20,32,43,.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+.idc{display:flex;gap:12px;align-items:flex-start}.idc-ph{width:64px;height:76px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--bdr2);background:var(--bg4)}.idc-in{width:64px;height:76px;border-radius:12px;flex:none;border:1px solid var(--bdr2);background:var(--bg4);display:flex;align-items:center;justify-content:center;font:700 24px var(--serif,Georgia),serif;color:var(--gold,#d4af61)}
+.idq{border:1px solid var(--bdr2);border-radius:12px;padding:10px;margin:8px 0}.idq .pl-form{margin:0}
+.cn-w{display:flex;gap:8px;align-items:center;margin:4px 0}.cn-w img,.cn-w .idc-in{width:40px;height:46px;border-radius:8px;font-size:16px}
 .vd-modal-box{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r2);width:min(720px,100%);max-height:calc(100vh - 32px);overflow-y:auto;padding:20px}
 .vd-mh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .vd-mt{font-size:21.5px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
@@ -1645,6 +1648,18 @@ body.on-home .ai-fab{display:none}
     </div>
     <div class="pl-list" id="vd-list" style="margin-top:8px"></div>
   </section>
+  <section class="view" id="view-ids">
+    <nav class="cr-subnav" id="sn-ids" aria-label="Sections"></nav>
+    <div class="sh"><div><div class="st">ID cards</div><div class="ss">An ID card for everyone who works at a client’s home, our crew and the subs’ people. Before each working day, the client gets the cards of who’s coming and what each one is working on.</div></div></div>
+    <div class="vd-mbtns"><button class="btn btn-blue" onclick="idEdit(null)">＋ Add an ID card</button></div>
+    <div class="vd-find" id="id-find">
+      <label for="id-q" class="vd-find-l">Find someone</label>
+      <input id="id-q" class="cred-input" type="search" autocomplete="off" placeholder="Name, company or trade" oninput="IDS.q=this.value;idRender()">
+      <div class="pl-chips" id="id-chips" role="group" aria-label="Show"></div>
+    </div>
+    <div class="pl-list" id="id-list" style="margin-top:8px"><div class="pl-empty">Loading…</div></div>
+    <div class="vd-mbtns"><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="id-all" onchange="idLoad()"> Show people who no longer work with us</label></div>
+  </section>
   <section class="view" id="view-estimates">
     <div class="sh"><div><div class="st">Money</div><div class="ss">Estimates, invoices and your cost catalog. Design agreements and construction estimates. Start one from a deal. Sending it moves the deal along and starts that stage's follow-ups; when the homeowner accepts online, the deal moves to the next stage on its own.</div></div></div>
     <div class="pl-list" id="es-list"><div class="pl-empty">Loading…</div></div>
@@ -2151,7 +2166,7 @@ function crMark(){
   const ic=document.querySelector('link[rel="icon"]');if(ic){ic.type=logo?'image/png':'image/svg+xml';ic.href=logo||'/lcg-mark.svg';}
 }
 // The switcher at the top of screens that share one place: Jobs and SOPs; the three reports.
-const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['sops','📋 SOPs']],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
+const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['ids','🪪 ID cards'],['sops','📋 SOPs']],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
 function crSubnav(v){
   const g=CR_SUBNAV[CR_TAB_OF[v]||v];const el=document.getElementById('sn-'+v);if(!g||!el)return;
   const items=g.filter(x=>!x[2]||x[2]());
@@ -2159,7 +2174,7 @@ function crSubnav(v){
 }
 // Screens that live inside another tab: Today is part of Home, SOPs part of Jobs, and the
 // three reports screens share one place in the Account menu.
-const CR_TAB_OF={sops:'jobs',refs:'reports',growth:'reports',emails:'reports'};
+const CR_TAB_OF={sops:'jobs',ids:'jobs',refs:'reports',growth:'reports',emails:'reports'};
 function crView(v){
   // Today is the middle of Home now: old links and buttons still land there.
   let toToday=false;if(v==='needs'){v='home';toToday=true;}
@@ -2178,6 +2193,7 @@ function crView(v){
   document.body.classList.toggle('on-home',v==='home');
   if(v==='home'){CR.toToday=toToday;hmLoad();plLoadNeeds();clLoad('cl-box');apLoad();mbToday();lpToday();ckBanner();}
   if(v==='sops')spLoad();
+  if(v==='ids')idLoad();
   if(v==='pipeline')plLoad();
   if(v==='calendar')cvLoad();
   if(v==='auto')plLoadAuto();
@@ -5071,7 +5087,7 @@ function apCard(x){
     ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
     <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
     ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.slice(0,420)+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'Read it all'}</button>`:''}`:''}
-    <div class="pl-acts" style="margin-top:10px">${x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apDecide('${x.id}','approve',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
+    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apDecide('${x.id}','approve',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
 }
 // Phase 10: a draw request is checked and approved on its own page (the amount can be changed there).
 async function apDraw(id,btn){btn.disabled=true;try{const r=await plApi('/api/crm/draw-requests/'+id+'/link',{body:{}});location.href=r.link;}catch(e){showNotif('Couldn’t open it. ',e.message);btn.disabled=false;}}
@@ -5786,6 +5802,8 @@ async function jbOpen(dealId){
     <div id="jo-box"><div class="sm">Loading…</div></div>
     <div class="pl-h">Payment schedule</div>
     <div id="dw-box"><div class="sm">Loading…</div></div>
+    <div class="pl-h">Who’s working at the house</div>
+    <div id="cn-box"><div class="sm">Loading…</div></div>
     <div class="pl-h">Schedule</div>
     ${d.schedule.length?sched:`<div class="sm">No schedule yet.</div><div class="vd-mbtns"><input type="date" id="jb-start" class="cred-input" style="width:auto" aria-label="Start date"><button class="btn-xs p" onclick="jbTemplate(this)">Lay it out from my template</button></div>`}
     <div class="vd-mbtns"><button class="btn-xs" onclick="jbAddItem()">＋ Add a phase</button>${d.schedule.length&&crCan('settings')?'<button class="btn-xs" onclick="jbSaveTpl()">Save as my template</button>':''}</div>
@@ -5836,7 +5854,7 @@ async function jbOpen(dealId){
   jcLoad(dealId);
   flLoad(dealId); // the project's files, the same as on the deal
   lpLoad(dealId,'jb-loop');
-  dwLoad(dealId);
+  dwLoad(dealId);cnLoad(dealId);
   joLoad(dealId);
 }
 async function bdLoad(dealId){
@@ -5926,6 +5944,118 @@ async function dwAdd(dealId,btn){const v=id=>document.getElementById(id);btn.dis
 async function dwDel(id,dealId){if(!confirm('Remove this payment from the schedule?'))return;try{await plApi('/api/crm/draws/'+id,{method:'DELETE'});dwLoad(dealId);}catch(e){showNotif('Could not remove it',e.message);}}
 async function dwInvoice(id,dealId,btn){btn.disabled=true;try{const r=await plApi('/api/crm/draws/'+id+'/invoice',{body:{}});showNotif(r.sent?'Invoice sent':'Invoice drafted','#'+r.invoice.number+' · '+esMoney(r.invoice.amount)+(r.sent?'':'. Send it from the deal.'));dwLoad(dealId);jcLoad(dealId);}catch(e){showNotif('Could not invoice it',e.message);btn.disabled=false;}}
 async function dwAuto(on,dealId){try{await plApi('/api/crm/draws/settings',{method:'PATCH',body:{autoSend:on}});dwLoad(dealId);}catch(e){showNotif('Could not save',e.message);}}
+/* ---------- ID cards (phase 11): the office keeps them; the client gets them before each working day ---------- */
+const IDS={list:[],q:'',show:'all',draft:null};
+const idIni=n=>uxEsc(String(n||'').split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase());
+const idPhoto=(w,cls='idc-ph')=>w.hasPhoto?`<img class="${cls}" src="/api/crm/workers/${w.id}/photo?v=${encodeURIComponent(w.photoAt||'')}" alt="">`:`<div class="idc-in" aria-hidden="true">${idIni(w.name)}</div>`;
+async function idLoad(){
+  const el=document.getElementById('id-list');if(!el)return;
+  try{const all=document.getElementById('id-all');const [w,v]=await Promise.all([plApi('/api/crm/workers'+(all&&all.checked?'?all=1':'')),plApi('/api/crm/vendors')]);IDS.list=w.workers;JB.vendors=v.vendors;idRender();}
+  catch(e){el.innerHTML='<div class="pl-empty">'+uxEsc(e.message)+'</div>';}
+}
+function idWarn(w){const q=[...w.licenses,...w.certifications];return q.filter(x=>x.standing==='expired').map(x=>`<span class="pl-tag warn">${uxEsc(x.name)} expired</span>`).join('')+q.filter(x=>x.standing==='soon').map(x=>`<span class="pl-tag warn">${uxEsc(x.name)} runs out ${fdate(x.expires)}</span>`).join('');}
+function idRender(){
+  const el=document.getElementById('id-list');if(!el)return;
+  const all=IDS.list,cos={};all.filter(w=>w.kind==='sub').forEach(w=>{cos[w.company]=(cos[w.company]||0)+1;});
+  const chips=[['all',`All ${all.length}`],['crew',`Our crew ${all.filter(w=>w.kind==='crew').length}`],...Object.keys(cos).sort().map(c=>['co:'+c,`${c} ${cos[c]}`])];
+  if(!chips.some(c=>c[0]===IDS.show))IDS.show='all';
+  document.getElementById('id-chips').innerHTML=all.length>1?chips.map(([k,l])=>`<button class="pl-chip${IDS.show===k?' active':''}" aria-pressed="${IDS.show===k}" data-k="${uxEsc(k)}" onclick="IDS.show=this.dataset.k;idRender()">${uxEsc(l)}</button>`).join(''):'';
+  const q=IDS.q.trim().toLowerCase();
+  const shown=all.filter(w=>(IDS.show==='all'||(IDS.show==='crew'?w.kind==='crew':w.kind==='sub'&&'co:'+w.company===IDS.show))&&(!q||[w.name,w.company,w.trade,w.role].filter(Boolean).join(' ').toLowerCase().includes(q)));
+  el.innerHTML=shown.length?shown.map(w=>`<div class="pl-item" role="button" tabindex="0" onclick="idEdit('${w.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()"><div class="idc">${idPhoto(w)}<div style="min-width:0;flex:1"><div class="pl-item-t" style="font-size:19px">${uxEsc(w.name)}</div><div class="pl-item-d">${uxEsc([w.company,w.trade,w.role].filter(Boolean).join(' · '))}</div>
+    <div class="pl-tags">${w.active?'':'<span class="pl-tag">No longer with us</span>'}${w.kind==='crew'?'<span class="pl-tag auto">Our crew</span>':'<span class="pl-tag">Sub</span>'}${w.licenses.length?`<span class="pl-tag">${w.licenses.length} license${w.licenses.length>1?'s':''}</span>`:''}${w.certifications.length?`<span class="pl-tag">${w.certifications.length} certification${w.certifications.length>1?'s':''}</span>`:''}${w.years!=null?`<span class="pl-tag">${w.years} years</span>`:''}${w.hasPhoto?'':'<span class="pl-tag warn">No photo</span>'}${idWarn(w)}</div></div></div></div>`).join('')
+    :all.length?`<div class="pl-empty">No one matches. <button class="btn-xs" onclick="IDS.q='';IDS.show='all';document.getElementById('id-q').value='';idRender()">Show everyone</button></div>`
+    :'<div class="pl-empty">No ID cards yet. Tap “＋ Add an ID card” to make the first one: a photo, their name, who they work for, their trade and their licenses.</div>';
+}
+function idEdit(id){
+  const w=id?IDS.list.find(x=>x.id===id):{kind:'crew',licenses:[],certifications:[],active:true};if(!w)return;
+  IDS.draft={id:id||null,photo:null,licenses:(w.licenses||[]).map(x=>({...x})),certifications:(w.certifications||[]).map(x=>({...x}))};
+  const vs=JB.vendors||[],other=w.kind==='sub'&&!w.vendorId;
+  uxOpen(`<div class="pl-h" style="margin-top:14px">${id?'Edit the ID card':'New ID card'}</div>
+    <div class="idc" style="align-items:center"><div id="idf-ph">${id?idPhoto(w):'<div class="idc-in" aria-hidden="true">📷</div>'}</div><div><label class="btn-xs p" style="cursor:pointer">📷 ${w.hasPhoto?'Change the photo':'Take or pick a photo'}<input type="file" accept="image/*" hidden onchange="idPhotoPick(this)"></label><div class="sm" style="margin:4px 0 0">A clear photo of their face, like an ID badge.</div></div></div>
+    <div class="pl-form" style="margin-top:10px">
+      <div class="full"><label for="idf-name">Full name</label><input id="idf-name" class="cred-input" autocomplete="off" value="${uxEsc(w.name||'')}"></div>
+      <div class="full"><label>Who they work for</label><div class="vd-mbtns" style="margin:0"><label class="pl-switch" style="font-size:17px"><input type="radio" name="idf-kind" value="crew" ${w.kind!=='sub'?'checked':''} onchange="idKind()"> Our crew</label><label class="pl-switch" style="font-size:17px"><input type="radio" name="idf-kind" value="sub" ${w.kind==='sub'?'checked':''} onchange="idKind()"> A sub</label></div></div>
+      <div class="full" id="idf-subbox"${w.kind==='sub'?'':' hidden'}><label for="idf-vendor">The sub’s company</label><select id="idf-vendor" class="cred-input" onchange="idKind()"><option value="">Pick the company…</option>${vs.map(v=>`<option value="${v.id}"${v.id===w.vendorId?' selected':''}>${uxEsc(v.name)}${v.trade?' · '+uxEsc(v.trade):''}</option>`).join('')}<option value="other"${other?' selected':''}>Another company (type it in)</option></select>
+        <input id="idf-company" class="cred-input" style="margin-top:6px" placeholder="Company name" aria-label="Company name" value="${uxEsc(other?w.company||'':'')}"${other?'':' hidden'}></div>
+      <div><label for="idf-trade">Trade</label><input id="idf-trade" class="cred-input" placeholder="e.g. Electrical" value="${uxEsc(w.trade||'')}"></div>
+      <div><label for="idf-role">Role</label><input id="idf-role" class="cred-input" placeholder="e.g. Foreman, Helper" value="${uxEsc(w.role||'')}"></div>
+      <div><label for="idf-years">Years of experience</label><input id="idf-years" class="cred-input" inputmode="numeric" placeholder="e.g. 12" value="${w.years!=null?w.years:''}"></div>
+      <div><label for="idf-phone">Phone <span class="sm">(not shown to clients)</span></label><input id="idf-phone" class="cred-input" type="tel" inputmode="tel" value="${uxEsc(w.phone||'')}"></div>
+    </div>
+    <div class="pl-h">Licenses</div><div id="idf-lic"></div><button class="btn-xs" onclick="idQAdd('licenses')">＋ Add a license</button>
+    <div class="pl-h">Certifications</div><div id="idf-cert"></div><button class="btn-xs" onclick="idQAdd('certifications')">＋ Add a certification</button>
+    <div class="vd-mbtns" style="margin-top:12px"><label class="btn-xs" style="cursor:pointer">📄 Fill it in from a photo of a license or card<input type="file" accept="image/*,application/pdf" hidden onchange="idRead(this)"></label></div><div class="sm" id="idf-read" role="status" aria-live="polite"></div>
+    <div class="pl-form"><div class="full"><label for="idf-notes">Notes for the office <span class="sm">(not shown to clients)</span></label><textarea id="idf-notes" class="cred-input" rows="2">${uxEsc(w.notes||'')}</textarea></div></div>
+    <div id="idf-msg" role="alert" style="color:var(--red);font-weight:700;margin-top:8px"></div>
+    <div class="vd-mbtns"><button class="btn btn-blue" onclick="idSave(this)">Save the ID card</button><button class="btn-xs" onclick="uxClose()">Cancel</button>${id?(w.active?`<button class="btn-xs" onclick="idActive('${id}',false)">No longer works with us</button>`:`<button class="btn-xs" onclick="idActive('${id}',true)">Works with us again</button>`):''}</div>`);
+  idQRender();
+}
+function idKind(){
+  const sub=document.querySelector('input[name="idf-kind"]:checked').value==='sub';
+  document.getElementById('idf-subbox').hidden=!sub;
+  document.getElementById('idf-company').hidden=!(sub&&document.getElementById('idf-vendor').value==='other');
+  const v=(JB.vendors||[]).find(x=>x.id===document.getElementById('idf-vendor').value),t=document.getElementById('idf-trade');
+  if(sub&&v&&v.trade&&!t.value)t.value=v.trade;
+}
+function idQRender(){
+  const row=(k,x,i)=>`<div class="idq"><div class="pl-form">
+    <div class="full"><label for="idq-${k}-${i}-n">${k==='licenses'?'License':'Certification'}</label><input id="idq-${k}-${i}-n" class="cred-input" placeholder="${k==='licenses'?'e.g. Master Electrician':'e.g. OSHA 30'}" value="${uxEsc(x.name||'')}" oninput="IDS.draft.${k}[${i}].name=this.value"></div>
+    ${k==='licenses'?`<div><label for="idq-${k}-${i}-u">Number</label><input id="idq-${k}-${i}-u" class="cred-input" value="${uxEsc(x.number||'')}" oninput="IDS.draft.${k}[${i}].number=this.value"></div><div><label for="idq-${k}-${i}-s">State</label><input id="idq-${k}-${i}-s" class="cred-input" placeholder="TX" value="${uxEsc(x.state||'')}" oninput="IDS.draft.${k}[${i}].state=this.value"></div>`
+      :`<div class="full"><label for="idq-${k}-${i}-u">Given by</label><input id="idq-${k}-${i}-u" class="cred-input" placeholder="e.g. OSHA, the EPA" value="${uxEsc(x.issuer||'')}" oninput="IDS.draft.${k}[${i}].issuer=this.value"></div>`}
+    <div><label for="idq-${k}-${i}-e">Good until</label><input id="idq-${k}-${i}-e" class="cred-input" type="date" value="${uxEsc(x.expires||'')}" oninput="IDS.draft.${k}[${i}].expires=this.value"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn-xs" onclick="IDS.draft.${k}.splice(${i},1);idQRender()">Remove</button></div></div></div>`;
+  document.getElementById('idf-lic').innerHTML=IDS.draft.licenses.map((x,i)=>row('licenses',x,i)).join('')||'<div class="sm">None yet.</div>';
+  document.getElementById('idf-cert').innerHTML=IDS.draft.certifications.map((x,i)=>row('certifications',x,i)).join('')||'<div class="sm">None yet.</div>';
+}
+function idQAdd(k){IDS.draft[k].push({});idQRender();const el=document.getElementById(`idq-${k}-${IDS.draft[k].length-1}-n`);if(el)el.focus();}
+function idResize(file,max){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.86).split(',')[1]);};img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('That picture couldn’t be opened. Try a JPEG or PNG photo.'));};img.src=u;});}
+async function idPhotoPick(inp){const f=inp.files[0];if(!f)return;const m=document.getElementById('idf-msg');m.textContent='';
+  try{const data=await idResize(f,640);IDS.draft.photo={data,type:'image/jpeg'};document.getElementById('idf-ph').innerHTML=`<img class="idc-ph" src="data:image/jpeg;base64,${data}" alt="The new photo">`;}catch(e){m.textContent=e.message;}}
+async function idRead(inp){const f=inp.files[0];if(!f)return;const m=document.getElementById('idf-read');m.textContent='Reading it… (up to half a minute)';
+  try{let data,type;if(/^image\//.test(f.type)){data=await idResize(f,1800);type='image/jpeg';}else{data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('That file couldn’t be opened.'));r.readAsDataURL(f);});type=f.type||'application/pdf';}
+    const r=await plApi('/api/crm/workers/read-card',{body:{data,type}});const set=(id,v)=>{const el=document.getElementById(id);if(el&&v&&!el.value.trim())el.value=v;};
+    set('idf-name',r.name);set('idf-trade',r.trade);
+    let n=0;for(const k of ['licenses','certifications'])for(const x of r[k]||[]){if(!IDS.draft[k].some(y=>String(y.name||'').toLowerCase()===String(x.name).toLowerCase())){IDS.draft[k].push(x);n++;}}
+    idQRender();m.textContent=n?`Added ${n} from it. Check them, then save.`:'Nothing new found on it. Type it in instead.';}
+  catch(e){m.textContent=e.message;}inp.value='';}
+async function idSave(btn){
+  const v=id=>document.getElementById(id).value,m=document.getElementById('idf-msg');m.textContent='';
+  const kind=document.querySelector('input[name="idf-kind"]:checked').value,vend=v('idf-vendor');
+  if(!v('idf-name').trim()){m.textContent='Add the person’s name.';document.getElementById('idf-name').focus();return;}
+  const body={name:v('idf-name'),kind,vendorId:kind==='sub'&&vend&&vend!=='other'?vend:null,company:kind==='sub'&&vend==='other'?v('idf-company'):null,trade:v('idf-trade'),role:v('idf-role'),years:v('idf-years'),phone:v('idf-phone'),notes:v('idf-notes'),licenses:IDS.draft.licenses,certifications:IDS.draft.certifications,photo:IDS.draft.photo};
+  btn.disabled=true;
+  try{const id=IDS.draft.id;await plApi('/api/crm/workers'+(id?'/'+id:''),{method:id?'PATCH':'POST',body});uxClose();showNotif('ID card saved',body.name);idLoad();}
+  catch(e){m.textContent=e.message;btn.disabled=false;}
+}
+async function idActive(id,on){if(!on&&!confirm('They no longer work with us? Their ID card stays on file but they won’t be on any notice.'))return;try{await plApi('/api/crm/workers/'+id+'/active',{body:{active:on}});uxClose();idLoad();}catch(e){showNotif('Couldn’t change it',e.message);}}
+
+/* ---------- a job's crew: who's at the house, and the notices to the client ---------- */
+async function cnLoad(dealId){
+  const el=document.getElementById('cn-box');if(!el)return;
+  try{
+    const [d,w]=await Promise.all([plApi('/api/crm/deals/'+dealId+'/crew'),plApi('/api/crm/workers')]);IDS.list=w.workers;
+    const by=id=>IDS.list.find(x=>x.id===id);
+    const chip=x=>`<div class="cn-w">${idPhoto(x)}<div style="min-width:0"><b>${uxEsc(x.name)}</b><div class="sm" style="margin:0">${uxEsc([x.company,x.trade].filter(Boolean).join(' · '))}</div></div></div>`;
+    const stat={sent:'Sent',held:'Held: emails are paused',pending:'Waiting for the PM',skipped:'Not sent',expired:'Not sent (the day passed)'};
+    const pick=(key,ids,crewOnly)=>`<details style="margin-top:6px"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer">${crewOnly?'Pick our crew':'Change who'}</summary><div class="cn-pick" data-key="${uxEsc(key)}" style="margin-top:6px">
+      ${IDS.list.filter(x=>!crewOnly||x.kind==='crew').map(x=>`<label class="pl-switch" style="font-size:17px;display:flex;margin:4px 0"><input type="checkbox" value="${x.id}" ${ids.includes(x.id)?'checked':''}> ${uxEsc(x.name)} <span class="sm" style="margin:0">· ${uxEsc(x.company)}</span></label>`).join('')||'<div class="sm">No ID cards yet. Add them in Jobs → 🪪 ID cards.</div>'}
+      <div class="vd-mbtns"><button class="btn-xs p" onclick="cnSave(this,'${dealId}')">Save</button></div></div></details>`;
+    const n=d.next;
+    el.innerHTML=`<div class="sm" style="margin-top:0">Before each working day the client gets the ID cards of who’s coming and what each one is working on. Eagle I works it out from the schedule and the Gantt chart. The same crew as last time goes out on its own; a changed crew waits for the PM’s OK.${d.on?'':' <b>These notices are switched off.</b>'}</div>
+      ${n?`<div class="pl-h" style="margin-top:10px">${n.day===new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})?'Today':'Next working day'}: ${jbdDay(n.day)}</div>`+n.work.map(x=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-item-t" style="font-size:17px">${uxEsc(x.what)} <span class="sm" style="margin:0">(${x.source==='gantt'?'Gantt chart':x.source})</span></div>
+        ${x.ids.length?x.ids.map(id=>by(id)?chip(by(id)):'').join(''):`<div class="sm" style="color:var(--amber);margin:2px 0">No one on file${x.sub?` (${uxEsc(x.sub)} has no ID cards yet)`:''}.</div>`}${x.key?pick(x.key,x.ids):''}</div>`).join('')
+        :'<div class="sm">Nothing on the schedule or the Gantt chart in the next 10 days.</div>'}
+      <div class="pl-h">Our crew on this job every working day</div>
+      ${d.crew.length?d.crew.map(id=>by(id)?chip(by(id)):'').join(''):'<div class="sm">No one picked.</div>'}${pick('crew',d.crew,true)}
+      ${d.notices.length?'<div class="pl-h">Notices to the client</div><div class="pl-list">'+d.notices.map(x=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div><div class="pl-item-t" style="font-size:16px">${jbdDay(x.day)}${x.kind==='update'?' (update)':''}</div><div class="pl-item-d">${x.people} ${x.people===1?'person':'people'}</div></div><span class="pl-pill ${x.status==='sent'?'accepted':x.status==='pending'?'sent':''}">${stat[x.status]||uxEsc(x.status)}</span></div>
+        <div class="pl-acts"><button class="btn-xs${x.status==='pending'?' p':''}" onclick="apCrew('${x.id}',this)">${x.status==='pending'?'👷 Check and approve':'See it'}</button></div></div>`).join('')+'</div>':''}`;
+  }catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';}
+}
+async function cnSave(btn,dealId){const box=btn.closest('.cn-pick');btn.disabled=true;
+  try{await plApi('/api/crm/deals/'+dealId+'/crew',{method:'PUT',body:{key:box.dataset.key,workerIds:[...box.querySelectorAll('input:checked')].map(i=>i.value)}});showNotif('Saved','The next notice uses it.');cnLoad(dealId);}
+  catch(e){showNotif('Couldn’t save it',e.message);btn.disabled=false;}}
+async function apCrew(id,btn){btn.disabled=true;try{const r=await plApi('/api/crm/crew-notices/'+id+'/link',{body:{}});location.href=r.link;}catch(e){showNotif('Couldn’t open it. ',e.message);btn.disabled=false;}}
 async function dwSaveTpl(dealId){try{const r=await plApi('/api/crm/deals/'+dealId+'/draws/save-template',{body:{}});showNotif('Saved as your standard',r.draws+' payments, used for every new signed job');}catch(e){showNotif('Could not save',e.message);}}
 async function jcLoad(dealId){
   const el=document.getElementById('jc-box');if(!el)return;if(!crCan('money'))return crNoMoney(el);

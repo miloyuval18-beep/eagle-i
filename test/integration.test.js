@@ -1526,6 +1526,24 @@ describe('CRM team safety, money, homeowner and sub extras, help and errors', ()
     assert.equal((await pm.get('/api/crm/job-board/00000000-0000-0000-0000-000000000000')).status, 403);
   });
 
+  test('ID cards: the office keeps them; sales can look but not change them', async () => {
+    const o = await company('idcards');
+    const off = await member(o, 'office', 'off'), sales = await member(o, 'sales', 'sl');
+    const r = await off.post('/api/crm/workers', { name: 'Sam Ortiz', kind: 'crew', trade: 'Carpentry', years: 9, licenses: [{ name: 'OSHA 30' }] });
+    assert.equal(r.status, 200); const { worker } = await r.json(); assert.equal(worker.years, 9);
+    assert.equal((await sales.post('/api/crm/workers', { name: 'Nope' })).status, 403);
+    assert.equal((await sales.patch(`/api/crm/workers/${worker.id}`, { name: 'Changed' })).status, 403);
+    const l = await (await sales.get('/api/crm/workers')).json(); assert.deepEqual(l.workers.map(w => w.name), ['Sam Ortiz']);
+    assert.equal((await off.post(`/api/crm/workers/${worker.id}/photo`, { data: 'aGVsbG8=', type: 'text/html' })).status, 400);
+    assert.equal((await o.get(`/api/crm/workers/${worker.id}/photo`)).status, 404, 'no photo yet');
+    const other = await company('idcards2');
+    assert.equal((await other.get(`/api/crm/workers/${worker.id}`)).status, 404, 'another company’s card');
+    assert.equal((await other.patch(`/api/crm/workers/${worker.id}`, { name: 'X' })).status, 404);
+    assert.equal((await o.get('/api/crm/deals/00000000-0000-0000-0000-000000000000/crew')).status, 404);
+    assert.equal((await o.post('/api/crm/crew-notices/00000000-0000-0000-0000-000000000000/link', {})).status, 404);
+    assert.equal((await makeClient().get('/api/crm-public/crew/' + 'a'.repeat(48))).status, 404);
+  });
+
   test('turning someone off, handing over their work, and the activity log', async () => {
     const o = await company('off');
     const pm = await member(o, 'project_manager', 'pm');
