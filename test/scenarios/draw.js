@@ -8,7 +8,8 @@ const sent = []; const send = async (m) => { sent.push(m); return { id: 'x' }; }
 (async () => {
   const t = (await query(`INSERT INTO tenants (company_name, industry, products) VALUES ('Draw Co', 'home_services', '{crm}') RETURNING id`)).rows[0].id;
   try {
-    await query(`INSERT INTO business_profile (tenant_id, phone, email, address) VALUES ($1, '713-555-0100', 'o@dw.test', '1001 S Dairy Ashford, Houston TX 77077')`, [t]);
+    // This company invoices from Eagle I when a milestone is reached (the other way: draw requests, test/scenarios/draws.js).
+    await query(`INSERT INTO business_profile (tenant_id, phone, email, address, crm_settings) VALUES ($1, '713-555-0100', 'o@dw.test', '1001 S Dairy Ashford, Houston TX 77077', '{"drawsMode": "invoice"}')`, [t]);
     // Signing lays the standard draws against the schedule.
     const deal = await crm.createDeal({ tenantId: t, name: 'Ana Ruiz', email: 'ana@dw.test', title: 'Kitchen', stage: 'proposal', value: '100000' });
     await crm.changeStage({ tenantId: t, dealId: deal.id, stage: 'signed' });

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Draw request · Eagle I</title>
+<link rel="icon" href="/lcg-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a08;--card:#15130f;--ink:#f3ecdc;--ink2:#cfc5ae;--ink3:#9a917f;--gold:#d4af61;--gold2:#e8c983;--line:rgba(212,175,97,.35)}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,var(--bg) 60%) fixed;color:var(--ink);font:19px/1.55 Inter,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 16px 230px}
+.k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 2px;color:#f6ecd4}
+.sub{color:var(--ink2);font-size:17px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin:16px 0}
+.card h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;margin:0 0 6px;color:#f6ecd4}
+.card h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.card ul{margin:0;padding-left:22px}
+textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:#100e0b;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:vertical;min-height:220px}
+button,.btn{font:inherit;font-weight:800;font-size:18px;border-radius:14px;padding:12px 16px;min-height:56px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.go{border:0;color:#16130c;background:linear-gradient(180deg,#f2d690 0%,#dab364 45%,#b98d3c 100%)}
+button:disabled{opacity:.55;cursor:default}
+.note{color:var(--ink3);font-size:15px}
+.warn{color:#ffcf7a}
+.err{color:#ff9b84;font-weight:700}
+.ok{color:#9be3a1}
+.amt{width:100%;font:inherit;font-size:26px;font-weight:800;color:var(--ink);background:#100e0b;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px}
+.here{color:var(--gold2)}
+.num{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(212,175,97,.18)}.num b{color:#f6ecd4;text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(11,10,8,0),rgba(11,10,8,.96) 22%);padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+.bar .in{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.bar .go{width:100%}
+.bar .row{display:flex;gap:8px}.bar .row>*{flex:1}
+@media(max-width:420px){h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="k">Draw request for the client</div>
+  <h1 id="job">Loading…</h1>
+  <div class="sub" id="sub">Getting the draw request…</div>
+  <div id="body"></div>
+</main>
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="err" id="msg" role="alert"></div>
+  <button class="go" id="send">✓ Approve and send</button>
+  <div class="row"><a class="btn" id="pdf" target="_blank" rel="noopener">📄 See it</a><button id="skip">Not yet</button></div>
+</div></div>
+<script>
+const T=location.pathname.split('/').pop();
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n)=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let R=null;
+async function api(path,opt){const r=await fetch('/api/crm-public/drq/'+T+path,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Something went wrong.');return j;}
+const amountNow=()=>{const el=$('amount');if(!el)return R.amount;const n=Number(String(el.value).replace(/[$,\s]/g,''));return n>0?n:0;};
+function balance(){const el=$('bal');if(el&&R.contract)el.textContent=money(Math.max(0,R.contract-R.previous-amountNow()));}
+function show(r){
+  R=r;
+  $('job').textContent=r.job;
+  $('sub').textContent=`${r.client||'Client'} · Draw request #${r.number}`;
+  $('pdf').href='/api/crm-public/drq/'+T+'/pdf';
+  const done=r.status!=='pending';
+  $('body').innerHTML=`
+    ${r.status==='sent'?`<div class="card"><h2 class="ok">✓ Sent</h2><div>${r.clientEmail?`Emailed to ${esc(r.client||r.clientEmail)} with the PDF`:'No client email on file: it’s on their project page'}, copied to the office, and saved in the job’s folder (Draw requests).</div></div>`:''}
+    ${r.status==='skipped'?`<div class="card"><h2>Not sent</h2><div class="note">You set this draw request aside. Eagle I asks about the draw again in your daily update.</div></div>`:''}
+    ${!done&&!r.canEmail?`<div class="card warn">There’s no email for ${esc(r.client||'the client')} on file, so it goes on their project page and to the office.</div>`:''}
+    <div class="card"><h2>${esc(r.title)}</h2>
+      ${r.milestone?`<div><span class="note">Milestone:</span> ${esc(r.milestone)}</div>`:''}
+      ${r.why?`<div><span class="note">Why now:</span> ${esc(r.why)}</div>`:''}
+      <h3>This draw</h3>
+      ${done?`<div style="font-size:28px;font-weight:800">${money(r.amount)}</div>`:`<label class="note" for="amount">${r.amount?'Change it if it’s not right':'Fill in the amount of this draw'}</label><input id="amount" class="amt" inputmode="decimal" autocomplete="off" value="${r.amount?Number(r.amount).toFixed(2):''}" placeholder="0.00">`}
+      ${r.contract?`<div class="num" style="margin-top:10px"><span>Contract, with signed change orders</span><b>${money(r.contract)}</b></div><div class="num"><span>Requested before this draw</span><b>${money(r.previous)}</b></div><div class="num"><span>Balance after this draw</span><b id="bal"></b></div>`:''}
+    </div>
+    <div class="card"><h2>Your note to ${esc((r.client||'the client').split(' ')[0])}</h2>
+      ${done?`<div style="white-space:pre-wrap">${esc(r.letter)}</div>`:`<div class="note" style="margin-bottom:8px">Change anything you like. It goes in the email and on the draw request.</div><textarea id="letter" aria-label="Your note to the client">${esc(r.letter)}</textarea>`}
+    </div>
+    ${r.schedule.length?`<div class="card"><h2>The draw schedule</h2>${r.schedule.map(d=>`<div class="num${d.here?' here':''}"><span>${d.here?'➜ ':''}${esc(d.title)}</span><b>${d.amount==null?'—':money(d.amount)}<br><span class="note">${esc(d.status)}</span></b></div>`).join('')}</div>`:''}
+    ${!done?`<p class="note">Approved, it goes to ${esc(r.client||'the client')} with the PDF, a copy to the office, and into the job’s Google Drive folder.</p>`:''}`;
+  const ta=$('letter');if(ta){const fit=()=>{ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px';};ta.addEventListener('input',fit);fit();}
+  const am=$('amount');if(am)am.addEventListener('input',balance);balance();
+  $('bar').hidden=false;
+  $('send').hidden=$('skip').hidden=done;
+}
+async function decide(decision){
+  $('msg').textContent='';
+  if(decision==='approve'&&!(amountNow()>0)){$('msg').textContent='Fill in the amount of this draw first.';$('amount')&&$('amount').focus();return;}
+  if(decision==='reject'&&!confirm('Not send this draw request now? Eagle I will ask about it again in your daily update.'))return;
+  if(decision==='approve'&&!confirm(`Send draw request #${R.number} for ${money(amountNow())} to ${R.client||'the client'}?`))return;
+  $('send').disabled=$('skip').disabled=true;$('send').textContent=decision==='approve'?'Sending…':'✓ Approve and send';
+  try{show(await api('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision,amount:$('amount')?$('amount').value:null,letter:$('letter')?$('letter').value:null})}));window.scrollTo(0,0);}
+  catch(x){$('msg').textContent=x.message;}
+  finally{$('send').disabled=$('skip').disabled=false;$('send').textContent='✓ Approve and send';}
+}
+$('send').onclick=()=>decide('approve');
+$('skip').onclick=()=>decide('reject');
+api('').then(show).catch(x=>{$('job').textContent='Draw request';$('sub').innerHTML=`<span class="err">${esc(x.message)}</span>`;});
+</script>
+</body>
+</html>
