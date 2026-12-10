@@ -1143,6 +1143,33 @@ option{background:#15130f;color:var(--ink)}
 .hm-tile b{font-family:'Montserrat','Inter',sans-serif;font-weight:700;font-size:34px;line-height:1;color:#f2d690;font-variant-numeric:lining-nums tabular-nums}
 .hm-tile span{font-size:16px;color:var(--ink2);font-weight:600}
 .hm-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
+.jbd{margin:4px 0 20px}
+.jbd-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.jbd-h{font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#f3dfa8;margin:0}
+.jbd-chips{display:flex;gap:8px;flex-wrap:wrap}
+.jbd-chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border-radius:24px;border:1.5px solid rgba(212,175,97,.45);background:#15130f;color:#f1e7cf;font-size:17px;font-weight:700;cursor:pointer}
+.jbd-chip[aria-pressed="true"]{border-color:#f0c86e;background:#2a2210}
+.jbd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.jbd-card{display:block;width:100%;text-align:left;font:inherit;color:#f1e7cf;cursor:pointer;border:1.5px solid rgba(212,175,97,.35);border-left:8px solid var(--jl);border-radius:16px;background:linear-gradient(180deg,#1a1712,#13110d);padding:14px 14px 12px}
+.jbd-card:hover,.jbd-card:focus-visible{border-color:#f0c86e;border-left-color:var(--jl);outline:none;box-shadow:0 0 0 2px rgba(240,200,110,.35)}
+.jbd-card.green{--jl:#3fae5a}.jbd-card.yellow{--jl:#e3b23c}.jbd-card.red{--jl:#e0483e}
+.jbd-row1{display:flex;gap:12px;align-items:flex-start}
+.jbd-light{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#111;background:var(--jl);box-shadow:0 0 16px -2px var(--jl)}
+.jbd-name{font-size:20px;font-weight:800;line-height:1.25}
+.jbd-sub{font-size:16px;color:#c9bc9c;margin-top:2px}
+.jbd-state{font-size:15px;font-weight:800;color:var(--jl);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.jbd-facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0 4px;font-size:16px;line-height:1.35}
+.jbd-f b{display:block;font-size:13px;color:#a89a78;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.jbd-f.bad{color:#ff8f86}.jbd-f.warn{color:#f3cf72}
+.jbd-why{list-style:none;margin:8px 0 0;padding:0;font-size:16px;line-height:1.4}
+.jbd-why li{padding:3px 0 3px 22px;position:relative}
+.jbd-why li::before{content:'';position:absolute;left:4px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.jbd-why li.red{--c:#e0483e}.jbd-why li.yellow{--c:#e3b23c}
+.jbd-more{font-size:15px;color:#d4af61;margin-top:6px}
+.jbd-d h3{font-family:Georgia,serif;font-size:20px;color:#f3dfa8;margin:18px 0 6px}
+.jbd-d ul{margin:0;padding-left:20px;font-size:17px;line-height:1.5}
+.jbd-d .sm{font-size:16px}
+@media (max-width:520px){.jbd-list{grid-template-columns:1fr}.jbd-h{font-size:23px}.jbd-facts{grid-template-columns:1fr 1fr}}
 .hm-card{border:1.5px solid rgba(212,175,97,.4);border-radius:18px;background:linear-gradient(180deg,#1a1712 0%,#15130f 70%);padding:16px 16px 10px;margin-bottom:16px;box-shadow:0 0 26px -16px rgba(212,175,97,.55)}
 .hm-h{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:28px;color:#f6ecd4;margin:0 0 8px}
 .hm-h .hm-i{width:26px;height:26px;flex-basis:26px}
@@ -1523,6 +1550,7 @@ body.on-home .ai-fab{display:none}
   <section class="view" id="view-checkin"><div id="ck-box"><div class="pl-empty">Loading…</div></div></section>
   <section class="view" id="view-home">
     <div class="sh"><div><div class="st" id="hm-hi">Welcome</div><div class="ss" id="hm-sub">Everything that matters today, in one place.</div></div></div>
+    <div id="jbd-box"></div>
     <div id="hm-box"><div class="pl-empty">Loading…</div></div>
     <!-- Today: what needs a person (it was its own tab) -->
     <div id="hm-today">
@@ -4334,8 +4362,75 @@ const hmWhen=(d)=>{if(!d)return'';const t=new Date(d),now=new Date(),diff=(t-now
 function hmRow({icon,title,sub,go,tag,urgent}){return `<button class="hm-row${urgent?' urgent':''}" onclick="${go}">${hmI(icon)}<span class="hm-rt"><span class="hm-rtt">${uxEsc(title)}${tag?` <span class="pl-tag${urgent?' bad':''}">${uxEsc(tag)}</span>`:''}</span>${sub?`<span class="hm-rs">${uxEsc(sub)}</span>`:''}</span><span class="hm-chev" aria-hidden="true">›</span></button>`;}
 const hmDeal=(id)=>id?`plOpenDeal('${id}')`:`crView('needs')`;
 const hmJob=(id)=>id?`jbOpen('${id}')`:`crView('jobs')`;
+/* ---------- Phase 9: the jobs board (the owner and admins) ----------
+   Every active job with a light: green all good, yellow needs attention, red urgent; the big things
+   on the card, the rest when it's tapped (lib/crmJobBoard.js). */
+const JBD={data:null,filter:''};
+const jbdBoss=()=>!!(CR.me&&['owner','admin'].includes(CR.me.role));
+const JBD_L={green:['✓','All good'],yellow:['!','Needs attention'],red:['!!','Urgent']};
+const jbdDay=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):'';
+const jbdAgo=n=>n==null?'none on record':n===0?'today':n===1?'yesterday':n+' days ago';
+async function jbdLoad(){
+  const box=document.getElementById('jbd-box');if(!box)return;
+  if(!jbdBoss()){box.innerHTML='';return;}
+  if(!JBD.data)box.innerHTML='<div class="jbd"><h2 class="jbd-h">Your jobs</h2><div class="sm">Loading…</div></div>';
+  try{JBD.data=await plApi('/api/crm/job-board');}catch(e){box.innerHTML=`<div class="jbd"><h2 class="jbd-h">Your jobs</h2><div class="pl-empty">${uxEsc(e.message)}</div></div>`;return;}
+  jbdRender();
+}
+function jbdRender(){
+  const box=document.getElementById('jbd-box'),d=JBD.data;if(!box||!d)return;
+  const c=d.counts;
+  if(!c.total){box.innerHTML='<div class="jbd"><h2 class="jbd-h">Your jobs</h2><div class="pl-empty">No signed or active jobs right now. Jobs show here once they’re signed.</div></div>';return;}
+  if(JBD.filter&&!c[JBD.filter])JBD.filter='';
+  const chip=(k,label)=>`<button class="jbd-chip" aria-pressed="${JBD.filter===k}" onclick="JBD.filter=JBD.filter==='${k}'?'':'${k}';jbdRender()">${k?`<span class="jbd-light" style="--jl:${{red:'#e0483e',yellow:'#e3b23c',green:'#3fae5a'}[k]};width:24px;height:24px;font-size:14px">${JBD_L[k][0]}</span>`:''}${label}</button>`;
+  const shown=d.jobs.filter(j=>!JBD.filter||j.light===JBD.filter);
+  box.innerHTML=`<div class="jbd"><div class="jbd-top"><h2 class="jbd-h">Your jobs <span class="sm" style="font-family:inherit">(${c.total} active)</span></h2>
+    <div class="jbd-chips">${c.red?chip('red',`${c.red} urgent`):''}${c.yellow?chip('yellow',`${c.yellow} need attention`):''}${c.green?chip('green',`${c.green} all good`):''}</div></div>
+    <div class="jbd-list">${shown.map(jbdCard).join('')}</div></div>`;
+}
+function jbdCard(j){
+  const s=j.schedule,co=j.changeOrders,r=j.reports,is=j.issues,cl=j.client;
+  const f=(label,text,cls='')=>`<div class="jbd-f ${cls}"><b>${label}</b>${uxEsc(text)}</div>`;
+  const sched=s.status==='behind'?(s.text||'Behind'):s.status==='ahead'?'Ahead':s.status==='on_time'?'On time':'No word yet';
+  const cos=co.waiting?`${co.waiting} waiting for the client${co.oldestDays?` (${co.oldestDays}d)`:''}`:co.drafts?`${co.drafts} being written`:'None pending';
+  const reps=!j.pmUserId?'No PM assigned':r.missedDaily||r.missedWeekly?[r.missedDaily?`${r.missedDaily} daily missed`:'',r.missedWeekly?`${r.missedWeekly} weekly missed`:''].filter(Boolean).join(', '):r.today==='done'?'All in (today’s is in)':'All in';
+  const iss=is.open||is.safety||is.failedInspections?[is.open?`${is.open} open`:'',is.safety?`${is.safety} safety`:'',is.failedInspections?`${is.failedInspections} failed inspection`:''].filter(Boolean).join(', '):'None open';
+  const cli=cl.unanswered?`Email unanswered`:cl.last?`${jbdAgo(cl.daysSince)}`:'None on record';
+  const lvl=key=>{const x=j.reasons.filter(q=>q.key===key);return x.some(q=>q.level==='red')?'bad':x.length?'warn':'';};
+  const why=j.reasons.slice(0,3);
+  return `<button class="jbd-card ${j.light}" onclick="jbdOpen('${j.id}')" aria-label="${uxEsc(j.title)}: ${JBD_L[j.light][1]}. Tap for details.">
+    <div class="jbd-row1"><span class="jbd-light" aria-hidden="true">${JBD_L[j.light][0]}</span><div style="min-width:0">
+      <div class="jbd-name">${uxEsc(j.title)}</div><div class="jbd-sub">${uxEsc([j.clientName,j.pm?('PM: '+j.pm):'',j.stage==='signed'?'Signed, not started':''].filter(Boolean).join(' · '))}</div>
+      <div class="jbd-state">${JBD_L[j.light][1]}</div></div></div>
+    <div class="jbd-facts">${f('Schedule',sched+(s.percent!=null?` · ${s.percent}% done`:''),s.status==='behind'?lvl('schedule')||'warn':'')}${f('Change orders',cos,lvl('cos'))}${f('Reports',reps,lvl('reports'))}${f('Issues',iss,lvl('issues'))}${f('Client contact',cli,lvl('client'))}${s.finish?f('Finish',jbdDay(s.newFinish||s.finish)):''}</div>
+    ${why.length?`<ul class="jbd-why">${why.map(q=>`<li class="${q.level}">${uxEsc(q.text)}</li>`).join('')}</ul>${j.reasons.length>3?`<div class="jbd-more">+ ${j.reasons.length-3} more</div>`:''}`:''}
+  </button>`;
+}
+async function jbdOpen(id){
+  uxOpen('<div class="sm">Loading…</div>');
+  let d;try{d=await plApi('/api/crm/job-board/'+id);}catch(e){uxOpen(`<div class="pl-empty">${uxEsc(e.message)}</div><div class="vd-mbtns"><button class="btn btn-blue" onclick="uxClose()">Close</button></div>`);return;}
+  const j=d.job,L=JBD_L[j.light];
+  const list=(items,empty)=>items.length?`<ul>${items.join('')}</ul>`:`<div class="sm">${empty}</div>`;
+  const li=t=>`<li>${t}</li>`;
+  const money=n=>n==null?'':(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0});
+  uxOpen(`<div class="jbd-d"><div class="jbd-row1"><span class="jbd-card ${j.light}" style="all:unset;--jl:${{red:'#e0483e',yellow:'#e3b23c',green:'#3fae5a'}[j.light]}"><span class="jbd-light" aria-hidden="true">${L[0]}</span></span><div>
+      <div class="jbd-name" style="font-size:22px">${uxEsc(j.title)}</div><div class="jbd-sub">${uxEsc([j.clientName,j.pm?'PM: '+j.pm:'No PM assigned',j.address].filter(Boolean).join(' · '))}</div><div class="jbd-state" style="color:${{red:'#ff8f86',yellow:'#f3cf72',green:'#7fd896'}[j.light]}">${L[1]}</div></div></div>
+    ${j.reasons.length?`<h3>Why</h3><ul class="jbd-why">${j.reasons.map(q=>`<li class="${q.level}">${uxEsc(q.text)}</li>`).join('')}</ul>`:'<h3>Why</h3><div class="sm">Nothing needs you on this job.</div>'}
+    <h3>Schedule</h3><div class="sm" style="margin:0 0 6px">${uxEsc(j.schedule.text)}${j.schedule.percent!=null?` · ${j.schedule.percent}% of the schedule done`:''}${j.schedule.finish?` · finish ${jbdDay(j.schedule.newFinish||j.schedule.finish)}`:''}${j.schedule.why?` · why: ${uxEsc(j.schedule.why)}`:''}</div>
+    ${list(d.schedule.map(s=>li(`${uxEsc(s.title)}: ${jbdDay(s.start)}${s.end!==s.start?' to '+jbdDay(s.end):''}${s.status==='doing'?' (underway)':''}`)),'Nothing on the schedule in the next two weeks.')}
+    <h3>Daily updates</h3>${list(d.updates.map(u=>li(`${jbdDay(u.day)}: ${u.status==='done'?uxEsc(u.headline||'Sent')+(u.photos?` (${u.photos} photos)`:''):'<b style="color:#ff8f86">not sent</b>'}`)),j.pmUserId?'None yet.':'No PM is assigned, so no daily updates are asked for.')}
+    <h3>Change orders</h3>${list(d.changeOrders.map(c=>li(`#${c.number} ${uxEsc(c.title)} ${money(c.amount)}: ${c.status==='sent'?`waiting for the client since ${jbdDay(c.sent_at)}${c.workStarted?' <b style="color:#ff8f86">(work already started)</b>':''}`:c.status==='draft'?'being written':c.status}`)),'No change orders.')}
+    <h3>Open issues</h3>${list(d.issues.map(i=>li(`${uxEsc(i.text)} <span class="sm">(since ${jbdDay(i.since)}${i.plan?'; plan: '+uxEsc(i.plan):'; no plan yet'})</span>`)),'None open.')}
+    ${d.commitments.length?`<h3>The PM said they would</h3>${list(d.commitments.map(c=>li(`${uxEsc(c.text)}${c.due_day?` (by ${jbdDay(c.due_day)})`:''}`)),'')}`:''}
+    ${d.inspections.length?`<h3>Inspections</h3>${list(d.inspections.map(i=>li(`${uxEsc(i.name)}: ${i.status==='failed'?'<b style="color:#ff8f86">failed</b>':i.status}${i.date?' '+jbdDay(i.date):''}`)),'')}`:''}
+    ${d.safety.length?`<h3>Safety</h3>${list(d.safety.map(s=>li(`${jbdDay(s.day)}: ${s.kind==='injury'?'Injury':s.kind==='property_damage'?'Property damage':'Near miss'}: ${uxEsc(s.what)}`)),'')}`:''}
+    <h3>The client</h3><div class="sm" style="margin:0 0 6px">Last contact: ${j.client.last?`${uxEsc(j.client.last.how)}, ${jbdAgo(j.client.daysSince)}`:'none on record'}${j.client.unanswered?` · <b style="color:#ff8f86">${j.client.unanswered} email${j.client.unanswered>1?'s':''} not answered</b>`:''}</div>
+    ${list(d.emails.map(e=>li(`${jbdDay(e.sent_at)}: ${e.direction==='out'?'To':'From'} the client: ${uxEsc(e.subject||'(no subject)')}`)),'No emails with the client on record.')}
+    <div class="vd-mbtns" style="margin-top:18px"><button class="btn btn-blue" onclick="uxClose();jbOpen('${j.id}')">Open the whole job</button><button class="btn" onclick="uxClose()">Close</button></div></div>`);
+}
 async function hmLoad(){
   const box=document.getElementById('hm-box');if(!box)return;
+  jbdLoad();
   const first=String((CR.me&&CR.me.name)||'').split(/\s+/)[0];
   const h=+new Date().toLocaleString('en-US',{timeZone:'America/Chicago',hour:'numeric',hour12:false});
   document.getElementById('hm-hi').textContent=`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${first?', '+first:''}`;
