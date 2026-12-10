@@ -171,6 +171,17 @@ const DOCX = Buffer.concat([Buffer.from('PK\u0003\u0004', 'latin1'), crypto.rand
     const cf3 = await drive.addCompanyFile(t, ['ID cards'], { filename: 'x.jpg', buf: JPEG(), mime: 'image/jpeg' });
     const cfo = files.get(files.get(cf3.id).parents[0]);
     assert.equal(files.get(cfo.parents[0]).name, 'Company files (Eagle I)'); assert.deepEqual(files.get(cfo.parents[0]).parents, [jobs.id], 'next to the job folders');
+    // A new job made in Eagle I: its folder is in the company's Drive too ("New jobs (Eagle I)"), made only when a file needs it.
+    const d3 = await crm.createDeal({ tenantId: t, name: 'Lee Park', email: 'lee@drive.test', address: '9 Oak Ln, Houston, TX', title: 'Park bath', userId: u });
+    const before3 = files.size;
+    await drive.processDriveSync();
+    assert.equal([...files.values()].filter(f => f.name === 'Lee Park - 9 Oak Ln, Houston, TX').length, 0, 'no folder for a job with no files');
+    const p3 = await portal.addFile({ tenantId: t, dealId: d3.id, filename: 'Measure.jpg', buffer: JPEG(), userId: u });
+    await new Promise(r => setTimeout(r, 400));
+    const ph3 = files.get(inDrive(p3.id).parents[0]); const job3 = files.get(ph3.parents[0]); const nj = files.get(job3.parents[0]);
+    assert.deepEqual([ph3.name, job3.name, nj.name], ['Photos', 'Lee Park - 9 Oak Ln, Houston, TX', 'New jobs (Eagle I)']);
+    assert.deepEqual(nj.parents, [jobs.id], 'next to the other job folders, not in Eagle I Projects');
+    assert.ok(files.size > before3);
 
     // 3. Changes made in Drive come back.
     await drive.processDriveSync(); // catch up on our own changes (nothing should break)
