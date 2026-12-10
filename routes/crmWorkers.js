@@ -59,7 +59,7 @@ router.post('/api/crm/workers/:id/active', requireAuth, wrap('Couldn’t change 
 }));
 router.post('/api/crm/workers/read-card', requireAuth, wrap('Couldn’t read that', async (req, res) => {
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: { message: 'Reading cards isn’t set up. Type it in instead.' } });
-  res.json(await Workers.readCard({ dataBase64: req.body && req.body.data, contentType: req.body && req.body.type }));
+  res.json(await Workers.readCard({ tenantId: req.tenantId, dataBase64: req.body && req.body.data, contentType: req.body && req.body.type }));
 }));
 
 // ---------- a job's crew and notices ----------

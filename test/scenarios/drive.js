@@ -115,15 +115,27 @@ const DOCX = Buffer.concat([Buffer.from('PK\u0003\u0004', 'latin1'), crypto.rand
     const s2b = await portal.addFile({ tenantId: t, dealId: deal.id, filename: 'S1 Foundation (revised).pdf', buffer: PDF(350), userId: u });
     assert.equal(s2b.version, 2);
     await new Promise(r => setTimeout(r, 300));
-    assert.deepEqual(inDrive(s2.id).parents, [map.old], 'the old version moved to Plans/Old versions');
+    assert.deepEqual(inDrive(s2.id).parents, [map.plans], 'Drive is add-only: the old version stays where it is in Drive');
+    assert.equal(s2b.replaced, 'S1 Foundation.pdf', 'Eagle I still knows it’s the old version');
 
-    // Moving, renaming and deleting in Eagle I follow in Drive.
+    // Drive is add-only: moving, renaming and deleting in Eagle I never change the Drive file.
+    const patches = calls.filter(c => /^(PATCH|DELETE) /.test(c)).length;
     await portal.updateFile({ tenantId: t, id: docx.id, folder: 'contracts' });
-    assert.deepEqual(inDrive(docx.id).parents, [map.contracts]);
+    assert.deepEqual(inDrive(docx.id).parents, [map.other]);
     await portal.updateFile({ tenantId: t, id: docx.id, filename: 'Signed scope' });
-    assert.equal(inDrive(docx.id).name, 'Signed scope.docx');
+    assert.equal(inDrive(docx.id).name, 'Scope of work.docx');
+    assert.equal((await portal.getFile(t, docx.id)).folder, 'contracts', 'moved in Eagle I');
     await portal.deleteFile({ tenantId: t, id: ph.id });
-    assert.equal(inDrive(ph.id).trashed, true, 'deleted here: in Drive’s trash, restorable');
+    assert.equal(inDrive(ph.id).trashed, false, 'deleted here: still in Drive');
+    assert.equal(calls.filter(c => /^(PATCH|DELETE) /.test(c)).length, patches, 'no changes sent to Drive');
+
+    // Company files (ID card photos, license scans, insurance): added to Eagle I Projects / Company / ….
+    const cf = await drive.addCompanyFile(t, ['ID cards'], { filename: 'Dana Cruz photo 2026-12-10.jpg', buf: JPEG(), mime: 'image/jpeg' });
+    const cf2 = await drive.addCompanyFile(t, ['ID cards', 'License scans'], { filename: 'Dana Cruz license.pdf', buf: PDF(), mime: 'application/pdf' });
+    const folderOf = (id) => files.get(files.get(id).parents[0]);
+    assert.equal(folderOf(cf.id).name, 'ID cards'); assert.equal(files.get(folderOf(cf.id).parents[0]).name, 'Company');
+    assert.equal(folderOf(cf2.id).name, 'License scans'); assert.equal(folderOf(cf2.id).parents[0], folderOf(cf.id).id, 'folders made once');
+    assert.equal(await drive.addCompanyFile('00000000-0000-0000-0000-000000000000', ['ID cards'], { filename: 'x.jpg', buf: JPEG(), mime: 'image/jpeg' }), null, 'no Drive: nothing, no error');
 
     // 3. Changes made in Drive come back.
     await drive.processDriveSync(); // catch up on our own changes (nothing should break)
