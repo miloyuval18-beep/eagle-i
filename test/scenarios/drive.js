@@ -37,6 +37,10 @@ drive.setHttp(async (url, opts = {}) => {
     return json({ id: f.id, webViewLink: f.webViewLink, modifiedTime: f.modifiedTime });
   }
   if (m === 'POST' && p === '/files') { const b = JSON.parse(opts.body); return json({ id: mk({ name: b.name, mimeType: b.mimeType, parents: b.parents }).id }); }
+  if (m === 'GET' && p === '/files') {
+    const q = u.searchParams.get('q') || ''; const par = (q.match(/'([^']+)' in parents/) || [])[1]; const onlyFolders = /mimeType = 'application\/vnd.google-apps.folder'/.test(q);
+    return json({ files: [...files.values()].filter(f => !f.trashed && (f.parents || []).includes(par) && (!onlyFolders || f.mimeType === 'application/vnd.google-apps.folder')).map(f => ({ id: f.id, name: f.name, mimeType: f.mimeType })) });
+  }
   const id = (p.match(/^\/files\/([^/]+)$/) || [])[1];
   const f = id && files.get(decodeURIComponent(id));
   if (!f) return json({ error: { message: 'not found' } }, 404);
@@ -118,7 +122,7 @@ const DOCX = Buffer.concat([Buffer.from('PK\u0003\u0004', 'latin1'), crypto.rand
     assert.deepEqual(inDrive(s2.id).parents, [map.plans], 'Drive is add-only: the old version stays where it is in Drive');
     assert.equal(s2b.replaced, 'S1 Foundation.pdf', 'Eagle I still knows it’s the old version');
 
-    // Drive is add-only: moving, renaming and deleting in Eagle I never change the Drive file.
+    // Eagle I never changes Drive on its own: moving, renaming and deleting without a person leave Drive alone.
     const patches = calls.filter(c => /^(PATCH|DELETE) /.test(c)).length;
     await portal.updateFile({ tenantId: t, id: docx.id, folder: 'contracts' });
     assert.deepEqual(inDrive(docx.id).parents, [map.other]);
@@ -128,14 +132,45 @@ const DOCX = Buffer.concat([Buffer.from('PK\u0003\u0004', 'latin1'), crypto.rand
     await portal.deleteFile({ tenantId: t, id: ph.id });
     assert.equal(inDrive(ph.id).trashed, false, 'deleted here: still in Drive');
     assert.equal(calls.filter(c => /^(PATCH|DELETE) /.test(c)).length, patches, 'no changes sent to Drive');
+    // A person doing it on the job page: Drive follows.
+    const asPerson = (fn) => new Promise((ok, no) => require(R + '/lib/email').asPerson({ method: 'POST', session: { userId: u } }, null, () => fn().then(ok, no)));
+    await asPerson(() => portal.updateFile({ tenantId: t, id: e1.id, folder: 'contracts', filename: 'E1 Electrical signed', byPerson: true }));
+    assert.deepEqual(inDrive(e1.id).parents, [map.contracts]); assert.equal(inDrive(e1.id).name, 'E1 Electrical signed.pdf');
+    await asPerson(() => portal.deleteFile({ tenantId: t, id: e1.id, byPerson: true }));
+    assert.equal(inDrive(e1.id).trashed, true, 'deleted by a person: in Drive’s trash, restorable');
+    await portal.updateFile({ tenantId: t, id: permit.id, folder: 'other', byPerson: true });
+    assert.deepEqual(inDrive(permit.id).parents, [map.permits], 'byPerson without a signed-in person: Drive left alone');
 
     // Company files (ID card photos, license scans, insurance): added to Eagle I Projects / Company / ….
     const cf = await drive.addCompanyFile(t, ['ID cards'], { filename: 'Dana Cruz photo 2026-12-10.jpg', buf: JPEG(), mime: 'image/jpeg' });
     const cf2 = await drive.addCompanyFile(t, ['ID cards', 'License scans'], { filename: 'Dana Cruz license.pdf', buf: PDF(), mime: 'application/pdf' });
     const folderOf = (id) => files.get(files.get(id).parents[0]);
-    assert.equal(folderOf(cf.id).name, 'ID cards'); assert.equal(files.get(folderOf(cf.id).parents[0]).name, 'Company');
+    assert.equal(folderOf(cf.id).name, 'ID cards'); assert.equal(files.get(folderOf(cf.id).parents[0]).name, 'Company files (Eagle I)');
     assert.equal(folderOf(cf2.id).name, 'License scans'); assert.equal(folderOf(cf2.id).parents[0], folderOf(cf.id).id, 'folders made once');
     assert.equal(await drive.addCompanyFile('00000000-0000-0000-0000-000000000000', ['ID cards'], { filename: 'x.jpg', buf: JPEG(), mime: 'image/jpeg' }), null, 'no Drive: nothing, no error');
+
+    // A job brought in from the company's own Drive: new files go into its own folder there, into a
+    // subfolder it already has, or a new one made only when needed. Company files go next to the jobs.
+    const jobs = mk({ name: 'Projects', mimeType: 'application/vnd.google-apps.folder', parents: ['companyroot'] });
+    const own = mk({ name: '5. Ana Ruiz - 1 Main St', mimeType: 'application/vnd.google-apps.folder', parents: [jobs.id] });
+    const ownPhotos = mk({ name: 'Site Photos', mimeType: 'application/vnd.google-apps.folder', parents: [own.id] });
+    const d2 = await crm.createDeal({ tenantId: t, name: 'Ana Ruiz', email: 'ana@drive.test', title: 'Ruiz home', userId: u });
+    await query(`UPDATE crm_deals SET drive_source_folder_id = $2, drive_folder_id = 'eaglei-old', drive_folders = $3 WHERE id = $1`, [d2.id, own.id, JSON.stringify({ main: 'eaglei-old', photos: 'eaglei-old-photos' })]);
+    const p2 = await portal.addFile({ tenantId: t, dealId: d2.id, filename: 'IMG_9.jpg', buffer: JPEG(), userId: u });
+    await new Promise(r => setTimeout(r, 400));
+    assert.deepEqual(inDrive(p2.id).parents, [ownPhotos.id], 'into the job’s own "Site Photos"');
+    const r2 = await portal.addFile({ tenantId: t, dealId: d2.id, filename: 'Daily report Dec 10.pdf', buffer: PDF(), userId: u, folder: 'reports' });
+    await new Promise(r => setTimeout(r, 400));
+    const rf = files.get(inDrive(r2.id).parents[0]);
+    assert.equal(rf.name, 'Daily reports'); assert.deepEqual(rf.parents, [own.id], 'a new subfolder in the job’s own folder');
+    const kids = [...files.values()].filter(f => (f.parents || []).includes(own.id) && f.mimeType === 'application/vnd.google-apps.folder').map(f => f.name).sort();
+    assert.deepEqual(kids, ['Daily reports', 'Site Photos'], 'only the folders it needed');
+    const m2 = (await query('SELECT drive_folder_id, drive_folders FROM crm_deals WHERE id = $1', [d2.id])).rows[0];
+    assert.equal(m2.drive_folder_id, own.id); assert.equal(m2.drive_folders.legacy.main, 'eaglei-old', 'the old Eagle I folder is remembered');
+    await query(`DELETE FROM app_flags WHERE key LIKE $1`, [`drive_company_%${t}%`]);
+    const cf3 = await drive.addCompanyFile(t, ['ID cards'], { filename: 'x.jpg', buf: JPEG(), mime: 'image/jpeg' });
+    const cfo = files.get(files.get(cf3.id).parents[0]);
+    assert.equal(files.get(cfo.parents[0]).name, 'Company files (Eagle I)'); assert.deepEqual(files.get(cfo.parents[0]).parents, [jobs.id], 'next to the job folders');
 
     // 3. Changes made in Drive come back.
     await drive.processDriveSync(); // catch up on our own changes (nothing should break)
