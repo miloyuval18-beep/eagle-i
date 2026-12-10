@@ -1147,6 +1147,7 @@ option{background:#15130f;color:var(--ink)}
 .hm-tile span{font-size:16px;color:var(--ink2);font-weight:600}
 .hm-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
 .jbd{margin:4px 0 20px}
+.jbd-brief>div{color:var(--ink)!important;font-family:inherit!important;font-size:17px!important}.jbd-brief b{color:#f3dfa8}.jbd-brief a{display:none}.jbd-brief li{margin:4px 0}
 .jbd-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .jbd-h{font-family:Georgia,'Times New Roman',serif;font-size:26px;color:#f3dfa8;margin:0}
 .jbd-chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -4401,8 +4402,14 @@ function jbdRender(){
   const chip=(k,label)=>`<button class="jbd-chip" aria-pressed="${JBD.filter===k}" onclick="JBD.filter=JBD.filter==='${k}'?'':'${k}';jbdRender()">${k?`<span class="jbd-light" style="--jl:${{red:'#e0483e',yellow:'#e3b23c',green:'#3fae5a'}[k]};width:24px;height:24px;font-size:14px">${JBD_L[k][0]}</span>`:''}${label}</button>`;
   const shown=d.jobs.filter(j=>!JBD.filter||j.light===JBD.filter);
   box.innerHTML=`<div class="jbd"><div class="jbd-top"><h2 class="jbd-h">Your jobs <span class="sm" style="font-family:inherit">(${c.total} active)</span></h2>
-    <div class="jbd-chips">${c.red?chip('red',`${c.red} urgent`):''}${c.yellow?chip('yellow',`${c.yellow} need attention`):''}${c.green?chip('green',`${c.green} all good`):''}</div></div>
+    <div class="jbd-chips">${c.red?chip('red',`${c.red} urgent`):''}${c.yellow?chip('yellow',`${c.yellow} need attention`):''}${c.green?chip('green',`${c.green} all good`):''}<button class="jbd-chip" onclick="jbdBrief()">📋 This week’s summary</button></div></div>
     <div class="jbd-list">${shown.map(jbdCard).join('')}</div></div>`;
+}
+// The leadership brief (lib/crmLeadership.js): the same summary Moran and Samantha get on Monday mornings.
+async function jbdBrief(){
+  uxOpen('<div class="jbd-d"><div class="jbd-name" style="font-size:24px">This week’s summary</div><div id="jbd-brief" class="sm">Putting it together…</div><div class="vd-mbtns"><button class="btn-xs" onclick="uxClose()">Close</button></div></div>');
+  try{const r=await plApi('/api/crm/leadership-brief');const el=document.getElementById('jbd-brief');if(el){el.className='jbd-brief';el.innerHTML=r.html+'<p class="sm">This comes by email every Monday at 7am to the owner and the admins.</p>';}}
+  catch(e){const el=document.getElementById('jbd-brief');if(el)el.textContent=e.message;}
 }
 function jbdCard(j){
   const s=j.schedule,co=j.changeOrders,r=j.reports,is=j.issues,cl=j.client;

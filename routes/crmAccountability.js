@@ -38,6 +38,10 @@ router.get('/api/crm/safety-incidents', requireAuth, boss, wrap('Failed to load'
 }));
 
 // Phase 9: the jobs board (every active job with a green, yellow or red light), owner and admins.
+router.get('/api/crm/leadership-brief', requireAuth, boss, wrap('Failed to load the summary', async (req, res) => {
+  const L = require('../lib/crmLeadership');
+  res.json({ html: L.render(await L.gather(req.tenantId)).html });
+}));
 router.get('/api/crm/job-board', requireAuth, boss, wrap('Failed to load the jobs', async (req, res) => res.json(await require('../lib/crmJobBoard').board(req.tenantId))));
 router.get('/api/crm/job-board/:id', requireAuth, boss, wrap('Failed to load the job', async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(404).json({ error: { message: 'Not found.' } });

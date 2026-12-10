@@ -1519,6 +1519,8 @@ describe('CRM team safety, money, homeowner and sub extras, help and errors', ()
     const o = await company('jboard');
     const pm = await member(o, 'project_manager', 'pm'), adm = await member(o, 'admin', 'adm');
     assert.equal((await pm.get('/api/crm/job-board')).status, 403);
+    assert.equal((await pm.get('/api/crm/leadership-brief')).status, 403);
+    assert.match((await (await adm.get('/api/crm/leadership-brief')).json()).html, /job/);
     const r = await adm.get('/api/crm/job-board');
     assert.equal(r.status, 200); const j = await r.json(); assert.deepEqual(j.counts, { red: 0, yellow: 0, green: 0, total: 0 }); assert.deepEqual(j.jobs, []);
     assert.equal((await o.get('/api/crm/job-board/nope')).status, 404);
