@@ -123,7 +123,7 @@ function at(weekday, hour) {
     assert.equal((await JU.processDigest({ now: at('Wed', 18), send, onlyTenantId: t })).sent, 0);
 
     // 5. A link from four days ago doesn't open.
-    await query(`UPDATE crm_job_updates SET day = day - 4 WHERE token_hash IS NOT NULL AND deal_id = $1`, [hoke.id]);
+    await query(`UPDATE crm_job_updates SET day = (now() AT TIME ZONE 'America/Chicago')::date - 4 WHERE token_hash IS NOT NULL AND deal_id = $1`, [hoke.id]);
     const old = links.find(l => l !== tok);
     await assert.rejects(JU.open(old), /expired/);
     await assert.rejects(JU.open('nope'), /expired/);

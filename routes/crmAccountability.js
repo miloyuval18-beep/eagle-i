@@ -29,4 +29,12 @@ router.get('/api/crm/accountability/export.csv', requireAuth, boss, wrap('Failed
   res.send('﻿' + csv);
 }));
 
+// Phase 8: sub ratings (everyone in the CRM) and safety incidents (the owner and admins).
+router.get('/api/crm/sub-ratings', requireAuth, wrap('Failed to load', async (req, res) => res.json({ subs: await require('../lib/crmJobChecks').subRatings(req.tenantId, { since: day(req.query.since) }) })));
+router.get('/api/crm/safety-incidents', requireAuth, boss, wrap('Failed to load', async (req, res) => {
+  const { query } = require('../db');
+  res.json({ incidents: (await query(`SELECT i.id, i.day, i.kind, i.what, i.who, i.care, i.job_title, i.notified, COALESCE(u.name, u.email) AS reported_by, i.created_at FROM crm_safety_incidents i LEFT JOIN users u ON u.id = i.user_id
+    WHERE i.tenant_id = $1 ORDER BY i.created_at DESC LIMIT 500`, [req.tenantId])).rows });
+}));
+
 module.exports = router;
