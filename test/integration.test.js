@@ -1503,6 +1503,18 @@ describe('CRM team safety, money, homeowner and sub extras, help and errors', ()
     assert.ok(log.some(a => a.action === 'signed_in_new'));
   });
 
+  test('the PM ledger (accountability): the owner and admins only', async () => {
+    const o = await company('ledger');
+    const pm = await member(o, 'project_manager', 'pm'), adm = await member(o, 'admin', 'adm');
+    assert.equal((await pm.get('/api/crm/accountability?quarter=2026-Q4')).status, 403);
+    assert.equal((await pm.get('/api/crm/accountability/export.csv?quarter=2026-Q4')).status, 403);
+    const r = await adm.get('/api/crm/accountability?quarter=2026-Q4');
+    assert.equal(r.status, 200); const j = await r.json(); assert.equal(j.period, '2026 Q4'); assert.deepEqual(j.people, []);
+    const c = await o.get('/api/crm/accountability/export.csv?quarter=2026-Q4');
+    assert.equal(c.status, 200); assert.match(c.headers.get('content-type'), /text\/csv/); assert.match(await c.text(), /day,pm,job,kind,outcome/);
+    assert.equal((await o.get('/api/crm/accountability?quarter=nope')).status, 400);
+  });
+
   test('turning someone off, handing over their work, and the activity log', async () => {
     const o = await company('off');
     const pm = await member(o, 'project_manager', 'pm');
