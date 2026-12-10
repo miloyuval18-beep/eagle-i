@@ -116,8 +116,8 @@ const ai = http.createServer((req, res) => { let b = ''; req.on('data', c => b +
     assert.ok(open.some(x => x.kind === 'reminder' && /portable toilet/.test(x.text)), 'remind me later');
     assert.ok(open.some(x => x.kind === 'reminder' && /permit revision/.test(x.text)), 'remind me in 2 days');
     assert.ok(open.some(x => x.kind === 'commitment' && x.text === 'Finish framing the kitchen wall' && x.due === fwd(1)), 'tomorrow: "you said it would be done today"');
-    const rep = (await query(`SELECT data FROM crm_files WHERE deal_id = $1 AND folder = 'reports'`, [deal.id])).rows[0].data.toString();
-    for (const re of [/## Site check/, /Utilities safe: yes/, /## Crew/, /4 people on site/, /Kitchen: Kitchen0\.jpg/, /Can't make it up/]) assert.match(rep, re);
+    const rep = (await query(`SELECT data FROM crm_files WHERE deal_id = $1 AND folder = 'reports'`, [deal.id])).rows[0].data.toString('latin1');
+    for (const re of [/^%PDF/, /SITE CHECK/, /Utilities safe: yes/, /CREW/, /4 people on site/, /Kitchen0\.jpg/, /Can't make it up/]) assert.match(rep, re);
 
     // 5. The next day's update asks about what's open.
     const plan2 = await G.buildPlan({ deal_id: deal.id, day: fwd(1) });

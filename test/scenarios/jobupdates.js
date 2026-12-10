@@ -22,7 +22,8 @@ const ai = http.createServer((req, res) => { let b = ''; req.on('data', c => b +
 
 // A weekday in Central time at a given hour, for the schedules.
 function at(weekday, hour) {
-  const d = new Date(); d.setUTCHours(hour + 6, 5, 0, 0); // CST
+  // From today's Houston date (after 6pm there it's already tomorrow in UTC).
+  const d = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()) + 'T00:00:00Z'); d.setUTCHours(hour + 6, 5, 0, 0); // CST
   for (let i = 0; i < 14; i++) { const w = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' }).format(d); if (w === weekday) return d; d.setUTCDate(d.getUTCDate() + 1); }
   return d;
 }
@@ -103,18 +104,23 @@ function at(weekday, hour) {
     const m2s = await JU.finishByToken(tok);
     assert.equal(m2s.issues.length, 2); assert.equal(m2s.photos, 5);
     const rep = (await query(`SELECT filename, folder, data FROM crm_files WHERE deal_id = $1 AND folder = 'reports'`, [shapiro.id])).rows[0];
-    assert.match(rep.filename, /Daily update - Shapiro remodel\.md$/); assert.match(rep.data.toString(), /URGENT: Water leak/);
+    assert.match(rep.filename, /Daily report - Shapiro remodel\.pdf$/); assert.match(rep.data.toString('latin1'), /URGENT: Water leak/);
     assert.ok((await query(`SELECT body FROM crm_daily_logs WHERE deal_id = $1`, [shapiro.id])).rows.some(x => /Tile half done/.test(x.body)), 'on the site log');
     assert.ok((await query(`SELECT title FROM crm_inbox WHERE tenant_id = $1 AND kind = 'job_issue'`, [t])).rows.some(x => /Urgent on Shapiro remodel: Water leak/.test(x.title)), 'urgent: up straight away');
     await assert.rejects(JU.message(tok, 'one more thing'), /finished/);
     assert.equal((await JU.forDeal(shapiro.id))[0].status, 'done');
 
-    // 4. 6pm: the day's updates in one email to the owner (the Hoke one isn't in yet). Once.
+    // 4. 5pm (phase 5): the owner hears who hasn't sent theirs (the Hoke one isn't in yet). Once, not before 5.
+    const DR = require('../../lib/crmDailyReports');
     sent.length = 0;
-    const eve = at('Wed', 18);
-    assert.equal((await JU.processDigest({ now: eve, send, onlyTenantId: t })).sent, 1);
-    assert.equal(sent[0].to, `levi@${D}`); assert.match(sent[0].subject, /1 of 2/); assert.match(sent[0].text, /Water leak/);
-    assert.equal((await JU.processDigest({ now: eve, send, onlyTenantId: t })).sent, 0, 'once');
+    assert.equal((await DR.processMissing({ now: at('Wed', 16), send, onlyTenantId: t })).sent, 0, 'not before 5pm');
+    const five = at('Wed', 17);
+    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 1);
+    assert.equal(sent[0].to, `levi@${D}`); assert.match(sent[0].subject, /Not in yet: 1 of 2/); assert.match(sent[0].text, /Alex Cheng: Hoke residence/);
+    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 0, 'once');
+    // 6pm: the owner already had every notice and the 5pm list, so no end-of-day email for him.
+    sent.length = 0;
+    assert.equal((await JU.processDigest({ now: at('Wed', 18), send, onlyTenantId: t })).sent, 0);
 
     // 5. A link from four days ago doesn't open.
     await query(`UPDATE crm_job_updates SET day = day - 4 WHERE token_hash IS NOT NULL AND deal_id = $1`, [hoke.id]);
