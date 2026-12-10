@@ -4976,7 +4976,7 @@ function apCard(x){
     ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
     <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
     ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.slice(0,420)+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'Read it all'}</button>`:''}`:''}
-    <div class="pl-acts" style="margin-top:10px"><button class="btn-xs p" onclick="apDecide('${x.id}','approve',this)">✓ Approve${x.subject?' &amp; send':''}</button>${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
+    <div class="pl-acts" style="margin-top:10px"><button class="btn-xs p" onclick="apDecide('${x.id}','approve',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
 }
 async function apDecide(id,decision,btn,extra){
   try{const r=await plApi('/api/crm/approvals/'+id,{body:{decision,...(extra||{})}});uxClose();

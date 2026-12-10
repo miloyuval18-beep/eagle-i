@@ -72,7 +72,8 @@ const tag = Date.now().toString(36);
     await A.saveSettings(t, { backupUserId: sam, remindHours: 4, escalateHours: 72 }); // wide apart, so the test works at any hour
     const r3 = await E.sendEmail({ to: `ana${tag}@home.test`, subject: `Invoice reminder ${tag}`, text: 'Hi' });
     const sent = [];
-    const mail = async (m) => { sent.push(m); return { id: 'x' }; };
+    // Only this test's people: other pending approvals in the database (from other tests or local use) get reminders too.
+    const mail = async (m) => { if (String(m.to).includes(tag)) sent.push(m); return { id: 'x' }; };
     const created = new Date((await query(`SELECT created_at FROM crm_approvals WHERE id = $1`, [r3.approval])).rows[0].created_at);
     const at = (h) => { const d = new Date(created.getTime() + h * 3600000); return d; };
     // A Wednesday, 10am Central, some hours after it was made.
