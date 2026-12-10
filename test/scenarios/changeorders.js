@@ -118,6 +118,18 @@ const to = (addr) => sent.filter(m => [].concat(m.to || []).some(x => String(x).
     assert.equal(f1.reminded, 1);
     assert.equal((await COS.processFollowups({ now: new Date(next.getTime() + 3600000), onlyTenantId: t })).reminded, 0, 'once a day');
     assert.ok(to(client).some(e => /Reminder: change order #\d+ is waiting for your signature/.test(e.subject)));
+    // Three reminders, then no more: the PM and Samantha are told it still isn't signed (once, in their 5pm email).
+    await query(`UPDATE crm_deals SET pm_user_id = $2 WHERE id = $1`, [deal.id, alex]);
+    for (const k of [2, 3]) assert.equal((await COS.processFollowups({ now: new Date(wd(day, k) + 'T17:00:00Z'), onlyTenantId: t })).reminded, 1);
+    const before = to(client).length;
+    const f4 = await COS.processFollowups({ now: new Date(wd(day, 4) + 'T17:00:00Z'), onlyTenantId: t });
+    assert.deepEqual([f4.reminded, f4.stopped], [0, 1]); assert.equal(to(client).length, before, 'no 4th reminder');
+    const held = (await query(`SELECT to_email, subject, body FROM crm_team_mail WHERE ref = $1 ORDER BY to_email`, [`counsigned:${co.id}`])).rows;
+    assert.deepEqual(held.map(h => h.to_email), [`admin@${D}`, `alex@${D}`]);
+    assert.match(held[0].subject, /Ana Ruiz still hasn’t signed change order #\d+/); assert.match(held[0].body, /got 3 reminders and Eagle I won’t send more/);
+    assert.equal((await query(`SELECT count(*)::int n FROM crm_inbox WHERE dedupe_key = $1`, [`counsigned:${co.id}`])).rows[0].n, 1);
+    assert.equal((await COS.processFollowups({ now: new Date(wd(day, 5) + 'T17:00:00Z'), onlyTenantId: t })).stopped, 0, 'told once');
+    await query(`UPDATE crm_change_orders SET followups = 1 WHERE id = $1`, [co.id]);
     const rep = await COS.openForReport(t);
     assert.equal(rep.unsigned[0].title, 'Pot filler over the range'); assert.equal(rep.unsigned[0].reminders, 1);
     const email = L('crmReports').renderEmail({ companyName: 'CO Homes', weekLabel: 'w', report: { facts: { company: { newLeads: 0, medianResponseMinutes: null, signedValue: 0, openValue: 0 }, changeOrders: rep }, narrative: { headline: 'h', successes: [], challenges: [], team: [], focus: [] } } });
