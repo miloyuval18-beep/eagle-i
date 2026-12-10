@@ -79,9 +79,13 @@ const linkIn = (m) => (String(m.text).match(/\/drq\/([0-9a-f]{48})/) || [])[1];
 
     // 2. The weekly question; the PM gives a timeline.
     const upd = async (d) => (await query(`INSERT INTO crm_job_updates (tenant_id, deal_id, user_id, day, status, sent_at) VALUES ($1, $2, $3, $4, 'started', now()) RETURNING *`, [t, deal.id, alex, d])).rows[0];
-    let u = await upd(day);
+    // Asked on Mondays: not on another day, even the first time.
+    const monday = (() => { let d = day; while (new Date(d + 'T12:00:00Z').getUTCDay() !== 1) d = addDays(d, -1); return d; })();
+    assert.equal(await DRQ.planFor({ deal_id: deal.id, tenant_id: t, status: 'new' }, addDays(monday, 2)), null, 'not on a Wednesday');
+    let u = await upd(monday);
     let plan = await L('crmJobGuide').buildPlan(u);
-    assert.ok(plan.draws, 'asked: never asked before');
+    assert.ok(plan.draws, 'asked: never asked before, and it’s Monday');
+    assert.match(DRQ.instructions(plan), /asked on Mondays/);
     assert.match(DRQ.instructions(plan), /"Are we due for a draw\?"/); assert.match(DRQ.instructions(plan), /Draw 2: Framing \(\$60,000\.00\), due when: Framing complete/);
     // Any day the PM reports a milestone done, the guide says we qualify (expected dates from the Gantt chart).
     assert.equal(plan.drawMilestones[0].title, 'Draw 2: Framing');
@@ -103,7 +107,7 @@ const linkIn = (m) => (String(m.text).match(/\/drq\/([0-9a-f]{48})/) || [])[1];
     acts = await DRQ.onSubmit({ ...u, day: friday }, { title: 'Ruiz home', pm: 'Alex Cheng' }, { samantha: [] });
     assert.ok(acts.draws.some(x => /^Based on the draw schedule, we qualify for a draw request: #2 \(Draw 2: Framing\) drafted/.test(x)));
     w = (await query(`SELECT * FROM crm_draw_watch WHERE deal_id = $1`, [deal.id])).rows[0];
-    assert.equal(w.next_ask.toISOString().slice(0, 10), addDays(friday, 7), 'back to once a week'); assert.equal(w.timeline, null);
+    assert.equal(w.next_ask.toISOString().slice(0, 10), addDays(friday, 3), 'back to Mondays'); assert.equal(w.timeline, null);
     const pmMail = to(`alex@${D}`);
     assert.equal(pmMail.length, 1); assert.match(pmMail[0].subject, /Draw request #2 for Ruiz home is ready for your OK/); assert.match(pmMail[0].text, /\$60,000\.00/);
     assert.equal(to(client).length, 0, 'nothing to the client before the PM approves');
@@ -175,7 +179,7 @@ const linkIn = (m) => (String(m.text).match(/\/drq\/([0-9a-f]{48})/) || [])[1];
     const d3 = await crm.createDeal({ tenantId: t, name: 'Lee Park', email: `lee@${D}`, title: 'Park bath', userId: levi });
     await crm.changeStage({ tenantId: t, dealId: d3.id, stage: 'production', userId: levi });
     const u3 = (await query(`INSERT INTO crm_job_updates (tenant_id, deal_id, user_id, day, status) VALUES ($1, $2, $3, $4, 'started') RETURNING *`, [t, d3.id, alex, day])).rows[0];
-    const p3 = await DRQ.planFor(u3, day);
+    const p3 = await DRQ.planFor(u3, monday);
     assert.equal(p3.hasSchedule, false); assert.match(DRQ.instructions({ draws: p3 }), /There is no draw schedule on file/);
     await DRQ.onSubmit({ ...u3, answers: { draws: { due: 'no', new_draw: { title: 'Tile set', milestone: 'Tile is set', pct: 40 } } } }, { title: 'Park bath' }, { samantha: [] });
     assert.deepEqual((await DRQ.schedule(t, d3.id)).items.map(i => [i.title, i.pct, i.source]), [['Tile set', 40, 'pm']]);
