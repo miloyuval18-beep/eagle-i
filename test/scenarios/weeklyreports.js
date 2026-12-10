@@ -1,7 +1,7 @@
 // Phase 6, the weekly client report: Friday's 3pm daily update asks for next week's plan; at 4pm the
 // week's daily reports become one report (note, what got done, photos, next week, change orders,
 // draws, schedule and delay notices) waiting for the PM's OK, and the PM gets a no-sign-in link;
-// 4:30 unapproved, the PM is reminded; 5pm, Samantha is told, and next week's plans go to Samantha
+// 4:30 unapproved, the PM is reminded; 5pm, it's in Samantha's and Moran's 5pm email, with next week's plans for Samantha
 // and the owner. Approved (with the PM's changes to the note) it's emailed to the client with the
 // PDF, posted on their project page and saved in the client's folder. Skipped, nothing goes out.
 // A daily update after 4pm refreshes a report that's still waiting. Once each.
@@ -124,21 +124,16 @@ const dayOf = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chica
     assert.equal((await query(`SELECT COUNT(*)::int AS n FROM crm_portal_updates WHERE deal_id = $1 AND body LIKE 'Hi Tom%'`, [hoke.id])).rows[0].n, 1);
     await assert.rejects(WR.decideOnPage(hTok, { decision: 'approve' }), /already sent/);
 
-    // 5. 5pm: Samantha hears about Ruiz (not Hoke, sent); next week's plans go to Samantha and Moran. Once.
+    // 5. 5pm: Samantha and Moran see Ruiz's report not approved (not Hoke, sent) and next week's plans in their 5pm email. Once.
     sent.length = 0;
     const five = await WR.processWeekly({ now: at('Fri', 17), onlyTenantId: t });
-    assert.equal(five.escalated, 1); assert.equal(five.plans, 2);
-    const samMails = to(`admin@${D}`);
-    assert.ok(samMails.some(m => /Not approved yet: this week’s report for Ruiz kitchen \(Alex Cheng\)/.test(m.subject)));
-    assert.ok(!samMails.some(m => /Hoke bath \(Alex/.test(m.subject)));
-    for (const who of [`admin@${D}`, `levi@${D}`]) {
-      const p = to(who).find(m => /Next week’s plans/.test(m.subject));
-      assert.ok(p, who); assert.match(p.text, /Ruiz kitchen \(Alex Cheng\)\n  - Counters installed · Tue · Stone Co\n  - Backsplash tile · Thu-Fri\n  - Client to decide: Pick the grout color by Wednesday/);
-      assert.match(p.text, /Hoke bath \(Alex Cheng\)\n  - Today’s update isn’t in yet/);
-    }
-    sent.length = 0;
+    assert.equal(five.escalated, 1); assert.equal(to(`admin@${D}`).length + to(`levi@${D}`).length, 0, 'no emails of their own');
+    const sec = await require(R + '/lib/crmLeadership').daySection(t, { now: at('Fri', 17), appUrl: 'https://x.test' });
+    assert.match(sec.text, /THIS WEEK'S CLIENT REPORTS NOT APPROVED YET\n- Ruiz kitchen \(Alex Cheng\)/); assert.doesNotMatch(sec.text, /YET\n[^A-Z]*Hoke bath/);
+    assert.match(sec.text, /NEXT WEEK'S PLANS\n[^]*Ruiz kitchen \(Alex Cheng\)\n  - Counters installed · Tue · Stone Co\n  - Backsplash tile · Thu-Fri\n  - Client to decide: Pick the grout color by Wednesday/);
+    assert.match(sec.text, /Hoke bath \(Alex Cheng\)\n  - Today’s update isn’t in yet/);
     const again = await WR.processWeekly({ now: at('Fri', 17, 20), onlyTenantId: t });
-    assert.equal(again.escalated + again.plans, 0, 'once');
+    assert.equal(again.escalated, 0, 'once');
     assert.equal((await query(`SELECT COUNT(*)::int AS n FROM crm_inbox WHERE deal_id = $1 AND dedupe_key LIKE 'approval:%:weekly-late'`, [ruiz.id])).rows[0].n, 1);
 
     // 6. A daily update after 4pm refreshes the waiting report; a skipped one sends nothing.

@@ -1,9 +1,9 @@
 // Phase 5, daily reports and notifications: a submitted daily update becomes a written report
 // (PDF) with its photos in it, by area, saved in the job's Daily reports (and so the client's
-// Drive folder). The owner and admins (Moran and Samantha at Levi) get a short notice for each
-// one, with a link to it in the folder; the report itself isn't sent to them. At 5pm on weekdays
-// they hear who hasn't sent theirs. The PM isn't told about their own update; test addresses,
-// disabled users and it@-style excluded users get nothing.
+// Drive folder). The owner and admins (Moran and Samantha at Levi) see each one, and who hasn't
+// sent theirs, in their one 5pm email ("Today on the jobs", lib/crmLeadership.js), not an email
+// each; one sent after 5pm is in the next day's. The PM isn't told about their own update; test
+// addresses, disabled users and it@-style excluded users get nothing.
 const { R } = require('./_local');
 const assert = require('assert/strict');
 const fs = require('fs');
@@ -58,45 +58,34 @@ const dayOf = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chica
     assert.match(pdf, /startxref\n\d+\n%%EOF/);
     const xref = +pdf.match(/startxref\n(\d+)/)[1]; assert.equal(pdf.slice(xref, xref + 4), 'xref', 'the PDF’s index points at the right place');
 
-    // 3. Each submission: a notice to Moran and Samantha (not to Alex), pointing at the folder; no attachment.
+    // 3. Sent during the day: no email of its own (it's in the 5pm email).
     const sent = []; const send = async (m) => { sent.push(m); return { id: 'x' }; };
-    assert.equal((await DR.notifySubmitted(j, s, file, { send, appUrl: 'https://x.test' })).sent, 2);
-    assert.deepEqual(sent.map(m => m.to).sort(), [`admin@${D}`, `levi@${D}`]);
-    for (const m of sent) {
-      assert.match(m.subject, /Daily update in: Shapiro remodel \(Alex Cheng\)/); assert.equal(m.essential, true); assert.ok(!m.attachments, 'the report stays in the folder');
-      assert.match(m.text, /Cabinets hung/); assert.match(m.text, /1 urgent problem/); assert.match(m.text, /with 3 photos/); assert.match(m.text, /client’s folder/);
-      assert.match(m.text, new RegExp(`https://x\\.test/crm/app#job/${shapiro.id}`));
-    }
-    assert.match(sent.find(m => m.to === `levi@${D}`).text, /^Hi Moran,/);
-    // Samantha sends one herself: only Moran hears.
-    sent.length = 0;
-    await DR.notifySubmitted({ ...j, user_id: sam, pm_name: 'Samantha V.' }, s, file, { send, appUrl: 'https://x.test' });
-    assert.deepEqual(sent.map(m => m.to), [`levi@${D}`]);
+    assert.deepEqual(await DR.notifySubmitted(j, s, file, { send, appUrl: 'https://x.test', now: wed }), { sent: 0, inFivePm: true });
+    assert.equal(sent.length, 0);
 
-    // 4. 5pm: who hasn't sent theirs. Alex's is in; Josh's two aren't (one started).
-    const ins = (deal, user, status) => query(`INSERT INTO crm_job_updates (tenant_id, deal_id, user_id, day, status) VALUES ($1, $2, $3, $4, $5)`, [t, deal, user, dayOf(wed), status]);
-    await ins(shapiro.id, alex, 'done'); await ins(hoke.id, josh, 'started'); await ins(ruiz.id, josh, 'sent');
-    sent.length = 0;
-    assert.equal((await DR.processMissing({ now: at('Wed', 16), send, onlyTenantId: t })).sent, 0, 'not before 5pm');
-    assert.equal((await DR.processMissing({ now: at('Sat', 17), send, onlyTenantId: t })).sent, 0, 'not on weekends');
+    // 4. 5pm: who did and didn't send theirs, in Moran's and Samantha's 5pm email. Alex's is in; Josh's two aren't (one started).
+    const LS = L('crmLeadership');
+    assert.deepEqual((await LS.leaders(t)).map(w => w.email).sort(), [`admin@${D}`, `levi@${D}`]);
+    const ins = (deal, user, status, sum = null) => query(`INSERT INTO crm_job_updates (tenant_id, deal_id, user_id, day, status, summary) VALUES ($1, $2, $3, $4, $5, $6)`, [t, deal, user, dayOf(wed), status, sum]);
+    await ins(shapiro.id, alex, 'done', JSON.stringify(s)); await ins(hoke.id, josh, 'started'); await ins(ruiz.id, josh, 'sent');
     const five = at('Wed', 17);
-    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 2);
+    const sec = await LS.daySection(t, { now: five, appUrl: 'https://x.test' });
+    assert.match(sec.text, /DAILY UPDATES: 1 OF 3 IN\nAlex Cheng:\n  ✓ Shapiro remodel: Cabinets hung; counters templated\.\nJosh Pena:\n  ✗ Hoke residence: started, not sent\n  ✗ Ruiz kitchen: NOT SENT/);
+    assert.match(sec.html, /urgent problem: you were emailed/);
+    assert.equal((await DR.processMissing({ now: five, onlyTenantId: t })).sent, 0, 'no email of its own');
+    // One that comes in after 5pm: in the next day's 5pm email, marked late.
+    sent.length = 0;
+    await DR.notifySubmitted({ ...j, deal_id: hoke.id, user_id: josh, job: 'Hoke residence', pm_name: 'Josh Pena' }, s, null, { send, appUrl: 'https://x.test', now: at('Wed', 18) });
     assert.deepEqual(sent.map(m => m.to).sort(), [`admin@${D}`, `levi@${D}`]);
-    assert.match(sent[0].subject, /Not in yet: 2 of 3 daily updates \(Josh Pena\)/);
-    assert.match(sent[0].text, /Josh Pena: Hoke residence \(started, not submitted\), Ruiz kitchen/); assert.doesNotMatch(sent[0].text, /Alex Cheng/);
-    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 0, 'once a day');
-    // One that comes in after the list says so.
-    sent.length = 0;
-    await DR.notifySubmitted({ ...j, deal_id: hoke.id, user_id: josh, job: 'Hoke residence', pm_name: 'Josh Pena' }, s, null, { send, appUrl: 'https://x.test' });
-    assert.match(sent[0].text, /after the 5pm list/);
+    assert.match(sent[0].subject, /Daily update in: Hoke residence \(Josh Pena\)/); assert.match(sent[0].text, /sent after 5pm/); assert.ok(!sent[0].attachments, 'the report stays in the folder');
+    // The real one waits for the 5pm email.
+    await DR.notifySubmitted({ ...j, deal_id: hoke.id, user_id: josh, job: 'Hoke residence', pm_name: 'Josh Pena' }, s, null, { appUrl: 'https://x.test', now: at('Wed', 18) });
+    const held = (await query(`SELECT to_email, kind FROM crm_team_mail WHERE tenant_id = $1 AND sent_at IS NULL`, [t])).rows;
+    assert.deepEqual(held.map(h => h.to_email).sort(), [`admin@${D}`, `levi@${D}`]);
 
-    // 5. Everyone in: "all in". Picked in settings: only those people.
-    await query(`UPDATE crm_job_updates SET status = 'done' WHERE tenant_id = $1`, [t]);
-    await query(`DELETE FROM app_flags WHERE key LIKE $1`, [`job_missing:${t}:%`]);
+    // 5. Picked in settings: only those people.
     await query(`UPDATE business_profile SET crm_settings = $2 WHERE tenant_id = $1`, [t, JSON.stringify({ dailyReports: { notifyUserIds: [sam] } })]);
-    sent.length = 0;
-    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 1);
-    assert.equal(sent[0].to, `admin@${D}`); assert.match(sent[0].subject, /All 3 daily updates are in/);
+    assert.deepEqual((await LS.leaders(t)).map(w => w.email), [`admin@${D}`]);
 
     console.log('DAILY REPORTS SCENARIO PASSED');
   } catch (e) {

@@ -7,8 +7,9 @@
 //  - the leadership brief (Mondays 7am to the owner and admins): the jobs board's red and yellow
 //    jobs, each PM's week from the ledger, money (draws sent, waiting, expected; change orders
 //    waiting), surveys, stuck approvals, ID cards running out; once a Monday; not to the PMs;
-//  - the 6pm job-updates email to the owner and admins lists the board's urgent jobs and approvals
-//    stuck over a day.
+//  - the owner's and admins' one 5pm email: "Today on the jobs" (each PM's daily updates in or not,
+//    urgent jobs, approvals stuck over a day) with everything else for them that day; urgent things
+//    go straight away.
 const { R } = require('./_local');
 const assert = require('assert/strict');
 const http = require('http');
@@ -117,16 +118,29 @@ const wd = (day) => new Date(day + 'T12:00:00Z').getUTCDay();
     assert.match(to(`levi@${D}`)[0].subject, /^This week: \d+ red, \d+ yellow jobs?; how each PM did last week/);
     assert.equal((await LB.processBriefs({ onlyTenantId: t, now: mon })).sent, 0, 'once a Monday');
 
-    // 5. Tonight's job-updates email: the board's urgent jobs and stuck approvals.
+    // 5. The 5pm email to Moran and Samantha: "Today on the jobs" first (daily updates in or not, urgent
+    //    jobs, approvals stuck), with the day's other things for them; nothing on its own unless urgent.
     await query(`UPDATE crm_job_updates SET status = 'done', completed_at = now(), summary = '{"headline":"Framing going well"}' WHERE id = $1`, [upd2.id]);
     await query(`INSERT INTO crm_approvals (tenant_id, deal_id, kind, title, to_label, payload, approver_user_id, created_at) VALUES ($1, $2, 'email', 'Email to Ana about tile', 'Ana', '{}', $3, now() - interval '2 days')`, [t, deal.id, alex]);
     sent.length = 0;
-    const eve = new Date(next + 'T23:30:00Z'); // 5:30 or 6:30pm Central
-    if (new Date(eve).toLocaleString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hour12: false }) < 18) eve.setUTCHours(eve.getUTCHours() + 1);
-    await L('crmJobUpdates').processDigest({ now: eve, onlyTenantId: t });
-    const dm = to(`levi@${D}`);
-    assert.equal(dm.length, 1);
-    assert.match(dm[0].text, /WAITING FOR APPROVAL OVER A DAY\n- Email to Ana about tile \(Alex Cheng\)/);
+    const TM = L('crmTeamMail');
+    assert.equal((await TM.processEndOfDay({ now: new Date(next + 'T20:00:00Z'), tenantId: t })).sent, 0, 'before 5pm: nothing that isn’t urgent');
+    const fivePm = new Date(next + 'T23:05:00Z'); // 5:05pm (CST) or 6:05pm (CDT)
+    await TM.processEndOfDay({ now: fivePm, tenantId: t, appUrl: 'https://x.test' });
+    const lm = to(`levi@${D}`), sm = to(`sam@${D}`);
+    assert.equal(lm.length, 1, 'one email for Moran'); assert.equal(sm.length, 1, 'one for Samantha'); assert.equal(to(`alex@${D}`).length, 0);
+    assert.ok(!lm[0].essential, 'waits for the email pause');
+    assert.match(lm[0].html, /Today on the jobs/);
+    assert.match(lm[0].text, /DAILY UPDATES: 1 OF 1 IN\nAlex Cheng:\n  ✓ Ruiz home: Framing going well/);
+    assert.match(lm[0].text, /WAITING FOR APPROVAL OVER A DAY\n- Email to Ana about tile \(Alex Cheng\)/);
+    assert.match(sm[0].text, /Call them back|raised something/, 'Samantha’s survey note is in hers');
+    sent.length = 0;
+    await TM.processEndOfDay({ now: new Date(fivePm.getTime() + 600000), tenantId: t, appUrl: 'https://x.test' });
+    assert.equal(sent.length, 0, 'once a day');
+    // Something urgent goes straight away, any time.
+    await TM.later({ tenantId: t, to: `levi@${D}`, subject: 'Urgent on Ruiz home: water leak', kind: 'job', urgent: true });
+    await TM.processEndOfDay({ now: new Date(next + 'T16:00:00Z'), tenantId: t });
+    assert.equal(to(`levi@${D}`).length, 1); assert.equal(to(`levi@${D}`)[0].subject, 'Urgent on Ruiz home: water leak');
 
     console.log('SYNERGY SCENARIO PASSED');
   } catch (e) {

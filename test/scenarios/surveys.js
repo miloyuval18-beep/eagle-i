@@ -75,8 +75,10 @@ const plus = (d, n) => new Date(new Date(d).getTime() + n * 86400000);
     const v = await SV.answer(tok1, { punctuality: 2, communication: 4, quality: 5, issues: 'The crew left the side gate open twice.' });
     assert.equal(v.answered, true);
     await assert.rejects(SV.answer(tok2, { punctuality: 5, communication: 5, quality: 5 }), /already have your answers/);
-    assert.equal(to(`sam@${D}`).length, 1); assert.equal(to(`alex@${D}`).length, 1);
-    assert.match(to(`sam@${D}`)[0].text, /Punctuality 2\/5, communication 4\/5, quality 5\/5\. Issues: “The crew left the side gate open twice\.”/);
+    // The PM hears now; Samantha in her 5pm email.
+    assert.equal(to(`sam@${D}`).length, 0); assert.equal(to(`alex@${D}`).length, 1);
+    const sh = (await query(`SELECT subject, body, link FROM crm_team_mail WHERE to_email = $1 AND sent_at IS NULL ORDER BY id`, [`sam@${D}`])).rows;
+    assert.equal(sh.length, 1); assert.match(sh[0].body, /Punctuality 2\/5, communication 4\/5, quality 5\/5\. Issues: “The crew left the side gate open twice\.”/);
     assert.ok((await query(`SELECT 1 FROM crm_inbox WHERE tenant_id = $1 AND kind = 'survey'`, [t])).rows.length);
     // The jobs board: yellow, low on punctuality.
     const b = await L('crmJobBoard').board(t);

@@ -110,17 +110,10 @@ function at(weekday, hour) {
     await assert.rejects(JU.message(tok, 'one more thing'), /finished/);
     assert.equal((await JU.forDeal(shapiro.id))[0].status, 'done');
 
-    // 4. 5pm (phase 5): the owner hears who hasn't sent theirs (the Hoke one isn't in yet). Once, not before 5.
-    const DR = require('../../lib/crmDailyReports');
-    sent.length = 0;
-    assert.equal((await DR.processMissing({ now: at('Wed', 16), send, onlyTenantId: t })).sent, 0, 'not before 5pm');
+    // 4. 5pm (phase 5): the owner sees who hasn't sent theirs (the Hoke one isn't in yet) in his 5pm email.
     const five = at('Wed', 17);
-    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 1);
-    assert.equal(sent[0].to, `levi@${D}`); assert.match(sent[0].subject, /Not in yet: 1 of 2/); assert.match(sent[0].text, /Alex Cheng: Hoke residence/);
-    assert.equal((await DR.processMissing({ now: five, send, onlyTenantId: t })).sent, 0, 'once');
-    // 6pm: the owner already had every notice and the 5pm list, so no end-of-day email for him.
-    sent.length = 0;
-    assert.equal((await JU.processDigest({ now: at('Wed', 18), send, onlyTenantId: t })).sent, 0);
+    const sec = await require('../../lib/crmLeadership').daySection(t, { now: five, appUrl: 'https://x.test' });
+    assert.match(sec.text, /DAILY UPDATES: 1 OF 2 IN\nAlex Cheng:\n  ✗ Hoke residence: NOT SENT\n  ✓ Shapiro remodel/);
 
     // 5. A link from four days ago doesn't open.
     await query(`UPDATE crm_job_updates SET day = (now() AT TIME ZONE 'America/Chicago')::date - 4 WHERE token_hash IS NOT NULL AND deal_id = $1`, [hoke.id]);

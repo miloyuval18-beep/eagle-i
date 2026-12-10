@@ -88,7 +88,9 @@ const tag = Date.now().toString(36);
     assert.ok(h < 72, 'a working hour comes within three days');
     let h2 = 73; while (!wed(h2).ok) h2++;
     await A.processApprovals({ now: wed(h2).d, send: mail });
-    assert.equal(sent.length, 2); assert.equal(sent[1].to, `sam${tag}@ap.test`, 'then the backup');
+    assert.equal(sent.length, 1, 'the backup isn’t emailed on her own');
+    const bh = (await query(`SELECT subject, body, link FROM crm_team_mail WHERE to_email = $1 AND sent_at IS NULL ORDER BY id`, [`sam${tag}@ap.test`])).rows;
+    assert.equal(bh.length, 1, 'then the backup, in her 5pm email'); assert.match(bh[0].subject, /^Not approved yet/);
     assert.ok((await crm.listInbox(t, { user: await U(sam) })).some(i => /hasn’t approved/.test(i.title)));
     assert.ok(!(await crm.listInbox(t, { user: await U(pm) })).some(i => /hasn’t approved/.test(i.title)));
     // Decided: the reminders leave Needs you.

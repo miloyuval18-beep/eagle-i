@@ -147,9 +147,9 @@ const THU_830PM = new Date('2026-10-30T01:30:00Z');
     assert.equal(mine(dana).length + mine(sam).length, 0, 'only owners and admins');
     assert.equal(mine(it).length, 0, 'no summary to a login left out');
     assert.ok(!(await ci.teamDay(owner, '2026-10-29')).people.some(p => p.name === 'IT Login'), 'not on the Team list');
-    // The urgent problem is first in her 4pm email.
+    // The urgent problem goes to her straight away, on its own.
     sent.length = 0; await endOfDay(t);
-    assert.equal(mine(owner).length, 1); assert.match(mine(owner)[0].subject, /1 needs you first/); assert.match(mine(owner)[0].html, /Urgent from Dana Cruz/);
+    assert.equal(mine(owner).length, 1); assert.match(mine(owner)[0].subject, /^Urgent from Dana Cruz’s check-in: Ruiz kitchen/); assert.match(mine(owner)[0].html, /Urgent from Dana Cruz/);
     sent.length = 0; await ci.processTeamDigest({ now: THU_6PM, appUrl: 'https://app.test' }); await endOfDay(t);
     assert.equal(mine(owner).length, 0, 'once a day');
     assert.equal((await ci.processTeamDigest({ now: WED })).notYet, true);

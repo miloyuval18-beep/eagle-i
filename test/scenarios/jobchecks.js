@@ -127,7 +127,7 @@ const nextWork = (day, n = 1) => { let d = day, k = 0; while (k < n) { d = addDa
     const fus = (await query(`SELECT kind, text FROM crm_job_followups WHERE from_update = $1`, [u.id])).rows.map(r => r.text);
     assert.ok(fus.some(x => /warranties and manuals.*dishwasher manual/.test(x))); assert.ok(fus.some(x => /Outlet over the island/.test(x)));
     assert.ok(!fus.some(x => /Rain plan/.test(x)), 'a plan was given');
-    assert.equal(to(`admin@${D}`).length, 1, 'Samantha hears once, with all of it');
+    assert.equal((await query(`SELECT subject, body, link FROM crm_team_mail WHERE to_email = $1 AND sent_at IS NULL ORDER BY id`, [`admin@${D}`])).rows.filter(m => /things need you/.test(m.subject)).length, 1, 'Samantha hears once, with all of it, in her 5pm email');
     assert.equal(acts.safety && acts.safety[0], 'reported', 'already reported, not twice');
     assert.equal(to(`levi@${D}`).length, 0);
 

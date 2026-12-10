@@ -123,8 +123,10 @@ const linkIn = (m) => (String(m.text).match(/\/drq\/([0-9a-f]{48})/) || [])[1];
     assert.equal(cm.length, 1); assert.match(cm[0].subject, /Draw request #2: Ruiz home/); assert.match(cm[0].text, /draw request #2 for \$58,500\.00/, 'the note follows the new amount');
     assert.equal(cm[0].attachments.length, 1); assert.match(cm[0].attachments[0].filename, /Draw request 2 - Ruiz home\.pdf$/);
     assert.ok(Buffer.from(cm[0].attachments[0].content, 'base64').slice(0, 4).toString() === '%PDF');
-    const bm = to(`sam@${D}`);
-    assert.equal(bm.length, 1, 'Samantha, to invoice'); assert.match(bm[0].subject, /^Please invoice: draw request #2, Ruiz home \(\$58,500\.00\)/); assert.equal(bm[0].attachments.length, 1);
+    // Samantha, to invoice: in her 5pm email, with a link to the PDF.
+    assert.equal(to(`sam@${D}`).length, 0, 'not an email of its own');
+    const bm = (await query(`SELECT subject, body, link FROM crm_team_mail WHERE to_email = $1 AND sent_at IS NULL ORDER BY id`, [`sam@${D}`])).rows;
+    assert.equal(bm.length, 1, 'Samantha, to invoice'); assert.match(bm[0].subject, /^Please invoice: draw request #2, Ruiz home \(\$58,500\.00\)/); assert.match(bm[0].body, /The draw request PDF/); assert.ok(bm[0].link);
     const om = to(`office@${D}`); assert.equal(om.length, 1); assert.match(om[0].subject, /Draw request #2 sent: Ruiz home \(\$58,500\.00\)/); assert.equal(om[0].attachments.length, 1);
     const f = (await query(`SELECT folder, shared FROM crm_files WHERE deal_id = $1 AND filename LIKE '%Draw request 2%'`, [deal.id])).rows[0];
     assert.deepEqual([f.folder, f.shared], ['draws', true]);

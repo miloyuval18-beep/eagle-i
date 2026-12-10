@@ -1,10 +1,10 @@
 // One email a day per person: what would have been separate update emails waits for
-// the end of the work day (4pm Central) and goes out together, to each person only what
+// the end of the work day (5pm Central) and goes out together, to each person only what
 // was for them, the things that need them first; nobody with nothing gets one; once;
 // tried again if sending fails; made-up test addresses never get it. Only what still
 // matters: a reminder about an email answered since is left out, the same thing twice
-// is in it once. "For your information": what they were kept in the loop on. After
-// 4pm, urgent goes straight away and the rest waits for tomorrow's.
+// is in it once. "For your information": what they were kept in the loop on. Urgent goes
+// straight away, any time; after 5pm the rest waits for tomorrow's.
 const { R, endOfDay } = require('./_local');
 const assert = require('assert/strict');
 const sent = [];
@@ -31,27 +31,29 @@ const tag = Date.now().toString(36);
     // All of it during that day (the test can run at any hour, even after 4pm).
     await query(`UPDATE crm_team_mail SET created_at = '2026-11-03T18:00:00Z' WHERE tenant_id = $1`, [t]);
 
-    // Before 4pm: nothing goes.
-    assert.deepEqual(await TM.processEndOfDay({ now: new Date('2026-11-03T21:59:00Z'), tenantId: t }), { sent: 0 }, '3:59pm Central');
-    assert.equal(sent.length, 0);
-    // After 4pm: one each, only their own.
+    // Before 5pm: only the urgent one, straight away, to each person it's for.
+    process.env.CRM_EMAIL_TEST_ADDRESSES = '1';
+    assert.equal((await TM.processEndOfDay({ now: new Date('2026-11-03T22:59:00Z'), tenantId: t })).sent, 2, '4:59pm Central');
+    delete process.env.CRM_EMAIL_TEST_ADDRESSES;
+    assert.deepEqual(sent.map(m => m.subject), ['Urgent: Plumbing permit not approved yet: Lee kitchen', 'Urgent: Plumbing permit not approved yet: Lee kitchen']);
+    assert.ok(sent.every(m => m.essential), 'internal and urgent: through the email pause');
+    sent.length = 0;
+    // After 5pm: one each, only their own (Dana's only thing went already).
     process.env.CRM_EMAIL_TEST_ADDRESSES = '1';
     const r = await TM.processEndOfDay({ now: new Date('2026-11-04T00:05:00Z'), tenantId: t, appUrl: 'https://app.test' });
     delete process.env.CRM_EMAIL_TEST_ADDRESSES;
-    assert.equal(r.sent, 2);
-    const L = sent.find(m => m.to === levi.email.toLowerCase()), D = sent.find(m => m.to === dana.email.toLowerCase());
-    assert.equal(sent.length, 2, 'nobody with nothing gets one');
-    assert.equal(L.subject, 'Your day at Mail Co: 4 updates, 1 needs you first');
+    assert.equal(r.sent, 1);
+    const L = sent.find(m => m.to === levi.email.toLowerCase());
+    assert.equal(sent.length, 1, 'nobody with nothing gets one');
+    assert.equal(L.subject, 'Your day at Mail Co: 3 updates');
     assert.match(L.html, /Hi Levi,/);
-    // In order: what needs them first, then leads, then customers.
+    // In order: leads, then customers.
     const at = (x) => L.html.indexOf(x);
-    assert.ok(at('Needs you first') < at('Plumbing permit') && at('Plumbing permit') < at('New leads') && at('New leads') < at('New lead: Maria') && at('Maria') < at('From customers') && at('From customers') < at('Payment received'));
+    assert.ok(at('New leads') < at('New lead: Maria') && at('Maria') < at('From customers') && at('From customers') < at('Payment received'));
     assert.match(L.html, /Kim Lee paid invoice #12: \$5,000 by card\./, 'an email’s words, without its markup');
     assert.match(L.html, /mailto:rita@home\.dev\?subject=Re%3A%20Rita%20replied/, 'a customer’s reply can be answered straight from it');
     assert.match(L.html, /href="https:\/\/app\.test\/crm\/app#pipeline"/);
-    assert.match(L.text, /NEEDS YOU FIRST\n- Urgent: Plumbing permit/);
-    assert.equal(D.subject, 'Your day at Mail Co: 1 update, 1 needs you first');
-    assert.ok(!/Maria|Payment|Rita/.test(D.html), 'only what was for Dana');
+    assert.ok(!/Plumbing permit/.test(L.html), 'the urgent one went already');
     // Once.
     sent.length = 0;
     assert.equal((await endOfDay(t)).sent, 0); assert.equal(sent.length, 0);
@@ -69,7 +71,7 @@ const tag = Date.now().toString(36);
     await TM.later({ tenantId: t, to: levi.email, subject: 'Ann Fox is waiting for your reply', kind: 'customer', ref: `mw:${mb[1].id}` });
     await TM.later({ tenantId: t, to: levi.email, subject: 'Order today for Fox deck', kind: 'job' });
     await TM.later({ tenantId: t, to: levi.email, subject: 'Order today for Fox deck', kind: 'job' });
-    await query(`UPDATE crm_mail_threads SET state = 'closed' WHERE id = $1`, [mb[0].id]); // Levi answered Kim before 4pm
+    await query(`UPDATE crm_mail_threads SET state = 'closed' WHERE id = $1`, [mb[0].id]); // Levi answered Kim before 5pm
     // And an email he was only copied on (someone else is answering it).
     await query(`INSERT INTO crm_mail_loop (tenant_id, user_id, mailbox_email, thread_id, from_email, from_name, to_names, subject, snippet, last_message_key, last_at)
       VALUES ($1, $2, $3, $4, 'bo@home.dev', 'Bo Rhee', 'Dana', 'Window sizes', 'Here are the sizes', 'k1', now())`, [t, levi.id, levi.email, 'c' + tag]);
@@ -87,7 +89,7 @@ const tag = Date.now().toString(36);
     await endOfDay(t);
     assert.equal(sent.length, 1); assert.match(sent[0].subject, /: 1 email for your information$/); assert.match(sent[0].html, /Nothing needs you today/);
 
-    // After 4pm: urgent goes straight away; the rest waits for tomorrow's email.
+    // After 5pm: urgent goes straight away; the rest waits for tomorrow's email.
     await TM.later({ tenantId: t, to: dana.email, subject: 'Leak at the Lee kitchen', kind: 'job', urgent: true });
     await TM.later({ tenantId: t, to: dana.email, subject: 'New lead: Joe', kind: 'lead' });
     await query(`UPDATE crm_team_mail SET created_at = '2026-11-03T23:30:00Z' WHERE tenant_id = $1 AND sent_at IS NULL`, [t]); // 5:30pm
@@ -96,7 +98,7 @@ const tag = Date.now().toString(36);
     await TM.processEndOfDay({ now: new Date('2026-11-04T00:05:00Z'), tenantId: t, appUrl: 'https://app.test' });
     assert.equal(sent.length, 1); assert.match(sent[0].html, /Leak/); assert.ok(!/New lead: Joe/.test(sent[0].html));
     sent.length = 0;
-    await TM.processEndOfDay({ now: new Date('2026-11-04T22:05:00Z'), tenantId: t, appUrl: 'https://app.test' });
+    await TM.processEndOfDay({ now: new Date('2026-11-04T23:05:00Z'), tenantId: t, appUrl: 'https://app.test' });
     delete process.env.CRM_EMAIL_TEST_ADDRESSES;
     assert.equal(sent.length, 1); assert.match(sent[0].html, /New lead: Joe/, 'in the next day’s');
     // A vendor's emailed reply about prices: on the deal, and in the company's end-of-day email with "Reply to them", not forwarded on its own.
