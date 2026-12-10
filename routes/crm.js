@@ -309,7 +309,7 @@ router.get('/api/crm/pipeline', requireAuth, async (req, res) => {
     // Leads that arrived before the pipeline existed are brought in the first time it is opened.
     await crm.ensureBackfilled(req.tenantId);
     const [pipeline, inbox, settings] = await Promise.all([crm.listPipeline(req.tenantId), crm.listInbox(req.tenantId, { user: req.crmUser }), crm.getSettings(req.tenantId)]);
-    const out = { ...pipeline, needsYou: inbox.length, settings: { paused: settings.paused, paymentsTool: settings.paymentsTool } };
+    const out = { ...pipeline, needsYou: inbox.length, settings: { paused: settings.paused, paymentsTool: settings.paymentsTool, invoicesOff: settings.invoicesOff } };
     // Without "See money": no deal values or totals.
     res.json(team.can(req.crmUser, 'money') ? out : { ...out, deals: team.hideMoney(out.deals), values: null, openValue: null, moneyHidden: true });
   } catch (err) { fail(res, err, 'Failed to load the pipeline'); }
@@ -519,6 +519,10 @@ router.patch('/api/crm/settings', requireAuth, team.need('emails'), async (req, 
   if (b.paymentsTool !== undefined) {
     if (!team.can(req.crmUser, 'settings')) return res.status(403).json({ error: { message: 'Only someone who can change company details can change this.' } });
     patch.paymentsTool = b.paymentsTool || null;
+  }
+  if (typeof b.invoicesOff === 'boolean') {
+    if (!team.can(req.crmUser, 'settings')) return res.status(403).json({ error: { message: 'Only someone who can change company details can change this.' } });
+    patch.invoicesOff = b.invoicesOff;
   }
   try {
     if (b.leadOwnerUserId !== undefined) {
