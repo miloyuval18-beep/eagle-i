@@ -4,8 +4,19 @@
     {
       "name": "eagle-i",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["--env-file=.env", "server.js"],
+      "runtimeArgs": [
+        "--env-file=.env",
+        "server.js"
+      ],
       "port": 3000
+    },
+    {
+      "name": "needed-checklist",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/needed-checklist.js"
+      ],
+      "port": 3199
     }
   ]
 }
