@@ -1,0 +1,5 @@
+/* Email-link pages (daily update, weekly report, change order, draw, crew, survey…):
+   a photo across the top that fades into the dark page. Each page sets --ph. */
+body.lux-ph{background:linear-gradient(180deg,rgba(11,10,8,.35) 0,rgba(11,10,8,.78) 240px,#0b0a08 560px),var(--ph) center top/100% auto no-repeat,#0b0a08!important}
+@media(max-width:700px){body.lux-ph{background:linear-gradient(180deg,rgba(11,10,8,.3) 0,rgba(11,10,8,.82) 210px,#0b0a08 340px),var(--ph) center top/auto 360px no-repeat,#0b0a08!important}}
+body.lux-ph h1,body.lux-ph .k,body.lux-ph .sub{text-shadow:0 2px 12px rgba(0,0,0,.85)}

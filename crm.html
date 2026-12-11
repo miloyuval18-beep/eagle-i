@@ -1500,6 +1500,40 @@ body.on-home .ai-fab{display:none}
 .gb-steps{margin:0 16px 12px 50px;padding:0;display:grid;gap:10px;font-size:17px;line-height:1.5}
 .gb-steps li span{display:block;color:var(--ink2,inherit)}
 .gb-i .btn-xs{margin:0 16px 14px 50px}
+
+/* ---------- Photos everywhere (public/stock/, see CREDITS.md) ---------- */
+#view-pipeline>.sh{--shot:url('/stock/house-dusk.jpg')}
+#view-calendar>.sh{--shot:url('/stock/plans-drawing.jpg')}
+#view-jobs>.sh{--shot:url('/stock/framing-aerial.jpg')}
+#view-team>.sh{--shot:url('/stock/crew-scaffold.jpg')}
+#view-estimates>.sh,#view-billing>.sh{--shot:url('/stock/desk-calculator.jpg')}
+#view-auto>.sh,#view-emails>.sh{--shot:url('/stock/desk-dark.jpg')}
+#view-setup>.sh{--shot:url('/stock/workbench.jpg')}
+#ck-box>.sh{--shot:url('/stock/saw-site.jpg')}
+#view-sops>.sh{--shot:url('/stock/tools-flatlay.jpg')}
+#co-box>.sh{--shot:url('/stock/wood-plane.jpg')}
+#view-ids>.sh{--shot:url('/stock/crew-scaffold.jpg')}
+#view-growth>.sh,#view-refs>.sh{--shot:url('/stock/great-room.jpg')}
+#view-reports>.sh{--shot:url('/stock/notes-pencil.jpg')}
+#view-company>.sh{--shot:url('/stock/salon.jpg')}
+#view-start .sh{--shot:url('/stock/living-wood.jpg')}
+/* Window headers: a photo behind the title */
+.vd-modal-box>.vd-mh{background:linear-gradient(90deg,rgba(18,16,12,.98) 0%,rgba(18,16,12,.9) 45%,rgba(18,16,12,.5) 100%),var(--wph,url('/stock/lamps-dark.jpg')) center/cover no-repeat,#12100c!important;border-bottom:1.5px solid rgba(212,175,97,.55)!important;min-height:76px}
+.vd-modal-box>.vd-mh .vd-mt{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:27px;color:#f6ecd4;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.vd-modal-box>.vd-mh .sm{color:#dcd0b6;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+/* Cards: the project's photo fading in from the right */
+.pl-card{position:relative;overflow:hidden;isolation:isolate}
+.pl-ph{position:absolute;top:0;right:0;bottom:0;width:62%;background:center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);opacity:.42;pointer-events:none;z-index:-1;transition:opacity .2s}
+.pl-card:hover .pl-ph{opacity:.55}
+/* The job window's parts: a photo on each heading */
+.jb-sec>summary{background:linear-gradient(90deg,#15130f 0%,#15130f 48%,rgba(21,19,15,.55) 78%,rgba(21,19,15,.3) 100%),var(--sph,none) right center/48% auto no-repeat;border-radius:13px}
+.jb-sec[open]>summary{border-radius:13px 13px 0 0;border-bottom:1px solid rgba(212,175,97,.25)}
+.jb-st,.jb-sl{text-shadow:0 1px 6px rgba(0,0,0,.85)}
+/* Today and Tools on Home: photo banners */
+.hm-today-h{position:relative;padding:22px 18px 16px;border-radius:16px;border:1.5px solid rgba(212,175,97,.45);box-shadow:0 0 30px -12px rgba(212,175,97,.45);background:linear-gradient(90deg,#12100c 0%,#12100c 38%,rgba(18,16,12,.55) 70%,rgba(18,16,12,.2) 100%),var(--hph,url('/stock/kitchen-pendants.jpg')) right center/cover no-repeat,#12100c}
+#hm-tools-h{--hph:url('/stock/tools-flatlay.jpg')}
+/* Empty spots: a quiet photo instead of a blank box */
+.pl-empty{background:linear-gradient(180deg,rgba(18,16,12,.88),rgba(18,16,12,.96)),url('/stock/kitchen-pendants.jpg') center/cover no-repeat!important}
 </style>
 </head>
 <body>
@@ -1831,7 +1865,7 @@ function uxModalEl(){
   return m;
 }
 function gdAway(){const g=document.getElementById('gd');if(g)g.remove();document.body.classList.remove('gd-on');document.querySelectorAll('.gd-hl').forEach(x=>x.classList.remove('gd-hl'));GD.on=false;GD.q=[];}
-function uxOpen(html,look){if(typeof GD!=='undefined'&&GD.on&&GD.key&&!GD_WINDOWS[GD.key])gdAway();const m=uxModalEl();const box=m.querySelector('.vd-modal-box');box.className='vd-modal-box'+(look?' '+look:'');box.innerHTML=html;m.style.display='flex';box.scrollTop=0;CR.dirty=false;crDraftRestore(box);return box;}
+function uxOpen(html,look){if(typeof GD!=='undefined'&&GD.on&&GD.key&&!GD_WINDOWS[GD.key])gdAway();const m=uxModalEl();const box=m.querySelector('.vd-modal-box');box.className='vd-modal-box'+(look?' '+look:'');box.innerHTML=html;try{phWin(box);}catch(e){}m.style.display='flex';box.scrollTop=0;CR.dirty=false;crDraftRestore(box);return box;}
 function uxClose(){
   const m=document.getElementById('ux-modal');if(!m||m.style.display==='none')return;
   if(CR.dirty&&!confirm('You have changes that aren’t saved. Close anyway?'))return;
@@ -4337,6 +4371,9 @@ function plTypeOptions(sel){return `<option value="">Not set yet</option>`+PL_TY
 // The facts every project card shows: what kind of project, where it came from, when it came in.
 // Type and where it came from can be picked right on the card, like the status.
 function plCardMeta(x){
+  return `<i class="pl-ph" style="background-image:url('${phOf(x)}')" aria-hidden="true"></i>`+plCardMeta0(x);
+}
+function plCardMeta0(x){
   const day=x.created_at?new Date(x.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
   const stop='onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"';
   const src=PL_SOURCES.map(([k,l])=>`<option value="${k}"${k===x.source?' selected':''}>${uxEsc(k==='manual'?'Not set':l)}</option>`).join('');
@@ -5839,6 +5876,27 @@ async function vdRemove(id){if(!confirm('Remove this vendor?'))return;try{await 
 // The job window as a short menu: each part is a heading with one plain line; tap to open it.
 // What's open is remembered while you work on the job. Parts filled in later (daily updates,
 // punch list, photos, possible change orders, FYI emails) get their own heading; empty ones hide.
+
+// ---------- photos everywhere (public/stock/) ----------
+const PH_SETS={kitchen:['kitchen-marble','kitchen-slats','kitchen-pendants','kitchen-white'],home:['house-dusk','house-forest','living-wood','great-room'],
+  build:['framing-aerial','site-aerial','saw-site','crew-scaffold'],inside:['salon','great-room','living-wood','loft-brick'],
+  all:['kitchen-marble','house-dusk','framing-aerial','great-room','saw-site','living-wood','kitchen-slats','house-forest','salon','site-aerial','loft-brick','kitchen-pendants']};
+const phHash=s=>{let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+function phOf(x){
+  const t=String((x&&x.project_type)||'');const k=/kitchen/.test(t)?'kitchen':t==='new_home'?'home':/addition|whole/.test(t)?'build':/bath/.test(t)?'inside':/outdoor|exterior/.test(t)?'home':'all';
+  const set=PH_SETS[k];return '/stock/'+set[phHash(x&&x.id)%set.length]+'.jpg';
+}
+const WPH=[[/job|🛠|schedule|gantt|punch|permit/i,'saw-site'],[/estimate|invoice|money|draw|payment|cost|price|budget/i,'desk-calculator'],[/change order|selection/i,'kitchen-marble'],
+  [/sub|vendor|crew|team|who|id card/i,'crew-scaffold'],[/email|send|approval|message|follow/i,'desk-dark'],[/sop|checklist|takeoff|plan/i,'plans-drawing'],[/file|photo|upload|drop/i,'workbench'],
+  [/calendar|visit|meeting/i,'notes-pencil'],[/report|summary|log/i,'notes-pencil'],[/setting|account|company|connect/i,'loft-brick'],[/search/i,'lamps-dark']];
+function phWin(box){
+  const h=box&&box.querySelector('.vd-mh');if(!h)return;
+  const t=h.textContent||'';const m=WPH.find(([re])=>re.test(t));
+  box.style.setProperty('--wph',`url('/stock/${m?m[1]:PH_SETS.all[phHash(t)%PH_SETS.all.length]}.jpg')`);
+}
+const JB_PH={'Money on this job':'desk-calculator','Where this job is heading':'plans-drawing','jb-gantt':'crew-scaffold','Payment schedule':'desk-dark','Who’s working at the house':'saw-site',
+  'Client survey':'great-room','Schedule':'plans-drawing','Daily log':'notes-pencil','jb-punch':'toolbox','jb-photos':'site-aerial','Project files':'workbench','jc-catch':'wood-plane',
+  'jb-loop':'lamps-dark','Change orders':'kitchen-marble','Selections':'kitchen-slats','Permits':'framing-aerial','Purchase orders':'tools-flatlay'};
 const JB_SECS={
   'Money on this job':'What the job is worth, what it has cost so far, and the profit.',
   'Where this job is heading':'Eagle I’s forecast of the final cost and profit.',
@@ -5863,7 +5921,7 @@ function jbFold(){
   if(!JB.open||JB.openFor!==JB.dealId){JB.open=new Set();JB.openFor=JB.dealId;}
   const kids=[...box.children];let body=null;
   const start=(key,title,line,auto,container)=>{
-    const d=document.createElement('details');d.className='jb-sec';d.dataset.sec=key;
+    const d=document.createElement('details');d.className='jb-sec';d.dataset.sec=key;if(JB_PH[key])d.style.setProperty('--sph',`url('/stock/${JB_PH[key]}.jpg')`);
     if(JB.open.has(key)||auto)d.open=true;
     d.addEventListener('toggle',()=>{if(d.open)JB.open.add(key);else JB.open.delete(key);});
     d.innerHTML=`<summary><span class="jb-st">${uxEsc(title)}</span><span class="jb-sl">${uxEsc(line)}</span></summary><div class="jb-body"></div>`;
