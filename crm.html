@@ -1250,6 +1250,17 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,192,104,.2
 .cr-menu .cr-out{margin-top:6px;border-top:1px solid rgba(212,175,97,.18)}
 #hm-today{scroll-margin-top:72px}
 .pln-list{display:grid;gap:6px;margin-top:8px}.pln-job{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;min-height:48px;box-sizing:border-box;border:1px solid rgba(212,175,97,.35);border-radius:12px;font-weight:700;font-size:17px}.pln-job span{font-weight:500;font-size:15px;opacity:.8;white-space:nowrap}.pln-more{width:100%;margin-top:6px;min-height:52px;font-size:18px}
+.ap-sure{background:rgba(212,175,97,.1);border:1.5px solid rgba(212,175,97,.6);border-radius:12px;padding:12px 14px;font-size:18px;width:100%}
+.jb-sec{border:1.5px solid rgba(212,175,97,.35);border-radius:14px;margin:10px 0;background:rgba(20,18,14,.6)}
+.jb-sec>summary{cursor:pointer;list-style:none;padding:14px 44px 14px 16px;position:relative;min-height:56px;display:flex;flex-direction:column;gap:2px}
+.jb-sec>summary::-webkit-details-marker{display:none}
+.jb-sec>summary::after{content:'›';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:28px;color:#d4af61;transition:transform .15s}
+.jb-sec[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
+.jb-st{font-weight:800;font-size:19px;color:var(--lx-ink,#f6ecd4)}.jb-sl{font-size:15px;color:var(--lx-mute,#cbbf9f);line-height:1.4}
+.jb-body{padding:0 14px 14px}
+.jb-cont .jb-body>div>.pl-h:first-child{display:none}
+.jb-cont:has(.jb-body>div:empty){display:none}
+.jb-hint{margin:6px 0 2px}
 .hm-explain{font-size:17px;line-height:1.5;color:var(--lx-mute,#cbbf9f);margin:0 0 12px;max-width:680px}
 #hm-hero .db-hero{margin-bottom:6px}
 .hm-today-h{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:30px;line-height:1.1;margin:22px 0 8px;color:var(--lx-ink,#f6ecd4);scroll-margin-top:90px}
@@ -1819,7 +1830,8 @@ function uxModalEl(){
   }
   return m;
 }
-function uxOpen(html,look){const m=uxModalEl();const box=m.querySelector('.vd-modal-box');box.className='vd-modal-box'+(look?' '+look:'');box.innerHTML=html;m.style.display='flex';box.scrollTop=0;CR.dirty=false;crDraftRestore(box);return box;}
+function gdAway(){const g=document.getElementById('gd');if(g)g.remove();document.body.classList.remove('gd-on');document.querySelectorAll('.gd-hl').forEach(x=>x.classList.remove('gd-hl'));GD.on=false;GD.q=[];}
+function uxOpen(html,look){if(typeof GD!=='undefined'&&GD.on&&GD.key&&!GD_WINDOWS[GD.key])gdAway();const m=uxModalEl();const box=m.querySelector('.vd-modal-box');box.className='vd-modal-box'+(look?' '+look:'');box.innerHTML=html;m.style.display='flex';box.scrollTop=0;CR.dirty=false;crDraftRestore(box);return box;}
 function uxClose(){
   const m=document.getElementById('ux-modal');if(!m||m.style.display==='none')return;
   if(CR.dirty&&!confirm('You have changes that aren’t saved. Close anyway?'))return;
@@ -2012,12 +2024,12 @@ const CR_GUIDES={
     ['Mark as read','Read one? Tap “✓ Mark as read” and it’s gone from your lists. If a new email comes in on that conversation, it shows up again. Tapped by mistake? Tap Undo.'],
     ['On Today','Today lists everything you were copied on this week, each marked “No action needed”. They’re listed once in your 4pm email under “For your information”, and you’re never reminded about them.']]},
   job:{icon:'🛠',steps:[
-    ['The job','Everything for one signed job, top to bottom.'],
+    ['The job','Everything for one signed job. Each heading is one part of it, with a line saying what’s inside. Tap a heading to open it, tap again to close it.','.jb-hint'],
     ['The schedule','Each phase has dates and who’s doing it. Change the dates and the sub is asked to confirm them.'],
     ['Daily logs and photos','Write what happened today, or say it with 🎤, and add photos. You choose what the homeowner can see.'],
     ['Changes and selections','Change orders go to the homeowner to approve online. Selections are things they need to choose, like tile or fixtures.'],
     ['Purchase orders','Order materials from a supplier and track deliveries.',null,()=>crCan('subs')],
-    ['Money on the job','At the top: the contract, what it should cost, what’s spent and the margin. 📷 Snap a receipt and the cost lands on the job. No estimate in Eagle I? Type the expected total cost.',null,()=>crCan('money')],
+    ['Money on the job','Under “Money on this job”: the contract, what it should cost, what’s spent and the margin. 📷 Snap a receipt and the cost lands on the job. No estimate in Eagle I? Type the expected total cost.',null,()=>crCan('money')],
     ['Getting paid','Payment schedule: each payment is invoiced when its phase is marked done. The invoice waits in Today for one tap; nothing goes to the homeowner on its own unless you switch that on.',null,()=>crCan('money')],
     ['Punch list and permits','Walk the job recording a video or photos and say what needs fixing: Eagle I writes the punch list. Add each permit to track it until it’s approved.']]},
   estimate:{icon:'🧾',steps:[
@@ -2101,6 +2113,7 @@ function gdRender(){
   document.querySelectorAll('.gd-hl').forEach(x=>x.classList.remove('gd-hl'));
   const [t,b,target]=GD.steps[GD.i],n=GD.steps.length,last=GD.i===n-1;
   const tg=target&&document.querySelector(target);
+  if(tg){const sec=tg.closest('details.jb-sec');if(sec&&!sec.open)sec.open=true;}
   // Point at what this step talks about: scrolled near the top, clear of the card below.
   if(tg&&tg.offsetParent!==null){tg.classList.add('gd-hl');try{const box=tg.closest('.vd-modal-box');const y=tg.getBoundingClientRect().top;
     if(box)box.scrollBy({top:y-box.getBoundingClientRect().top-80,behavior:'smooth'});else window.scrollBy({top:y-90,behavior:'smooth'});}catch(e){}}
@@ -2190,6 +2203,8 @@ function crView(v){
   if(v==='approvals'){v='home';AP.scroll=true;}
   if(CR.vDirty&&CR.vDirty!==v&&CR.view===CR.vDirty&&!confirm('You typed something on this screen that isn’t saved yet. Leave without saving?'))return;
   CR.vDirty=null;
+  // A screen's tour stays on its own screen: leaving puts it away (it shows again next time).
+  if(GD.on&&GD.key&&!GD_WINDOWS[GD.key]&&GD.key!==v)gdAway();
   CR.view=v;setTimeout(()=>crTip(v),0);setTimeout(crMark,0);
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
   const tab=CR_TAB_OF[v]||v;
@@ -4597,7 +4612,7 @@ async function dbPick(kind){
     :'<div class="pl-empty">No projects yet. Add one in Customers first.</div>';
 }
 // Open a job straight at one part of it (the daily log, the files).
-async function dbJobAt(dealId,id){await jbOpen(dealId);setTimeout(()=>{const el=document.getElementById(id)||document.getElementById('jb-log');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});if(el.tagName==='TEXTAREA')el.focus({preventScroll:true});}},300);}
+async function dbJobAt(dealId,id){await jbOpen(dealId);setTimeout(()=>{const el=document.getElementById(id)||document.getElementById('jb-log');if(el){const sec=el.closest('details.jb-sec');if(sec)sec.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});if(el.tagName==='TEXTAREA')el.focus({preventScroll:true});}},300);}
 /* ---------- SOPs (lib/crmSops.js) ---------- */
 const SP={cat:null,data:null,deals:null,vendors:null};
 const SP_ICON={kitchen:'<path d="M4 10h16v10H4z"/><path d="M4 14h16M9 10v10M7 6h3M14 6h3M8.5 6V4M15.5 6V4"/>',bath:'<path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2"/>',
@@ -5125,10 +5140,16 @@ function apCard(x){
     ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
     <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
     ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.slice(0,420)+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'Read it all'}</button>`:''}`:''}
-    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apDecide('${x.id}','approve',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
+    <div class="sm ap-what" style="margin:8px 0 0">${x.to?`If you approve, it goes to <b>${uxEsc(x.to)}</b> right away.`:'If you approve, Eagle I does it right away.'} Not sure? ✎ Edit lets you change it first. ✕ Reject stops it.</div>
+    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apAsk('${x.id}',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
 }
 // Phase 10: a draw request is checked and approved on its own page (the amount can be changed there).
 async function apDraw(id,btn){btn.disabled=true;try{const r=await plApi('/api/crm/draw-requests/'+id+'/link',{body:{}});location.href=r.link;}catch(e){showNotif('Couldn’t open it. ',e.message);btn.disabled=false;}}
+// One more tap before anything leaves: say who it goes to, then "Yes, send it".
+function apAsk(id,btn){
+  const x=AP.items.find(i=>i.id===id),row=btn.closest('.pl-acts');if(!x||!row)return;
+  row.innerHTML=`<div class="ap-sure"><b>${x.to?'Send it to '+uxEsc(x.to)+' now?':'Approve it now?'}</b><div class="pl-acts" style="margin-top:8px"><button class="btn-xs p" onclick="apDecide('${id}','approve',this)">Yes, ${x.to||x.subject||x.reportId?'send it':'approve it'}</button><button class="btn-xs" onclick="apLoad()">Not yet</button></div></div>`;
+}
 async function apDecide(id,decision,btn,extra){
   try{const r=await plApi('/api/crm/approvals/'+id,{body:{decision,...(extra||{})}});uxClose();
     showNotif(decision==='reject'?'Rejected':'Approved',decision==='reject'?'It won’t go out. It’s in the approval log.':(r.item&&r.item.result)||'Done.');
@@ -5815,6 +5836,52 @@ async function vdPageEmail(id,btn){
 async function vdPageReset(id){if(!confirm('Make a new link? The old one stops working right away.'))return;try{await plApi('/api/crm/vendors/'+id+'/portal/reset',{body:{}});vdPage(id);}catch(e){showNotif('Could not do that',e.message);}}
 async function vdRemove(id){if(!confirm('Remove this vendor?'))return;try{await plApi('/api/crm/vendors/'+id,{method:'DELETE'});jbList();}catch(e){showNotif('Could not remove',e.message);}}
 
+// The job window as a short menu: each part is a heading with one plain line; tap to open it.
+// What's open is remembered while you work on the job. Parts filled in later (daily updates,
+// punch list, photos, possible change orders, FYI emails) get their own heading; empty ones hide.
+const JB_SECS={
+  'Money on this job':'What the job is worth, what it has cost so far, and the profit.',
+  'Where this job is heading':'Eagle I’s forecast of the final cost and profit.',
+  'jb-gantt':['Daily updates','The PM’s daily reports and the Gantt chart.'],
+  'Payment schedule':'The draws: when the client pays, and what has been asked for.',
+  'Who’s working at the house':'Who the client is told is coming, with their ID cards.',
+  'Client survey':'How the client rates the job so far.',
+  'Schedule':'The job’s phases and dates. Tap a phase to change it.',
+  'Daily log':'Write or say what happened on site today.',
+  'jb-punch':['Punch list','Small things to fix before the job is finished.'],
+  'jb-photos':['Progress from photos','What the job photos show, and anything worth a closer look.'],
+  'Project files':'Plans, contracts, photos and other files for this job.',
+  'jc-catch':['Possible change orders','Extras Eagle I noticed in emails or notes. Check each one.',true],
+  'jb-loop':['For your information','Emails about this job that need nothing from you.'],
+  'Change orders':'Extras the client asked for: the price, their signature, the invoice.',
+  'Selections':'What the homeowner still has to choose: tile, fixtures, paint…',
+  'Permits':'City permits and inspections for this job.',
+  'Purchase orders':'Materials ordered from suppliers.'
+};
+function jbFold(){
+  const box=document.querySelector('#ux-modal .vd-modal-box');if(!box)return;
+  if(!JB.open||JB.openFor!==JB.dealId){JB.open=new Set();JB.openFor=JB.dealId;}
+  const kids=[...box.children];let body=null;
+  const start=(key,title,line,auto,container)=>{
+    const d=document.createElement('details');d.className='jb-sec';d.dataset.sec=key;
+    if(JB.open.has(key)||auto)d.open=true;
+    d.addEventListener('toggle',()=>{if(d.open)JB.open.add(key);else JB.open.delete(key);});
+    d.innerHTML=`<summary><span class="jb-st">${uxEsc(title)}</span><span class="jb-sl">${uxEsc(line)}</span></summary><div class="jb-body"></div>`;
+    if(container)d.classList.add('jb-cont');
+    return d;
+  };
+  for(const k of kids){
+    if(k.id==='jb-msg'){body=null;continue;}
+    const head=k.classList&&k.classList.contains('pl-h')?k.textContent.trim():null;
+    const cont=k.id&&Array.isArray(JB_SECS[k.id])?JB_SECS[k.id]:null;
+    if(head&&typeof JB_SECS[head]==='string'){const d=start(head,head,JB_SECS[head]);k.replaceWith(d);body=d.querySelector('.jb-body');continue;}
+    if(cont){const d=start(k.id,cont[0],cont[1],cont[2],true);k.replaceWith(d);d.querySelector('.jb-body').appendChild(k);body=null;
+      // Stays put until what goes in it has loaded; then the part after it carries on in the section before.
+      continue;}
+    if(body)body.appendChild(k);
+  }
+  if(!box.querySelector('.jb-hint')){const h=document.createElement('div');h.className='sm jb-hint';h.textContent='Tap a heading to open it. Tap it again to close it.';const first=box.querySelector('.jb-sec');if(first)first.before(h);}
+}
 async function jbOpen(dealId){
   JB.dealId=dealId;uxOpen(uxHead('Loading the job…'));
   let d,deal;
@@ -5892,6 +5959,7 @@ async function jbOpen(dealId){
       <div><label for="po-need">Needed by</label><input id="po-need" type="date" class="cred-input"></div></div>
       <div class="vd-mbtns"><button class="btn btn-blue" onclick="jbNewPO(this)">Create purchase order</button></div></details>
     <div class="sm" id="jb-msg"></div>`);
+  jbFold();
   jcLoad(dealId);
   flLoad(dealId); // the project's files, the same as on the deal
   lpLoad(dealId,'jb-loop');

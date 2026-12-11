@@ -12,7 +12,7 @@
 :root{color-scheme:dark;--bg:#0b0a08;--card:#15130f;--ink:#f3ecdc;--ink2:#cfc5ae;--ink3:#9a917f;--gold:#d4af61;--gold2:#e8c983;--line:rgba(212,175,97,.35)}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,var(--bg) 60%) fixed;color:var(--ink);font:19px/1.55 Inter,system-ui,sans-serif}
-main{max-width:680px;margin:0 auto;padding:18px 16px 150px}
+main{max-width:680px;margin:0 auto;padding:18px 16px 320px}
 .k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 2px;color:#f6ecd4}
 .sub{color:var(--ink2);font-size:17px}
@@ -47,6 +47,8 @@ button:disabled{opacity:.55;cursor:default}
 .area{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(212,175,97,.15)}
 .area:first-of-type{border-top:0}.area .n{font-weight:800}.area .n.ok{color:#9be3a1}.area .n.no{color:#ffcf7a}
 .area label.btn{min-height:44px;padding:8px 12px;font-size:16px}
+.how{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin:14px 0 4px;font-size:17px}.how summary{cursor:pointer;font-weight:800;color:var(--gold2);min-height:32px}.how summary span{font-weight:400;color:var(--ink3);font-size:15px}.how ol{margin:8px 0 2px;padding-left:22px}.how li{margin:4px 0}
+#why{color:#ffcf7a;margin-top:6px}
 .ready{outline:3px solid #e8c983;outline-offset:3px}
 @media(max-width:420px){h1{font-size:30px}.m{max-width:94%}}
 </style>
@@ -56,6 +58,12 @@ button:disabled{opacity:.55;cursor:default}
   <div class="k">Daily update</div>
   <h1 id="job">Loading…</h1>
   <div class="sub" id="sub"></div>
+  <details class="how" id="how"><summary>How this works <span>(tap to read)</span></summary>
+    <ol><li>Eagle I asks short questions about today on this job, one at a time.</li>
+    <li>Answer by typing, or tap <b>🎙 Talk instead</b> and just say it.</li>
+    <li>Doesn’t apply today? Tap <b>Skip</b>.</li>
+    <li>Add photos when it asks which rooms you worked in.</li>
+    <li>When you’re done, tap <b>✓ Submit update</b>. It goes in the job’s file. Nothing is sent to the client without your OK.</li></ol></details>
   <div class="prog" id="prog"></div>
   <div class="ph" id="photos" hidden></div>
   <div class="chat" id="chat" aria-live="polite"></div>
@@ -65,9 +73,11 @@ button:disabled{opacity:.55;cursor:default}
   <div id="talk"></div>
   <div class="row"><textarea id="txt" rows="1" placeholder="Type here…" aria-label="Your answer"></textarea><button class="go" id="send" type="button" aria-label="Send">Send</button></div>
   <div class="tools">
+    <button type="button" id="skip">Skip</button>
     <button type="button" id="mode" hidden>🎙 Talk instead</button>
     <button type="button" id="end">✓ Submit update</button>
   </div>
+  <div class="note" id="why"></div>
   <div class="note err" id="msg"></div>
 </div></div>
 <script src="/talk.js"></script>
@@ -84,12 +94,12 @@ function drawPhotos(){
   el.hidden=false;
   const areas=r.areas||[];
   const row=(a)=>{const n=(r.counts||{})[a]||0,ok=n>=r.min;return `<div class="area"><div><div>${esc(a)}</div><div class="n ${ok?'ok':'no'}">${ok?'✓ ':''}${n} of ${r.min} photos</div></div><label class="btn">📷 Add<input type="file" accept="image/*" multiple hidden data-area="${esc(a)}"></label></div>`;};
-  el.innerHTML=`<h3>Photos: ${r.min} of each area</h3>${areas.length?areas.map(row).join(''):(r.areas?'<div class="note">No areas worked today, so no photos needed.</div>':'<div class="note">Eagle I will ask which rooms or areas you worked in. Then add '+r.min+' photos of each here.</div>')}
+  el.innerHTML=`<h3>Photos: ${r.min} of each area</h3>${areas.length?areas.map(row).join(''):(r.areas?'<div class="note">No areas worked today, so no photos needed.</div>':'<div class="note">When Eagle I asks which rooms or areas you worked in, they show up here. Then add '+r.min+' photos of each here.</div>')}
     <div class="area"><div class="note">Another area</div><label class="btn">📷 Add<input type="file" accept="image/*" multiple hidden data-area=""></label></div>`;
   el.querySelectorAll('input[type=file]').forEach(i=>i.onchange=(e)=>{let a=e.target.dataset.area;if(!a){a=(prompt('Which room or area are these photos of?'+(S.known.length?'\n(e.g. '+S.known.slice(0,4).join(', ')+')':''))||'').trim();if(!a){e.target.value='';return;}}upload([...e.target.files],a);e.target.value='';});
-  const b=$('end');b.disabled=!r.ok;b.title=r.ok?'':'Add the photos first';
+  const b=$('end');b.disabled=!r.ok;b.title=r.ok?'':'Add the photos first';$('why').textContent=r.ok?'':'✓ Submit update unlocks when each area has '+r.min+' photos (the box at the top).';
 }
-function drawProgress(p){if(!p)return;S.progress=p;$('prog').innerHTML=`<b>${p.done} of ${p.of}</b> questions answered<div class="bar-p"><i style="width:${Math.round(100*p.done/Math.max(1,p.of))}%"></i></div>`;}
+function drawProgress(p){if(!p)return;S.progress=p;$('prog').innerHTML=`<b>${p.done} of ${p.of}</b> answered · short questions, skip what doesn’t apply<div class="bar-p"><i style="width:${Math.round(100*p.done/Math.max(1,p.of))}%"></i></div>`;}
 async function upload(files,area){
   const strip=document.createElement('div');strip.className='pics';$('chat').appendChild(strip);
   const ids=[];
@@ -141,6 +151,7 @@ function setMode(m){
   if(!talk&&TALK)TALK.stop();
   try{localStorage.setItem('eu-mode',m);}catch(e){}
 }
+$('skip').onclick=()=>ask('Skip: this doesn’t apply today.');
 $('mode').onclick=()=>setMode(MODE==='talk'?'type':'talk');
 (async()=>{
   if(!TOKEN){$('job').textContent='This link isn’t right';return;}
@@ -151,7 +162,7 @@ $('mode').onclick=()=>setMode(MODE==='talk'?'type':'talk');
     for(const m of d.messages)bubble(m.role,m.text);
     if(d.status==='done'){showSummary(d.summary);return;}
     S.rule=d.photoRule;S.known=d.knownAreas||[];drawPhotos();drawProgress(d.progress);
-    if(!d.ai)$('msg').textContent='Eagle I’s AI isn’t available right now. Type your update and tap “That’s all for today”.';
+    if(!d.ai)$('msg').textContent='Eagle I’s AI isn’t available right now. Type your update in the box, then tap “✓ Submit update”.';
     $('bar').hidden=false;
     let m='type';try{m=localStorage.getItem('eu-mode')||'type';}catch(e){}
     setMode(m);
