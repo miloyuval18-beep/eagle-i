@@ -1249,6 +1249,9 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,192,104,.2
 .cr-mh:first-of-type{border-top:0;margin-top:0}
 .cr-menu .cr-out{margin-top:6px;border-top:1px solid rgba(212,175,97,.18)}
 #hm-today{scroll-margin-top:72px}
+.pln-list{display:grid;gap:6px;margin-top:8px}.pln-job{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;min-height:48px;box-sizing:border-box;border:1px solid rgba(212,175,97,.35);border-radius:12px;font-weight:700;font-size:17px}.pln-job span{font-weight:500;font-size:15px;opacity:.8;white-space:nowrap}.pln-more{width:100%;margin-top:6px;min-height:52px;font-size:18px}
+.hm-explain{font-size:17px;line-height:1.5;color:var(--lx-mute,#cbbf9f);margin:0 0 12px;max-width:680px}
+#hm-hero .db-hero{margin-bottom:6px}
 .hm-today-h{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:30px;line-height:1.1;margin:22px 0 8px;color:var(--lx-ink,#f6ecd4);scroll-margin-top:90px}
 /* Project managers: the job-running version (crPm). */
 body.pm .pm-hide{display:none!important}
@@ -1554,14 +1557,13 @@ body.on-home .ai-fab{display:none}
   <section class="view" id="view-checkin"><div id="ck-box"><div class="pl-empty">Loading…</div></div></section>
   <section class="view" id="view-home">
     <div class="sh"><div><div class="st" id="hm-hi">Welcome</div><div class="ss" id="hm-sub">Everything that matters today, in one place.</div></div></div>
-    <div id="jbd-box"></div>
-    <div id="hm-box"><div class="pl-empty">Loading…</div></div>
-    <!-- Today: what needs a person (it was its own tab) -->
+    <div id="hm-hero"></div>
+    <!-- Today: what needs a person, first thing on the page -->
     <div id="hm-today">
     <h2 class="hm-today-h">Today</h2>
+    <p class="hm-explain">What needs you today, most important first. When you finish one, tap <b>✓ Done</b> and it goes away. Not now? Tap <b>Later</b> and it comes back tomorrow.</p>
     <div id="ap-box"></div>
     <div id="ck-banner"></div>
-    <div id="cl-box"></div>
     <div class="pl-h hm-sec" style="margin-top:4px">Needs you</div>
     <div class="pl-list" id="pl-needs"><div class="pl-empty">Loading…</div></div>
     <div class="pl-h" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📬 Email</span><span id="ew-allwrap"></span></div>
@@ -1573,7 +1575,12 @@ body.on-home .ai-fab{display:none}
       <div style="display:flex;gap:6px;flex-wrap:wrap"><input id="td-new" class="cred-input" placeholder="Add a task…" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')tdAdd()"><input id="td-due" type="date" class="cred-input" style="width:auto" aria-label="Due date"><button class="btn-xs p" onclick="tdAdd()">Add</button></div>
     </div>
     <div class="pl-list" id="td-tasks"></div>
+    <div id="cl-box"></div>
     </div>
+    <div id="jbd-box"></div>
+    <h2 class="hm-today-h" id="hm-tools-h" hidden>Tools</h2>
+    <p class="hm-explain" id="hm-tools-p" hidden>Shortcuts to everything else. You don’t need these every day; tap one when you do.</p>
+    <div id="hm-box"><div class="pl-empty">Loading…</div></div>
     <div id="hm-rest"></div>
   </section>
   <section class="view" id="view-sops">
@@ -1936,7 +1943,7 @@ const CR_GUIDES={
     ['Move it along','When something changes, change its stage on the deal. That stage’s automatic emails start by themselves (only the ones you’ve turned on). If a move looks wrong, Eagle I asks first.']]},
   needs:{icon:'✅',steps:[
     ['Start your day here','Today shows only what needs a person: things Eagle I noticed, your tasks, and this week’s site visits. Everything else runs on its own.'],
-    ['Handle it, or snooze it','When something is taken care of, tap ✓ Done. Not now? Tap Snooze and it comes back later. Tapped by mistake? Undo.'],
+    ['Handle it, or do it later','When something is taken care of, tap ✓ Done. Not now? Tap Later and it comes back tomorrow. Tapped by mistake? Undo.'],
     ['Your to-do list','Your tasks are below. Type a new one in the box and tap Add. Tick the box when it’s done.','#td-new'],
     ['Your email','📬 Email lists the emails waiting for your answer (Eagle I can draft the reply), and the ones you were only copied on, marked “No action needed”.']]},
   calendar:{icon:'📅',steps:[
@@ -2027,13 +2034,14 @@ const CR_GUIDES={
   mycal:{icon:'📱',steps:[['Your calendar on your phone','Add Eagle I to your phone’s calendar so your visits and job dates are there. The link is private to you: don’t share it.']]},
   activity:{icon:'📋',steps:[['Who changed what','Every change to the team, deletes, imports and settings, newest first. Pick a person to see only theirs.']]},
   home:{icon:'🏠',steps:[
-    ['Your dashboard','Eagle I opens here every time. Each tile opens what it says: your leads, active projects, Ask Eagle I, draws due, orders, quotes, takeoffs and more. Tools for one project ask which project first.','.db-r1'],
-    ['Drop any file','Drag a file onto the box at the top, or tap “Choose a file”. Eagle I works out what it is, puts it in the right project and fills in what it says: a receipt’s cost, a permit’s number and dates, a sub’s insurance date, new vendors from a business card. Wrong? Tap “Wrong? Change it”, or Undo.','#dz-zone'],
+    ['Start here every day','Eagle I opens here. Under “Today” is what needs you, most important first. Work down the list; when it’s empty, you’re done for the day.','#hm-today'],
     ['Waiting for your approval','Eagle I does the work for you: emails to customers, subs and vendors, and more. Nothing goes out until you approve it. Tap ✓ Approve, ✎ Edit to change it first, or ✕ Reject. If you don’t answer, you get a reminder, then your backup is told. Every decision is in the Approval log.','#ap-box .ap',()=>!!document.querySelector('#ap-box .ap')],
-    ['Needs you','What Eagle I flagged for you. When it’s taken care of, tap ✓ Done. Not now? Snooze it and it comes back later. Tapped by mistake? Undo.','#pl-needs'],
+    ['Needs you','What Eagle I flagged for you. The gold button opens it. Tap ✓ Done when it’s taken care of, or Later to see it again tomorrow. Tapped by mistake? Undo. If the same thing comes up more than once, it’s shown once.','#pl-needs'],
     ['Your email','📬 Email lists the emails waiting for your answer (Eagle I can draft the reply), and the ones you were only copied on, marked “No action needed”.'],
     ['Maybe needs you','Emails Eagle I wasn’t sure about. It doesn’t flag them or send reminders. Tap “Yes, it needs me” and it moves to Needs you, or “No, nothing needed” and it’s cleared.','#mb-today .mb-item',()=>!!document.querySelector('#mb-today .mb-item')],
     ['Your tasks','Type a task in the box and tap Add. Tap ✓ Done when it’s finished, or Remove if it’s not needed. Either way it leaves the list; Undo brings it back.','#td-new'],
+    ['Tools','Below Today are shortcuts: your leads, projects, Ask Eagle I, draws, orders, quotes and more. Each one opens what it says. Tools for one project ask which project first.','#hm-box'],
+    ['Drop any file','Drag a file onto the “Drop any file here” box, or tap “Choose a file”. Eagle I works out what it is, puts it in the right project and fills in what it says: a receipt’s cost, a permit’s number and dates, a sub’s insurance date, new vendors from a business card. Wrong? Tap “Wrong? Change it”, or Undo.','#dz-zone'],
     ['Reminders and updates','Further down: the next few days (site visits, tasks, job phases, orders, permits), and what happened lately on your projects.'],
     ['Everything else','The bar at the bottom has Customers, Calendar, Jobs, Ask and Money. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
     ['Everything else','The bar at the bottom has Jobs, Calendar, Ask and Money. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
@@ -3246,7 +3254,12 @@ async function crSetupRemind(deep){
   if(!CR.me||CR.me.needsSetup||CR.me.viewOnly)return;
   try{const r=await plApi('/api/crm/setup-check');SETUP_R.items=r.items||[];}catch(e){return;}
   if(!SETUP_R.items.length)return;
-  if(deep)remBanner();else remOpen();
+  // The full window at most once a day on this phone; the rest of the day, a slim bar.
+  const k='srDay:'+(CR.me.userId||''),day=new Date().toDateString();
+  let shown=false;try{shown=localStorage.getItem(k)===day;}catch(e){}
+  if(deep||shown){remBanner();return;}
+  try{localStorage.setItem(k,day);}catch(e){}
+  remOpen();
 }
 function remBanner(){
   let el=document.getElementById('sr-banner');
@@ -3261,7 +3274,7 @@ function remOpen(){
   const n=SETUP_R.items.length;if(!n)return;
   const words=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
   uxOpen(`<div class="lx-head"><img class="lx-lion" src="/home/lion.png" alt=""><span class="lx-bar" aria-hidden="true"></span>
-      <div><h2 id="lx-h">A Few Things to Set Up</h2><p>${n===1?'One important thing isn’t':(words[n-1]||n)+' important things aren’t'} set up yet. Eagle I will remind you each time you open it until ${n===1?'it’s':'they’re'} done.</p></div>
+      <div><h2 id="lx-h">A Few Things to Set Up</h2><p>${n===1?'One important thing isn’t':(words[n-1]||n)+' important things aren’t'} set up yet. Eagle I will remind you once a day until ${n===1?'it’s':'they’re'} done.</p></div>
       <button class="lx-x" onclick="uxClose()" aria-label="Close">✕</button></div>
     ${SETUP_R.items.map((it,k)=>`<div class="lx-item" id="sr-${it.key}">
       <div class="lx-pic" style="background-image:url('/crm-art/${REM_ART[it.key]||'tip-house'}.jpg')" aria-hidden="true"></div>
@@ -4489,7 +4502,12 @@ async function hmLoad(){
     [crCan('reports')?'reports':'refs','Reports','Weekly reports, referrals, marketing','/crm-art/tip-house.jpg',!crPm()],['ask','Ask Eagle I','Ask anything, or talk','/crm-art/setup-emails.jpg',true]];
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;
   // Top: the dashboard. Middle (in the page): Today, what needs a person. Bottom: what's coming and what happened.
-  box.innerHTML=dbHtml(d);dzLoad();
+  box.innerHTML=dbHtml(d);
+  // The greeting goes on top, then Today; the tool tiles come after, under "Tools".
+  const hero=box.querySelector('[data-hero]'),hh=document.getElementById('hm-hero');
+  if(hero&&hh){hh.innerHTML='<section class="db"></section>';hh.firstChild.appendChild(hero);}
+  ['hm-tools-h','hm-tools-p'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=false;});
+  dzLoad();
   const rest=document.getElementById('hm-rest');
   if(rest)rest.innerHTML=`<div class="hm-grid" style="margin-top:18px">
       <div>${card('Reminders','task',setup+rem.slice(0,10).join(''),'Nothing coming up in the next few days.')}</div>
@@ -4548,7 +4566,7 @@ function dbHtml(d){
     ${st('report','report','Site Report',x.reportedToday,x.checkedIn?'Checked in today':'Reported today','Not reported today',"ckOpen('mine')")}</div>`;
   const est=crCan('estimates');
   return `<section class="db">
-    <header class="db-hero"><div class="db-hl"><h1 class="db-co">${uxEsc(dbCompany())}</h1><div class="db-role">${uxEsc(role)} Dashboard</div>
+    <header class="db-hero" data-hero><div class="db-hl"><h1 class="db-co">${uxEsc(dbCompany())}</h1><div class="db-role">${uxEsc(role)} Dashboard</div>
       <div class="db-hi">${uxEsc(document.getElementById('hm-hi').textContent)}. ${uxEsc(document.getElementById('hm-sub').textContent)}</div></div></header>
     ${dzHtml()}
     <div class="db-r1">${lead}${tile('layers','Active Projects',`${pl(c.jobs,'job')} underway`,"crView('jobs')")}${ask}${draw}${orders}</div>
@@ -6403,20 +6421,65 @@ async function plDeleteDeal(id){
   try{await plApi('/api/crm/deals/'+id,{method:'DELETE'});uxClose();plLoad();}catch(e){showNotif('Could not delete',e.message);}
 }
 
+// "Needs you": the same thing more than once becomes one card; every quiet job is one card;
+// 5 at a time; plain buttons (the main one, ✓ Done, Later). Web links are left out of the text.
+const PLN={show:5,groups:[]};
+function plnClean(t){return String(t||'').replace(/:?\s*(https?:\/\/\S+|\/co\/[A-Za-z0-9]+)/g,'').replace(/\s+\./g,'.').trim();}
+function plnGroups(items){
+  const out=[],by={};
+  for(const i of items){
+    const k=i.kind==='stalled'?'stalled':i.title+'|'+(i.deal_id||'');
+    if(by[k]){by[k].ids.push(i.id);by[k].all.push(i);continue;}
+    out.push(by[k]={...i,ids:[i.id],all:[i]});
+  }
+  return out;
+}
+function plnMain(i){
+  const b=(go,t)=>`<button class="btn-xs p" onclick="${go}">${t}</button>`,k=i.kind,dk=i.dedupe_key||'';
+  if(k==='collect'&&/^nudge:/.test(dk))return b(`ccNudge('${dk.slice(6)}')`,'Read &amp; send');
+  if(k==='update_draft'&&i.deal_id)return b(`plOpenDeal('${i.deal_id}')`,'Read &amp; send');
+  if(k==='pricing'&&i.deal_id)return b(`prOpen('${i.deal_id}')`,'Open the pricing');
+  if((k==='order'||k==='permit')&&i.deal_id)return b(`jbOpen('${i.deal_id}')`,k==='order'?'Check &amp; send the order':'Open the permits');
+  if(k==='email_followup'&&/^mw:fu:/.test(dk))return b(`ewFollow('${dk.split(':')[2]}')`,'Read the follow-up');
+  if(k==='email_reply'&&/^mw:/.test(dk))return b(`ewGmail('${dk.split(':')[2]}')`,'Open the email');
+  if(k==='sub_question'&&!i.deal_id)return b(`crView('jobs')`,'Open subs');
+  if(['change_catch','cost_forecast','schedule_risk','po_match','photo_check'].includes(k)&&i.deal_id)return b(`jbOpen('${i.deal_id}')`,'Open the job');
+  if(k==='spend_reminder')return b(`crView('growth')`,'Enter spend');
+  if(k==='referral')return b(`crView('refs')`,'Open referrals');
+  if(i.deal_id)return b(`plOpenDeal('${i.deal_id}')`,'Open it');
+  return '';
+}
+function plnCard(g,n){
+  const many=g.ids.length>1;
+  let title=uxEsc(g.title),body='';
+  if(g.kind==='stalled'&&many){
+    title=`${g.ids.length} jobs have gone quiet`;
+    body=`<div class="pl-item-d">No notes, emails or changes on these for 3 weeks or more. Open one and add a note, move it to the right stage, or tap ✓ Done if it’s fine as it is.</div>
+      <div class="pln-list">${g.all.map(i=>`<button class="pln-job" onclick="plOpenDeal('${i.deal_id}')">${uxEsc(i.deal_title||i.title)}<span>${uxEsc(i.title.replace(/^.* has had /,'').replace(/^no/,'No'))} ›</span></button>`).join('')}</div>`;
+  }else{
+    body=`${g.deal_title?`<div class="pl-item-d">${uxEsc(g.deal_title)}</div>`:''}${g.detail?`<div class="pl-item-d">${uxEsc(plnClean(g.detail))}</div>`:''}${many?`<div class="sm" style="margin:4px 0 0">This came up ${g.ids.length} times, so it’s shown once. ✓ Done clears all ${g.ids.length}.</div>`:''}`;
+  }
+  return `<div class="pl-item ${g.kind}"><div class="pl-item-t">${title}</div><div class="pl-tl-meta">Came up ${plAgo(g.all[g.all.length-1].created_at)} ago</div>${body}
+    <div class="pl-acts">${g.kind==='stalled'&&many?'':plnMain(g)}<button class="btn-xs" onclick="plnAct(${n},'done')">✓ Done</button><button class="btn-xs" onclick="plnAct(${n},'snooze')">Later</button></div></div>`;
+}
+async function plnAct(n,action){
+  const g=PLN.groups[n];if(!g)return;
+  try{
+    for(const id of g.ids)await plApi('/api/crm/inbox/'+id,{body:{action,days:1}});
+    plLoadNeeds();
+    crUndo(action==='done'?'Done. It’s off your list.':'Hidden until tomorrow.',async()=>{for(const id of g.ids)await plApi('/api/crm/inbox/'+id,{body:{action:'reopen'}});plLoadNeeds();});
+  }catch(e){showNotif('Could not update',e.message);}
+}
 async function plLoadNeeds(){
   const el=document.getElementById('pl-needs');if(!el)return;
   try{
     if(!PL.data)await plLoad(); // stage names come from the pipeline
     const today=await plApi('/api/crm/today'+(TD.all?'?all=1':''));
-    const items=today.inbox;tdRender(today);plBadge(items.length+tdOverdue(today.tasks));ewLoad();
-    if(!items.length){el.innerHTML='<div class="pl-empty">Nothing needs you right now. 🎉</div>';return;}
-    el.innerHTML=items.map(i=>`<div class="pl-item ${i.kind}"><div class="pl-item-t">${uxEsc(i.title)}</div><div class="pl-tl-meta">Flagged ${plAgo(i.created_at)} ago</div>
-      ${i.deal_title?`<div class="pl-item-d">${uxEsc(i.deal_title)}${i.deal_stage?' · '+uxEsc(plStage(i.deal_stage).label):''}</div>`:''}
-      ${i.detail?`<div class="pl-item-d">${uxEsc(i.detail)}</div>`:''}
-      <div class="pl-acts">${i.kind==='collect'&&/^nudge:/.test(i.dedupe_key||'')?`<button class="btn-xs p" onclick="ccNudge('${(i.dedupe_key||'').slice(6)}')">Review &amp; send</button>`:''}${i.kind==='update_draft'&&i.deal_id?`<button class="btn-xs p" onclick="plOpenDeal('${i.deal_id}')">Read &amp; send</button>`:''}${i.kind==='pricing'&&i.deal_id?`<button class="btn-xs p" onclick="prOpen('${i.deal_id}')">Open the pricing</button>`:''}${(i.kind==='order'||i.kind==='permit')&&i.deal_id?`<button class="btn-xs p" onclick="jbOpen('${i.deal_id}')">${i.kind==='order'?'Check &amp; send the order':'Open the permits'}</button>`:''}${i.kind==='email_followup'&&/^mw:fu:/.test(i.dedupe_key||'')?`<button class="btn-xs p" onclick="ewFollow('${(i.dedupe_key||'').split(':')[2]}')">Review the follow-up</button>`:''}${i.kind==='email_reply'&&/^mw:/.test(i.dedupe_key||'')?`<button class="btn-xs p" onclick="ewGmail('${(i.dedupe_key||'').split(':')[2]}')">Open in Gmail</button>`:''}${i.kind==='sub_question'&&!i.deal_id?`<button class="btn-xs p" onclick="crView('jobs')">Subs</button>`:''}${['change_catch','cost_forecast','schedule_risk','po_match','photo_check'].includes(i.kind)&&i.deal_id?`<button class="btn-xs p" onclick="jbOpen('${i.deal_id}')">Open the job</button>`:''}${i.kind==='spend_reminder'?`<button class="btn-xs p" onclick="crView('growth')">Enter spend</button>`:i.kind==='referral'?`<button class="btn-xs p" onclick="crView('refs')">Referrals</button>`:''}${i.deal_id&&!['referral','update_draft'].includes(i.kind)?`<button class="btn-xs p" onclick="plOpenDeal('${i.deal_id}')">Open deal</button>`:''}
-        <button class="btn-xs" onclick="plInboxAct(${i.id},'done')">✓ Done</button>
-        <button class="btn-xs" onclick="plInboxAct(${i.id},'snooze',1)">Snooze 1 day</button>
-        <button class="btn-xs" onclick="plInboxAct(${i.id},'snooze',3)">3 days</button></div></div>`).join('');
+    const items=today.inbox;tdRender(today);ewLoad();
+    const groups=PLN.groups=plnGroups(items);plBadge(groups.length+tdOverdue(today.tasks));
+    if(!groups.length){el.innerHTML='<div class="pl-empty">Nothing needs you right now. 🎉</div>';return;}
+    const shown=groups.slice(0,PLN.show),left=groups.length-shown.length;
+    el.innerHTML=shown.map((g,n)=>plnCard(g,n)).join('')+(left?`<button class="btn pln-more" onclick="PLN.show+=5;plLoadNeeds()">Show ${Math.min(5,left)} more (${left} left)</button>`:'');
   }catch(e){el.innerHTML='<div class="pl-empty">Could not load: '+uxEsc(e.message)+'</div>';}
 }
 /* ---------- email watch (lib/crmEmailWatch.js) ---------- */
