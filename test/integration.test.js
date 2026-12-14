@@ -1515,17 +1515,18 @@ describe('CRM team safety, money, homeowner and sub extras, help and errors', ()
     assert.equal((await o.get('/api/crm/accountability?quarter=nope')).status, 400);
   });
 
-  test('the jobs board: the owner and admins only', async () => {
+  test('the jobs board: everything for the owner and admins, a PM sees their own jobs', async () => {
     const o = await company('jboard');
     const pm = await member(o, 'project_manager', 'pm'), adm = await member(o, 'admin', 'adm');
-    assert.equal((await pm.get('/api/crm/job-board')).status, 403);
+    const pb = await (await pm.get('/api/crm/job-board')).json();
+    assert.equal(pb.all, false); assert.deepEqual(pb.jobs, []);
     assert.equal((await pm.get('/api/crm/leadership-brief')).status, 403);
     assert.match((await (await adm.get('/api/crm/leadership-brief')).json()).html, /job/);
     const r = await adm.get('/api/crm/job-board');
     assert.equal(r.status, 200); const j = await r.json(); assert.deepEqual(j.counts, { red: 0, yellow: 0, green: 0, total: 0 }); assert.deepEqual(j.jobs, []);
     assert.equal((await o.get('/api/crm/job-board/nope')).status, 404);
     assert.equal((await o.get('/api/crm/job-board/00000000-0000-0000-0000-000000000000')).status, 404);
-    assert.equal((await pm.get('/api/crm/job-board/00000000-0000-0000-0000-000000000000')).status, 403);
+    assert.equal((await pm.get('/api/crm/job-board/00000000-0000-0000-0000-000000000000')).status, 404);
   });
 
   test('ID cards: the office keeps them; sales can look but not change them', async () => {
