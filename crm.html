@@ -1534,6 +1534,18 @@ body.on-home .ai-fab{display:none}
 #hm-tools-h{--hph:url('/stock/tools-flatlay.jpg')}
 /* Empty spots: a quiet photo instead of a blank box */
 .pl-empty{background:linear-gradient(180deg,rgba(18,16,12,.88),rgba(18,16,12,.96)),url('/stock/kitchen-pendants.jpg') center/cover no-repeat!important}
+
+#view-jobs .pl-card-meta>:not(:first-child){display:none}
+#view-jobs .pl-card-meta{grid-template-columns:1fr}
+/* ---------- Easy to read and tap (older team): nothing under 14px, taps at least 44px ---------- */
+.pl-card-meta span,.pl-status span,.jbd-f b,.dz-item .dz-k{font-size:14px!important;letter-spacing:.06em}
+.view .pl-h,.vd-modal-box .pl-h{font-size:16px}
+@media(max-width:700px){.cv-dow{font-size:14px}}
+.pl-card-meta select,.pl-status select{min-height:44px}
+.sm a,.ap-what a{display:inline-block;padding:10px 2px;margin:-10px 0}
+button.pl-tag,a.pl-tag{min-height:40px;padding:6px 12px}
+.ai-panel button,.vd-modal-box .btn-xs,.view .btn-xs{min-height:44px}
+.view select,.vd-modal-box select,.view input:not([type=checkbox]):not([type=radio]),.vd-modal-box input:not([type=checkbox]):not([type=radio]){min-height:44px}
 </style>
 </head>
 <body>
@@ -1584,13 +1596,13 @@ body.on-home .ai-fab{display:none}
 <main class="wrap" id="cr-main">
   <div class="cr-activate" id="cr-activate" hidden>
     <div class="st">Add Eagle I CRM</div>
-    <p class="ss" style="margin:8px auto 16px">Your company uses Eagle I marketing. The CRM is a separate app for running your sales pipeline: every lead in one place, follow-up emails that send themselves, and a short list of what needs you. Switch it on to start; your marketing account stays exactly as it is.</p>
+    <p class="ss" style="margin:8px auto 16px">Your company uses Eagle I marketing. Eagle I CRM is a separate app for running your sales: every lead in one place, follow-up emails that send themselves, and a short list of what needs you. Switch it on to start; your marketing account stays exactly as it is.</p>
     <button class="btn btn-blue" onclick="crActivate(this)">Switch on Eagle I CRM</button>
   </div>
   <section class="view" id="view-ask"><div id="ask-host" class="ask-host"></div></section>
   <section class="view" id="view-pipeline">
-    <div class="sh"><div><div class="st">Customers</div><div class="ss">Every job you're selling, from first contact to finished project. Move a deal to a new stage and Eagle I sends that stage's emails for you, once you've approved them in Automations.</div></div>
-      <button class="btn btn-blue" onclick="plNewDeal()">＋ Add a deal</button></div>
+    <div class="sh"><div><div class="st">Customers</div><div class="ss">Every job you're selling, from first contact to finished project. Move a project to a new status and Eagle I sends the emails for that status for you, once you've approved them in Automations.</div></div>
+      <button class="btn btn-blue" onclick="plNewDeal()">＋ Add a project</button></div>
     <div id="pl-subbar"></div>
     <div id="pl-setup-banner"></div>
     <div id="pl-paused-banner"></div>
@@ -1634,7 +1646,7 @@ body.on-home .ai-fab{display:none}
     <div id="sp-box"><div class="pl-empty">Loading…</div></div>
   </section>
   <section class="view" id="view-auto">
-    <div class="sh"><div><div class="st">Automations</div><div class="ss">Each playbook sends emails when a deal reaches its stage. Nothing sends until you approve the exact wording. After that it runs on its own for every deal that enters the stage. If you change the wording, it switches off until you approve the new version.</div></div></div>
+    <div class="sh"><div><div class="st">Automations</div><div class="ss">Each email set sends emails when a project gets its status. Nothing sends until you approve the exact wording. After that it runs on its own for every project that gets that status. If you change the wording, it switches off until you approve the new version.</div></div></div>
     <div class="section" id="pl-auto-settings"></div>
     <div class="pl-h">Going out in the next 7 days</div>
     <div id="pl-upcoming"><div class="sm">Loading…</div></div>
@@ -1651,7 +1663,7 @@ body.on-home .ai-fab{display:none}
     <div id="pl-booking"><div class="sm">Loading…</div></div>
     <div class="pl-h">What Eagle I did in the last 7 days</div>
     <div class="pl-strip" id="pl-week"></div>
-    <div class="pl-h">Playbooks</div>
+    <div class="pl-h">Email sets</div>
     <div id="pl-playbooks"><div class="pl-empty">Loading…</div></div>
   </section>
   <section class="view" id="view-calendar">
@@ -1714,7 +1726,7 @@ body.on-home .ai-fab{display:none}
     <div class="vd-mbtns"><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="id-all" onchange="idLoad()"> Show people who no longer work with us</label></div>
   </section>
   <section class="view" id="view-estimates">
-    <div class="sh"><div><div class="st">Money</div><div class="ss">Estimates, invoices and your cost catalog. Design agreements and construction estimates. Start one from a deal. Sending it moves the deal along and starts that stage's follow-ups; when the homeowner accepts online, the deal moves to the next stage on its own.</div></div></div>
+    <div class="sh"><div><div class="st">Money</div><div class="ss">Estimates, invoices and prices. To start one, open the customer’s project and tap “Construction estimate” or “Design agreement”. When the homeowner accepts it online, the project moves ahead on its own.</div></div></div>
     <div class="pl-list" id="es-list"><div class="pl-empty">Loading…</div></div>
     <div id="es-money">
     <div class="pl-h">Cash flow, next 8 weeks</div>
@@ -1841,7 +1853,7 @@ body.on-home .ai-fab{display:none}
     <div class="pl-h" id="pay-h" style="margin-top:26px">Online payments</div>
     <div id="pay-box"><div class="sm">Loading…</div></div>
     <div class="pl-h" style="margin-top:26px">Google: email &amp; Drive</div>
-    <div class="ss" style="margin-bottom:10px">Connect Google and every email between your team and a customer lands on that customer’s deal by itself. A customer’s email stops the follow-ups; your team’s email to a new lead counts as picking it up. Only emails with people in your CRM are kept (who, when, subject and what was written). Personal mail and attachments are never stored. Optionally, keep every job’s files in Google Drive too.</div>
+    <div class="ss" style="margin-bottom:10px">Connect Google and every email between your team and a customer lands on that customer’s project by itself. A customer’s email stops the follow-ups; your team’s email to a new lead counts as picking it up. Only emails with people in Eagle I are kept (who, when, subject and what was written). Personal mail and attachments are never stored. Optionally, keep every job’s files in Google Drive too.</div>
     <div id="gw"><div class="sm">Loading…</div></div>
     <div class="pl-h" style="margin-top:26px">Homeowners and subs</div>
     <div class="ss" style="margin-bottom:10px">Homeowners and subs can make their own free Eagle I account. Their projects with you, and everything waiting on them, show up there by themselves. These extras are off until you switch them on.</div>
@@ -1984,9 +1996,9 @@ const CR_GUIDES={
     ['Your chats are saved','Tap ☰ at the top to see your past chats, or start a new one.']]},
   pipeline:{icon:'🏠',steps:[
     ['Everyone you’re selling to','Each card is one customer and project, grouped by where it stands: new lead, site visit, proposal, signed and so on.','#pl-list'],
-    ['Add a customer','Tap “＋ Add a deal” and fill in the name and how to reach them. Eagle I warns you if they’re already in here.','[onclick="plNewDeal()"]'],
+    ['Add a customer','Tap “＋ Add a project” and fill in the name and how to reach them. Eagle I warns you if they’re already in here.','[onclick="plNewDeal()"]'],
     ['Open one to see everything','Tap a card for the whole story: contact details, notes, emails, estimates, files and what to do next.'],
-    ['Move it along','When something changes, change its stage on the deal. That stage’s automatic emails start by themselves (only the ones you’ve turned on). If a move looks wrong, Eagle I asks first.']]},
+    ['Move it along','When something changes, change its status on the project. That status’s automatic emails start by themselves (only the ones you’ve turned on). If a move looks wrong, Eagle I asks first.']]},
   needs:{icon:'✅',steps:[
     ['Start your day here','Today shows only what needs a person: things Eagle I noticed, your tasks, and this week’s site visits. Everything else runs on its own.'],
     ['Handle it, or do it later','When something is taken care of, tap ✓ Done. Not now? Tap Later and it comes back tomorrow. Tapped by mistake? Undo.'],
@@ -2006,9 +2018,9 @@ const CR_GUIDES={
     ['Find one, or add many','Type a name or a trade (plumber, tile…) in the search box to find a sub fast. To add a whole list, upload a PDF or Excel sheet, or take a photo of a business card: Eagle I shows who it found before anyone is added.']]},
   estimates:{icon:'💵',steps:[
     ['Estimates and money','Your estimates are here, along with invoices, cash flow and job costs if your role can see money.','#es-list'],
-    ['Start an estimate from a deal','Open the customer’s deal (in Customers) and tap “＋ Construction estimate”. Add lines from your cost catalog, then send it.'],
+    ['Start an estimate from a project','Open the customer’s project (in Customers) and tap “＋ Construction estimate”. Add lines from your cost catalog, then send it.'],
     ['A signed estimate is locked','Once the homeowner signs, it can’t be changed by accident. To change it, make a revision.'],
-    ['Invoices','Open a deal and use “＋ New invoice”. You’ll see who owes what here, with overdue ones flagged.',null,()=>crCan('money')]]},
+    ['Invoices','Open a project and use “＋ New invoice”. You’ll see who owes what here, with overdue ones flagged.',null,()=>crCan('money')]]},
   team:{icon:'👥',steps:[
     ['Your team','Everyone at your company who uses Eagle I, what each person does, and who they report to.'],
     ['Add people','Invite someone with their name, email, role and who they report to. Or share your company code and let people ask to join.','#tm-invite',()=>crCan('team')],
@@ -2037,7 +2049,7 @@ const CR_GUIDES={
   billing:{icon:'💳',steps:[['Your plan','See your plan and change it here. Only the owner or someone allowed to handle billing can change it.']]},
   deal:{icon:'🏠',steps:[
     ['Everything about one customer','Contact details, the project, notes, emails and files are all here. Tap the phone number to call them.'],
-    ['Its stage','Change the stage as things move along. Eagle I sends that stage’s emails (only the ones you turned on) and asks first if a move looks wrong.'],
+    ['Its stage','Change the status as things move along. Eagle I sends that status’s emails (only the ones you turned on) and asks first if a move looks wrong.'],
     ['Notes and tasks','Add a note after a call or visit (🎤 to talk it), and tasks for what’s next.'],
     ['Estimates and invoices','Start an estimate or an invoice from here. They’re sent from your company, and you always see who it goes to first.',null,()=>crCan('estimates')||crCan('invoices')],
     ['Files','Add plans, photos, contracts and more under Project files, or 📷 take a photo; “Sort it for me” files them by kind. Tick “Share with the homeowner” for the ones they should see.'],
@@ -2045,7 +2057,7 @@ const CR_GUIDES={
     ['Not sure what to do next?','Tap “What should I do next?” under Coach. Every email asks you first, showing who it goes to, before anything is sent.',null,()=>!crPm()]]},
   co:{icon:'🏢',steps:[
     ['Each company in the group','Every company has its own page: its name and what it does at the top, then its jobs, what’s being sold and its files. Its address, phone and email are under “Edit details”. The team, roles and permissions are the same for all of them.'],
-    ['Its projects','Jobs going, deals being sold and finished projects for this company. Tap one to open it. “Add a deal” here puts the new deal under this company.'],
+    ['Its projects','Jobs going, projects being sold and finished projects for this company. Tap one to open it. “Add a project” here puts the new project under this company.'],
     ['Pick a company anywhere','On Customers and Jobs, the Company box at the top shows just one company’s projects, or all of them.']]},
   checkin:{icon:'📝',steps:[
     ['Your daily check-in','Every weekday at 3:30 you get an email to check in. Eagle I asks a few quick questions about your day: projects, what got done, anything stuck. About two minutes.'],
@@ -2069,7 +2081,7 @@ const CR_GUIDES={
   estimate:{icon:'🧾',steps:[
     ['Your estimate','Add a line for each part of the work, or pick from your cost catalog. Totals add up as you go.'],
     ['Check it','Tap “Check” and Eagle I looks for missing items and prices that seem off.'],
-    ['Send it','Send it to the homeowner when it’s ready. They read and sign it online, and the deal moves along by itself. A signed estimate is locked.']]},
+    ['Send it','Send it to the homeowner when it’s ready. They read and sign it online, and the project moves along by itself. A signed estimate is locked.']]},
   newdeal:{icon:'＋',steps:[['Add a customer','Fill in their name and at least a phone number or email. Eagle I checks the email for typos and warns you if they’re already in here.']]},
   caladd:{icon:'📅',steps:[['Add to the calendar','Give it a name, a day and a time. Pick whose calendar it goes on. Nothing is sent to anyone outside your company.']]},
   sub:{icon:'🔗',steps:[
@@ -2106,7 +2118,7 @@ const CR_GUIDES={
   takeoff:{icon:'📐',steps:[['Quantities from a plan','Add one plan sheet. Eagle I reads the scale and the dimensions and lists the quantities with how sure it is. Tick each number you’ve checked; only ticked ones can go on an estimate.']]},
   design:{icon:'🎨',steps:[['Show them the new design','Take or add a photo of their room and describe the new look. Eagle I makes a picture of that room with the new design, to talk around with the homeowner. It’s an idea, not a plan to build from.']]},
   driveprojects:{icon:'📁',steps:[['Projects found in your Drive','Each one is a folder that looks like a customer project. Untick any that aren’t, then add them. They come in as history: nobody gets an email, and each links to its Drive folder.']]},
-  calitem:{icon:'📅',steps:[['One thing on the calendar','What it is, when, and who’s on it. To move it, pick a new day under “Move it” (you can undo it). If a sub is on it, they’re asked to confirm the new dates. Tap “Open the deal” for the whole project.']]},
+  calitem:{icon:'📅',steps:[['One thing on the calendar','What it is, when, and who’s on it. To move it, pick a new day under “Move it” (you can undo it). If a sub is on it, they’re asked to confirm the new dates. Tap “Open the project” for the whole project.']]},
   calday:{icon:'📅',steps:[['One day','Everything on this day. Tap one to open it, or “＋ Add on this day” for something new.']]},
   handover:{icon:'🤝',steps:[['Hand over their work','Pick who takes over each kind of open work. Nothing is deleted and their history keeps their name. “Skip” leaves it with them.']]},
   coedit:{icon:'🏢',steps:[['A company in your group','Its name, what it does, how to reach it and its website show on its profile. “Take off the list” asks first, and its projects and files stay.']]},
@@ -2164,7 +2176,7 @@ function gdRender(){
 }
 // Every guide in one place (Account → How Eagle I works), to read again any time.
 const GB_SCREENS=[['home','Home (and Today)'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Jobs, subs & vendors'],['estimates','Money'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automations'],['company','Company details'],['setup','Import & setup'],['reports','Weekly reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
-const GB_WINDOWS=[['deal','A customer (deal)','Tap any card in Customers'],['newdeal','Adding a customer','Customers → ＋ Add a deal'],['estimate','An estimate','On a deal → ＋ Construction estimate'],['price','Pricing a project from plans','On a deal → 💰 Price this project'],['takeoff','Takeoff from plans','On a deal → 📐 Takeoff from plans'],['design','Showing the new design','On a deal → 🎨 Show them the new design'],['job','A job','Jobs → tap a job, or “Open the job” on a deal'],['sub','A sub’s private page','Jobs → tap a sub or vendor'],['vendorlist','Adding many vendors from a file','Jobs → 📄 Upload a PDF or Excel sheet'],['sop','One SOP','Jobs → SOPs → open any SOP'],['caladd','Adding to the calendar','Calendar → ＋ Add'],['mycal','Your calendar on your phone','Account → My calendar & morning email'],['loop','Emails you’re copied on','On Home, and on a deal or a job → For your information'],['driveprojects','Projects found in your Drive','Company details → Google Drive'],['lookas','See as someone else','Account → Team → 👁 See as someone else'],['search','Search','🔍 at the top'],['bin','Recycle bin','Account → 🗑 Recycle bin'],['activity','Who changed what','Account → Team → 📋 Activity log'],
+const GB_WINDOWS=[['deal','A customer','Tap any card in Customers'],['newdeal','Adding a customer','Customers → ＋ Add a project'],['estimate','An estimate','On a project → ＋ Construction estimate'],['price','Pricing a project from plans','On a project → 💰 Price this project'],['takeoff','Takeoff from plans','On a project → 📐 Takeoff from plans'],['design','Showing the new design','On a project → 🎨 Show them the new design'],['job','A job','Jobs → tap a job, or “Open the job” on a project'],['sub','A sub’s private page','Jobs → tap a sub or vendor'],['vendorlist','Adding many vendors from a file','Jobs → 📄 Upload a PDF or Excel sheet'],['sop','One SOP','Jobs → SOPs → open any SOP'],['caladd','Adding to the calendar','Calendar → ＋ Add'],['mycal','Your calendar on your phone','Account → My calendar & morning email'],['loop','Emails you’re copied on','On Home, and on a project or a job → For your information'],['driveprojects','Projects found in your Drive','Company details → Google Drive'],['lookas','See as someone else','Account → Team → 👁 See as someone else'],['search','Search','🔍 at the top'],['bin','Recycle bin','Account → 🗑 Recycle bin'],['activity','Who changed what','Account → Team → 📋 Activity log'],
   ['calday','One day on the calendar','Calendar → tap a day'],['calitem','One thing on the calendar','Calendar → tap anything on it'],['nudge','A payment reminder','Home → Needs you → an overdue invoice'],
   ['followup','Following up on an email','Home → Needs you → no reply yet'],['ckday','One check-in','Daily check-in → an earlier day, or Team'],['handover','Handing over someone’s work','Team → a person → Hand over their work'],
   ['coedit','A company in your group','Account → Our companies → Edit'],['homeowners','See as a homeowner','Team → 👁 See as someone else → A homeowner'],
@@ -2301,9 +2313,9 @@ async function dyOpen(){
     plApi('/api/crm/me/checkin').then(c=>{const i=document.getElementById('dy-ci');if(i)i.checked=c.on;}).catch(()=>{});
     if(d.phoneUrl)crQr(d.phoneUrl,'dy-qr');
     plApi('/api/crm/google').then(g=>{const el=document.getElementById('dy-gmail');if(!el)return;const c=g.connection;const mine=g.mailboxes.find(m=>m.mine&&m.signed_in);g.mailboxes.forEach(m=>GWM[m.id]=m.email);
-      if(c&&c.kind==='workspace'){el.innerHTML='<div class="pl-h">Your email</div><div class="sm" style="margin-top:0">Your company’s Google Workspace is connected, so your customer emails already land on their deals.</div>';return;}
+      if(c&&c.kind==='workspace'){el.innerHTML='<div class="pl-h">Your email</div><div class="sm" style="margin-top:0">Your company’s Google Workspace is connected, so your customer emails already land on their projects.</div>';return;}
       if(!g.signIn)return;
-      el.innerHTML='<div class="pl-h">Your Gmail</div>'+(mine?`<div class="sm" style="margin-top:0">✓ Connected as ${uxEsc(mine.email)}: your emails with customers land on their deals. <button class="btn-xs" onclick="gwRemove(${mine.id})">Disconnect</button></div>`:`<div class="sm" style="margin-top:0">Connect your Gmail and your emails with customers land on the right deals by themselves, and replies stop the follow-ups.</div><div class="vd-mbtns">${gBtn('Connect my Gmail','gwSignIn(false)',false)}</div>`);}).catch(()=>{});
+      el.innerHTML='<div class="pl-h">Your Gmail</div>'+(mine?`<div class="sm" style="margin-top:0">✓ Connected as ${uxEsc(mine.email)}: your emails with customers land on their projects. <button class="btn-xs" onclick="gwRemove(${mine.id})">Disconnect</button></div>`:`<div class="sm" style="margin-top:0">Connect your Gmail and your emails with customers land on the right projects by themselves, and replies stop the follow-ups.</div><div class="vd-mbtns">${gBtn('Connect my Gmail','gwSignIn(false)',false)}</div>`);}).catch(()=>{});
   }catch(e){uxOpen(uxHead('Could not load this',uxEsc(e.message)));}
 }
 async function dyReset(){if(!confirm('Make a new calendar link? Calendars using the old one stop updating until you add the new one.'))return;try{await plApi('/api/crm/me/calendar/reset',{body:{}});dyOpen();}catch(e){showNotif('Could not do that',e.message);}}
@@ -2589,7 +2601,7 @@ function cvOpen(key){
   if(i.source==='email')notes+=`<div class="sm">✦ Eagle I found this in an email and put it on the calendar.</div>`;
   if(i.auto&&i.type==='task')notes+=`<div class="sm">✦ Eagle I added this task.</div>`;
   const btn=[];
-  if(i.dealId&&i.type!=='followup')btn.push(i.type==='phase'?`<button class="btn-xs p" onclick="uxClose();jbOpen('${i.dealId}')">Open the job</button>`:`<button class="btn-xs p" onclick="uxClose();plOpenDeal('${i.dealId}')">Open the deal</button>`);
+  if(i.dealId&&i.type!=='followup')btn.push(i.type==='phase'?`<button class="btn-xs p" onclick="uxClose();jbOpen('${i.dealId}')">Open the job</button>`:`<button class="btn-xs p" onclick="uxClose();plOpenDeal('${i.dealId}')">Open the project</button>`);
   if(i.type==='task')btn.push(`<button class="btn-xs" onclick="cvTaskDone('${i.id}',${!i.done})">${i.done?'Not done yet':'✓ Mark done'}</button>`);
   if(i.type==='event')btn.push(`<button class="btn-xs" onclick="cvEdit('${i.key}')">Edit</button><button class="btn-xs" style="color:var(--red)" onclick="cvDelete('${i.id}')">Remove</button>`);
   if(i.type==='followup')btn.push(`<button class="btn-xs p" onclick="uxClose();ewFollow('${i.id}')">Review the follow-up</button>`);
@@ -2641,7 +2653,7 @@ async function cvEdit(key,day){
       <div><label for="cv-e-d">Day</label><input id="cv-e-d" type="date" class="cred-input" value="${d0}"></div>
       <div class="full"><label style="display:flex;gap:8px;align-items:center;font-size:17px"><input type="checkbox" id="cv-e-ad"${allDay?' checked':''} onchange="document.getElementById('cv-e-times').style.display=this.checked?'none':''"> All day</label></div>
       <div class="full" id="cv-e-times" style="display:${allDay?'none':'grid'};grid-template-columns:1fr 1fr;gap:8px 10px"><div><label for="cv-e-s">Starts</label><input id="cv-e-s" type="time" class="cred-input" value="${st}"></div><div><label for="cv-e-e">Ends</label><input id="cv-e-e" type="time" class="cred-input" value="${en}"></div></div>
-      <div class="full"><label for="cv-e-deal">Job or deal (optional)</label><select id="cv-e-deal" class="cred-input"><option value="">None</option>${CV.deals.map(x=>`<option value="${x.id}"${i&&i.dealId===x.id?' selected':''}>${uxEsc(x.title)}${x.contact_name?' · '+uxEsc(x.contact_name):''}</option>`).join('')}</select></div>
+      <div class="full"><label for="cv-e-deal">Job or project (optional)</label><select id="cv-e-deal" class="cred-input"><option value="">None</option>${CV.deals.map(x=>`<option value="${x.id}"${i&&i.dealId===x.id?' selected':''}>${uxEsc(x.title)}${x.contact_name?' · '+uxEsc(x.contact_name):''}</option>`).join('')}</select></div>
       ${crLeads()?`<div class="full"><label for="cv-e-who">Whose calendar</label><select id="cv-e-who" class="cred-input">${crCan('see_all')?'<option value="">Everyone’s</option>':''}${(crCan('see_all')?CR.team:CR.team.filter(m=>(CR.me&&m.id===CR.me.userId)||crBelow().some(b=>b.id===m.id))).map(m=>`<option value="${m.id}"${who===m.id?' selected':''}>${uxEsc(m.name||m.email)}${CR.me&&m.id===CR.me.userId?' (you)':''}</option>`).join('')}</select></div>`:''}
       <div class="full"><label for="cv-e-l">Where (optional)</label><input id="cv-e-l" class="cred-input" maxlength="300" value="${uxEsc(i&&i.location||'')}" placeholder="Address, or leave empty for the job’s"></div>
       <div class="full"><label for="cv-e-n">Notes (optional)</label><textarea id="cv-e-n" class="cred-input" rows="2" maxlength="2000">${uxEsc(i&&i.notes||'')}</textarea></div>
@@ -2904,7 +2916,7 @@ async function esLoad(){
   try{
     const [{estimates},cat]=await Promise.all([plApi('/api/crm/estimates'),plApi('/api/crm/catalog')]);
     ES.catalog=cat.items;ES.units=cat.units;
-    document.getElementById('es-list').innerHTML=estimates.length?estimates.map(esRow).join(''):'<div class="pl-empty">No estimates yet. Open a deal and tap “Construction estimate” or “Design agreement”.</div>';
+    document.getElementById('es-list').innerHTML=estimates.length?estimates.map(esRow).join(''):'<div class="pl-empty">No estimates yet. Open a project and tap “Construction estimate” or “Design agreement”.</div>';
     esRenderCatalog(cat.categories);
     // Cash flow, invoices and job costs only for people who may see money (their permissions).
     const money=crCan('money');document.getElementById('es-money').hidden=!money;
@@ -2912,7 +2924,7 @@ async function esLoad(){
     if(money){cfLoad();plApi('/api/crm/costing').then(({jobs})=>{
       document.getElementById('jc-all').innerHTML=jobs.length?jobs.map(j=>`<button class="pl-card" onclick="jbOpen('${j.id}')"><div class="pl-card-top"><div class="pl-card-title">${uxEsc(j.title)}</div><div class="pl-card-val">${j.marginPct==null?'—':j.marginPct+'%'}</div></div>
         <div class="pl-card-sub">Contract ${esMoney(j.contract)} · spent ${esMoney(j.actual)}${j.hasBudget?' of '+esMoney(j.budget)+' budget':''}</div>
-        <div class="pl-tags">${j.progressPct!=null?`<span class="pl-tag">${j.progressPct}% done</span>`:''}${j.spentPct!=null?`<span class="pl-tag${j.overPace?' warn':''}">${j.spentPct}% of budget spent</span>`:''}<span class="pl-tag">Collected ${esMoney(j.collected)}</span></div></button>`).join(''):'<div class="pl-empty">No signed jobs yet. A deal shows up here once its contract is signed.</div>';
+        <div class="pl-tags">${j.progressPct!=null?`<span class="pl-tag">${j.progressPct}% done</span>`:''}${j.spentPct!=null?`<span class="pl-tag${j.overPace?' warn':''}">${j.spentPct}% of budget spent</span>`:''}<span class="pl-tag">Collected ${esMoney(j.collected)}</span></div></button>`).join(''):'<div class="pl-empty">No signed jobs yet. A project shows up here once its contract is signed.</div>';
     }).catch(()=>{});}
     const y=new Date().getFullYear();
     document.getElementById('ex-box').innerHTML=crCan('data')?`<details class="pl-pb" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">Export for your accountant</summary>
@@ -2925,7 +2937,7 @@ async function esLoad(){
     const {invoices}=await plApi('/api/crm/invoices');
     const open=invoices.filter(i=>i.status==='sent'),month=new Date();month.setDate(1);month.setHours(0,0,0,0);
     document.getElementById('iv-strip').innerHTML=[[esMoney(open.reduce((n,i)=>n+Number(i.amount),0)),`Waiting for payment (${open.length})`],[esMoney(invoices.filter(i=>i.status==='paid'&&new Date(i.paid_at)>=month).reduce((n,i)=>n+Number(i.paid_amount||i.amount),0)),'Collected this month']].map(([v,l])=>`<div class="pl-tile"><div class="pl-tile-v">${uxEsc(v)}</div><div class="pl-tile-l">${uxEsc(l)}</div></div>`).join('');
-    document.getElementById('iv-list').innerHTML=invoices.filter(i=>i.status!=='void').slice(0,40).map(i=>ivRow(i,true)).join('')||'<div class="pl-empty">No invoices yet. Open a deal and tap “＋ New invoice”, or let the payment schedule make them as phases finish.</div>';
+    document.getElementById('iv-list').innerHTML=invoices.filter(i=>i.status!=='void').slice(0,40).map(i=>ivRow(i,true)).join('')||'<div class="pl-empty">No invoices yet. Open a project and tap “＋ New invoice”, or let the payment schedule make them as phases finish.</div>';
   }catch(e){document.getElementById('es-list').innerHTML='<div class="pl-empty">Could not load: '+uxEsc(e.message)+'</div>';}
 }
 function esRenderCatalog(categories){
@@ -3120,7 +3132,7 @@ async function tmLoad(){
     const boss=m.reports_to?tmName(m.reports_to):'';
     const under=d.members.filter(x=>x.reports_to===m.id);
     const line=m.disabled_at?'⏸ Turned off '+new Date(m.disabled_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+': can’t sign in':m.role==='owner'?'Runs the company':boss?'Reports to '+uxEsc(boss):m.role==='admin'?'Reports to the owner':'Reports to the owner and admins';
-    return `<div class="pl-item"><div class="pl-card-top"><div><div class="pl-item-t">${uxEsc(m.name||m.email)}${isMe?' (you)':''}</div><div class="pl-item-d">${uxEsc(m.email)} · ${m.open_deals} open deal${m.open_deals===1?'':'s'}</div><div class="pl-item-d">${line}${under.length?' · '+(under.length===1?'1 person reports':under.length+' people report')+' to them':''}</div></div><span class="pl-pill${m.role==='owner'?' on':''}">${uxEsc(m.role_label||tmLabel(m.role))}</span></div>
+    return `<div class="pl-item"><div class="pl-card-top"><div><div class="pl-item-t">${uxEsc(m.name||m.email)}${isMe?' (you)':''}</div><div class="pl-item-d">${uxEsc(m.email)} · ${m.open_deals} open project${m.open_deals===1?'':'s'}</div><div class="pl-item-d">${line}${under.length?' · '+(under.length===1?'1 person reports':under.length+' people report')+' to them':''}</div></div><span class="pl-pill${m.role==='owner'?' on':''}">${uxEsc(m.role_label||tmLabel(m.role))}</span></div>
       ${canEdit?`<div class="pl-form" style="margin-top:8px">
         <div><label for="tm-r-${m.id}">Role</label><select id="tm-r-${m.id}" onchange="tmRole('${m.id}',this.value)">${tmRoleOpts(m.role)}</select></div>
         <div><label for="tm-b-${m.id}">Reports to</label><select id="tm-b-${m.id}" onchange="tmBoss('${m.id}',this.value)">${tmBossOpts(m.role,m.reports_to||'',m.id)}</select></div>
@@ -3136,7 +3148,7 @@ function tmPermsHtml(m){
   const P=(CR.teamInfo&&CR.teamInfo.perms)||[];if(!P.length)return '';
   const role=tmLabel(m.role);
   return `<details class="tm-perms"${TM_OPEN.has(m.id)?' open':''} ontoggle="this.open?TM_OPEN.add('${m.id}'):TM_OPEN.delete('${m.id}')"><summary>What ${uxEsc((m.name||m.email).split(' ')[0])} can do${m.custom?' <span class="pl-tag warn">Adjusted</span>':` <span class="pl-tag">${uxEsc(role)} defaults</span>`}</summary>
-    <div class="sm" style="margin:6px 0 4px">Everyone can work deals, notes, tasks, visits, the calendar and job schedules. Tick what else ${uxEsc((m.name||m.email).split(' ')[0])} may do. Changing their role starts these over from the new role’s defaults.</div>
+    <div class="sm" style="margin:6px 0 4px">Everyone can work projects, notes, tasks, visits, the calendar and job schedules. Tick what else ${uxEsc((m.name||m.email).split(' ')[0])} may do. Changing their role starts these over from the new role’s defaults.</div>
     ${P.map(p=>{const on=!!m.permissions[p.key],mine=crCan(p.key),lock=!on&&!mine;return `<label class="pl-switch tm-perm"${lock?' title="You can’t give this because you don’t have it yourself."':''}><input type="checkbox" ${on?'checked':''} ${lock?'disabled':''} onchange="tmPerm('${m.id}','${p.key}',this)"><span><b>${uxEsc(p.label)}</b><br><span class="sm">${uxEsc(p.help)}</span></span></label>`;}).join('')}
     <div class="pl-h" style="font-size:16px;margin-top:10px">Emails they’re copied on</div>
     <label class="pl-switch tm-perm"><input type="checkbox" ${m.oversight?'checked':''} onchange="tmOversight('${m.id}',this)"><span><b>Just keep them in the loop</b><br><span class="sm">When ${uxEsc((m.name||m.email).split(' ')[0])} is only copied on an email, there are no reminders to answer it and nothing goes on their calendar. It’s listed on Today and on the project as “no action needed”, and in their 4pm email under “For your information”. Sent to them, or uses their first or last name, and it counts as theirs.</span></span></label>
@@ -3146,7 +3158,7 @@ function tmPermsHtml(m){
 function tmPermsSummary(m){
   const P=(CR.teamInfo&&CR.teamInfo.perms)||[];if(!P.length||!m.permissions||m.role==='owner')return '';
   const on=P.filter(p=>m.permissions[p.key]).map(p=>p.label.toLowerCase());
-  return `<div class="pl-item-d" style="margin-top:4px">Can also: ${on.length?uxEsc(on.join(', ')):'only work deals, tasks and the calendar'}</div>`;
+  return `<div class="pl-item-d" style="margin-top:4px">Can also: ${on.length?uxEsc(on.join(', ')):'only work projects, tasks and the calendar'}</div>`;
 }
 const TM_OPEN=new Set();
 async function tmPerm(id,key,box){
@@ -3206,7 +3218,7 @@ let TMN={};
 async function tmRemove(id){const name=TMN[id]||'this person';
   // First offer to give their open work to someone, so nothing is left with nobody.
   if(await tmHandover(id,{before:'remove'})===null)return;
-  if(!confirm('Remove '+name+'? Their login is deleted for good. Their history stays on each deal.\n\nWant them back later? Use “Turn off” instead: it keeps their login.'))return;
+  if(!confirm('Remove '+name+'? Their login is deleted for good. Their history stays on each project.\n\nWant them back later? Use “Turn off” instead: it keeps their login.'))return;
   try{await plApi('/api/crm/team/'+id,{method:'DELETE'});showNotif('Removed',name);tmLoad();}catch(e){showNotif('Could not remove',e.message);}
 }
 // Turn off (can't sign in, signed out everywhere, keeps their login and history) or back on.
@@ -3222,7 +3234,7 @@ function tmHandover(id,{before}={}){
   return new Promise((done)=>{
     TM_HO=done;
     uxOpen(uxHead('Hand over '+uxEsc(name.split(' ')[0])+'’s work',before?'Before you '+(before==='remove'?'remove':'turn off')+' '+uxEsc(name)+', give their open work to someone so nothing is left with nobody.':'Give their open work to someone else.')+`
-      <div class="sm" style="margin-top:0">Moves their open deals, upcoming site visits, open tasks, job phases not done, appointments still to come, and the people who report to them. Finished work and history stay under ${uxEsc(name.split(' ')[0])}’s name.</div>
+      <div class="sm" style="margin-top:0">Moves their open projects, upcoming site visits, open tasks, job phases not done, appointments still to come, and the people who report to them. Finished work and history stay under ${uxEsc(name.split(' ')[0])}’s name.</div>
       <label for="ho-to" style="display:block;font-weight:700;margin-top:10px">Give it to</label><select id="ho-to" class="cred-input">${others.map(m=>`<option value="${m.id}">${uxEsc(m.name||m.email)} · ${uxEsc(m.role_label||'')}</option>`).join('')}</select>
       <div class="vd-mbtns"><button class="btn btn-blue" onclick="tmHandoverGo('${id}',this)">Hand it over</button>${before?`<button class="btn-xs" onclick="uxClose();TM_HO&&TM_HO(false)">Skip: leave it with them</button>`:''}<button class="btn-xs" onclick="uxClose();TM_HO&&TM_HO(null)">Cancel</button></div><div class="sm" id="ho-msg"></div>`);
   });
@@ -3232,7 +3244,7 @@ async function tmHandoverGo(id,btn){
   const to=document.getElementById('ho-to').value;btn.disabled=true;
   try{const r=await plApi('/api/crm/team/'+id+'/handover',{body:{to}});const m=r.moved;
     const any=m.deals||m.visits||m.tasks||m.phases||m.appointments||m.reports;
-    showNotif('Handed over to '+(TMN[to]||'them'),any?`${m.deals} deals, ${m.visits} visits, ${m.tasks} tasks, ${m.phases} phases, ${m.appointments} appointments${m.reports?', '+m.reports+' people':''}.`:'They had nothing open to hand over.');
+    showNotif('Handed over to '+(TMN[to]||'them'),any?`${m.deals} projects, ${m.visits} visits, ${m.tasks} tasks, ${m.phases} phases, ${m.appointments} appointments${m.reports?', '+m.reports+' people':''}.`:'They had nothing open to hand over.');
     uxClose();const d=TM_HO;TM_HO=null;if(d)d(true);if(CR.view==='team')tmLoad();}
   catch(e){document.getElementById('ho-msg').textContent=e.message;btn.disabled=false;}
 }
@@ -3315,7 +3327,7 @@ function remBanner(){
   if(!SETUP_R.items.length){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='sr-banner';el.className='pl-banner';el.style.cssText='margin:10px 16px 0';const top=document.querySelector('.cr-top');if(!top)return;top.insertAdjacentElement('afterend',el);}
   const n=SETUP_R.items.length;
-  el.innerHTML=`<span>⚙️ ${n===1?'One important thing isn’t':n+' important things aren’t'} set up yet: ${uxEsc(SETUP_R.items[0].title.toLowerCase())}${n>1?' and more':''}.</span><button class="btn-xs p" onclick="remOpen()">See ${n===1?'it':'them'}</button><button class="btn-xs" onclick="this.parentNode.remove()" aria-label="Hide until next time">Later</button>`;
+  el.innerHTML=`<span>⚙️ ${n===1?'One important thing isn’t':n+' important things aren’t'} set up yet: ${uxEsc(SETUP_R.items[0].title.charAt(0).toLowerCase()+SETUP_R.items[0].title.slice(1)).replace(/eagle i/gi,'Eagle I')}${n>1?' and more':''}.</span><button class="btn-xs p" onclick="remOpen()">See ${n===1?'it':'them'}</button><button class="btn-xs" onclick="this.parentNode.remove()" aria-label="Hide until next time">Later</button>`;
 }
 // Each reminder's picture (public/crm-art/).
 const REM_ART={payments:'setup-projects',my_calendar:'setup-emails',projects:'setup-projects',drive:'setup-projects',vendors:'setup-vendors',team:'setup-vendors',emails:'setup-emails',my_gmail:'setup-emails',google:'setup-emails'};
@@ -3538,7 +3550,7 @@ async function stNext(btn){
     if(k==='data'){
       const picked=[...document.querySelectorAll('.st-pp:checked')].map(c=>(ST.found||[])[+c.dataset.i]).filter(Boolean);
       const nc=picked.filter(p=>p.kind==='customer').length,ns=picked.length-nc;
-      if(picked.length&&!confirm(`Add ${[nc?nc+' customer'+(nc===1?'':'s'):'',ns?ns+' sub'+(ns===1?'':'s')+' and supplier'+(ns===1?'':'s'):''].filter(Boolean).join(' and ')}?\n\n${nc?'They go in Customers as new leads. ':''}${ns?'Subs go in your subs list. ':''}Nobody is emailed now, and automatic emails only start for one when you move it to another stage.${picked.length>25?'\n\nThat’s a lot of people: have a quick look that they’re all right.':''}\n\nYou can undo this from Account → Import & setup.`)){btn.disabled=false;return;}
+      if(picked.length&&!confirm(`Add ${[nc?nc+' customer'+(nc===1?'':'s'):'',ns?ns+' sub'+(ns===1?'':'s')+' and supplier'+(ns===1?'':'s'):''].filter(Boolean).join(' and ')}?\n\n${nc?'They go in Customers as new leads. ':''}${ns?'Subs go in your subs list. ':''}Nobody is emailed now, and automatic emails only start for one when you move it to another status.${picked.length>25?'\n\nThat’s a lot of people: have a quick look that they’re all right.':''}\n\nYou can undo this from Account → Import & setup.`)){btn.disabled=false;return;}
       if(picked.length){const r=await plApi('/api/crm/setup/from-email',{body:{customers:picked.filter(p=>p.kind==='customer'),subs:picked.filter(p=>p.kind==='sub')}});
         showNotif('Added '+r.added,'Undo it any time from Account → Import & setup.');}
     }
@@ -3609,10 +3621,10 @@ async function gwLoad(){
       <div class="vd-mbtns"><button class="btn btn-blue" onclick="gwConnect(this)">Connect</button></div><div class="sm" id="gw-msg"></div>`;
   if(!c){
     el.innerHTML=`<div class="pl-pb">
-      ${d.signIn?`<div class="pl-item-t">Sign in with Google</div><div class="sm" style="margin-top:2px">For Gmail or any Google account. Each person signs in once, and their emails with customers land on the right deals by themselves.</div>
+      ${d.signIn?`<div class="pl-item-t">Sign in with Google</div><div class="sm" style="margin-top:2px">For Gmail or any Google account. Each person signs in once, and their emails with customers land on the right projects by themselves.</div>
         ${manage?`<label class="pl-switch" style="margin-top:8px;font-size:17px"><input type="checkbox" id="gw-drive-too" checked><span>Also keep every job’s files in my Google Drive</span></label>`:''}
         <div class="vd-mbtns" style="margin-top:8px">${gBtn('Sign in with Google','gwSignIn()')}</div>
-        <div class="sm">Google will ask you to allow Eagle I to read your email${manage?' (and use Google Drive, if ticked)':''}. Only emails with people in your CRM are kept. You can remove access any time in your Google account.</div>`:''}
+        <div class="sm">Google will ask you to allow Eagle I to read your email${manage?' (and use Google Drive, if ticked)':''}. Only emails with people in Eagle I are kept. You can remove access any time in your Google account.</div>`:''}
       ${d.configured&&manage?`<details style="margin-top:14px"${d.signIn?'':' open'}><summary style="cursor:pointer;font-weight:800">${d.signIn?'Company on Google Workspace? Connect every mailbox at once':'Connect Google Workspace'}</summary><div style="margin-top:10px">${workspaceSteps}</div></details>`:''}
       ${!manage&&!d.signIn?'<div class="sm">Not connected. Ask your account owner or an admin to connect it.</div>':''}</div>`;
     return;
@@ -3628,7 +3640,7 @@ async function gwLoad(){
     <div class="pl-card-top"><div>${head}</div><span class="pl-pill ${c.status==='connected'?'on':'need'}">${c.status==='connected'?'● On':'Needs a look'}</span></div>
     ${c.last_error?`<div class="pl-banner" style="margin-top:8px"><span>${uxEsc(c.last_error)}</span></div>`:''}
     <div class="vd-mbtns">${c.kind==='signin'&&!d.mineConnected?gBtn('Connect my Gmail','gwSignIn(false)',false):''}${manage?`<button class="btn-xs${c.kind==='signin'&&!d.mineConnected?'':' p'}" onclick="gwSync(this)">Read email now</button>${c.kind==='workspace'?'<button class="btn-xs" style="color:var(--red)" onclick="gwDisconnect()">Disconnect</button>':''}`:''}</div>
-    ${c.kind==='signin'?'<div class="sm">Everyone on your team can connect their own Gmail here (or from their own settings) so their customer emails land on deals too.</div>':''}
+    ${c.kind==='signin'?'<div class="sm">Everyone on your team can connect their own Gmail here (or from their own settings) so their customer emails land on projects too.</div>':''}
     <div id="gw-drive"></div>
     <div class="pl-h" style="font-size:17px">Mailboxes</div>
     <div class="pl-list">${d.mailboxes.map(mbox).join('')||'<div class="sm">No mailboxes yet.</div>'}</div>
@@ -3642,7 +3654,7 @@ async function gwConnect(btn){
 }
 async function gwInclude(id,on){try{await plApi('/api/crm/google/mailboxes/'+id,{method:'PATCH',body:{included:on}});}catch(e){showNotif('Could not save',e.message);gwLoad();}}
 async function gwSync(btn){btn.disabled=true;try{const r=await plApi('/api/crm/google/sync',{body:{}});showNotif('Done',`Read ${r.read} emails; ${r.stored} were with customers.`);}catch(e){showNotif('Could not read email',e.message);}gwLoad();}
-async function gwDisconnect(){if(!confirm('Stop reading your team’s email? Emails already on deals stay there.'))return;try{await plApi('/api/crm/google',{method:'DELETE'});gwLoad();}catch(e){showNotif('Could not disconnect',e.message);}}
+async function gwDisconnect(){if(!confirm('Stop reading your team’s email? Emails already on projects stay there.'))return;try{await plApi('/api/crm/google',{method:'DELETE'});gwLoad();}catch(e){showNotif('Could not disconnect',e.message);}}
 
 async function payLoad(){
   const el=document.getElementById('pay-box');if(!el)return;
@@ -3742,7 +3754,7 @@ async function prOpen(dealId){
   try{const r=await plApi('/api/crm/deals/'+dealId+'/pricing');PR.d=r;prRender(r.run&&!PR.fresh?r.run:null);}
   catch(e){uxOpen(uxHead('Could not open pricing',uxEsc(e.message)));}
 }
-function prBack(){return `<div class="vd-mbtns" style="margin-top:14px"><button class="btn-xs" onclick="clearTimeout(PR.poll);plOpenDeal('${PR.dealId}')">← Back to the deal</button></div>`;}
+function prBack(){return `<div class="vd-mbtns" style="margin-top:14px"><button class="btn-xs" onclick="clearTimeout(PR.poll);plOpenDeal('${PR.dealId}')">← Back to the project</button></div>`;}
 const PR_STEPS=['Read the plans','Check it','Prices out','Estimate ready'];
 function prSteps(n){return `<div class="pl-tags" style="margin:0 0 12px">${PR_STEPS.map((s,i)=>`<span class="pl-tag${i===n?' gA':i<n?'':' '}"${i===n?' style="font-weight:800"':''}>${i<n?'✓ ':''}${i+1}. ${s}</span>`).join('')}</div>`;}
 function prRender(run){
@@ -3753,7 +3765,7 @@ function prRender(run){
     uxOpen(uxHead('💰 Price this project',title)+prSteps(0)+`
       <div class="pl-banner" style="margin-bottom:10px"><span>Eagle I reads the plans and writes the scope of work, the material takeoff and a rough budget, then finds the right subs and suppliers. You check it all, and nothing is sent until you press Send. When the prices come back, it builds the estimate from the best ones.</span></div>
       ${run&&run.status==='failed'?`<div class="pl-banner" style="border-color:var(--red);margin-bottom:10px"><span>Last time: ${uxEsc(run.error||'it didn’t work')}</span></div>`:''}
-      ${!d.ai?'<div class="sm">Reading plans needs the AI switched on (ANTHROPIC_API_KEY on the server).</div>':!files.length?'<div class="sm">Add the plans to this deal first: open the deal, then Photos &amp; files (PDFs, or photos of the sheets).</div>':`
+      ${!d.ai?'<div class="sm">Reading plans needs the AI switched on (ANTHROPIC_API_KEY on the server).</div>':!files.length?'<div class="sm">Add the plans to this project first: open the project, then Photos &amp; files (PDFs, or photos of the sheets).</div>':`
       <div class="pl-h">Which files to read</div><div class="sm" style="margin-top:0">Mark the design package (finishes, fixtures, selections) so Eagle I uses its exact products.</div><div class="pl-list">${files.map((f,i)=>`<div class="pl-item" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:10px;align-items:center;cursor:pointer;flex:1;min-width:200px"><input type="checkbox" class="pr-f" value="${f.id}"${i<d.maxFiles?' checked':''} style="width:22px;height:22px;flex:0 0 auto"><span style="min-width:0;overflow-wrap:anywhere"><b>${uxEsc(f.filename)}</b><span class="sm" style="margin:0;display:block">${Math.max(1,Math.round(f.size/1024))} KB · ${new Date(f.created_at).toLocaleDateString()}</span></span></label><select class="pr-role" data-id="${f.id}" aria-label="What ${uxEsc(f.filename)} is"><option value="plans">Plans</option><option value="design"${PR_DESIGN.test(f.filename)?' selected':''}>Design package</option></select></div>`).join('')}</div>
       <div class="pl-form"><div class="full"><label for="pr-notes">Anything Eagle I should know (optional)</label><textarea id="pr-notes" rows="2" class="cred-input" placeholder="e.g. homeowner supplies appliances; keep the existing windows; mid-range finishes"></textarea></div></div>
       <div class="vd-mbtns"><button class="btn btn-blue" onclick="prStart(this)">Read the plans</button><span class="sm" style="margin:0">Takes a few minutes. You can close this and come back.</span></div>`}`+prBack());
@@ -3802,7 +3814,7 @@ function prReview(run){
         ${m.how?`<div class="sm" style="margin:4px 0 0">${uxEsc(m.how)}</div>`:''}</div>`).join('')}</div></details>
     ${prPlanExtras(run)}
     <div class="pl-h" style="margin-top:16px">Who gets asked for prices</div>
-    <div class="sm">Ticked people get their part: the scope, the lines to price and the plans, never anything else on the deal. “Found nearby” are local businesses from Google, with the email on their website; they’re added to your subs and vendors when you send.</div>
+    <div class="sm">Ticked people get their part: the scope, the lines to price and the plans, never anything else on the project. “Found nearby” are local businesses from Google, with the email on their website; they’re added to your subs and vendors when you send.</div>
     ${run.packages.map(p=>`<div class="pl-pb" style="margin-top:10px" data-pk="${p.key}">
       <div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t">${uxEsc(p.label)}</div><div class="pl-item-d">${PR_KIND[p.kind]}${p.items.length?` · ${p.items.length} material${p.items.length===1?'':'s'}`:''}</div></div><div class="pl-card-val">${esMoney(p.rough||0)}<div class="sm" style="margin:0;text-align:right">rough</div></div></div>
       ${p.kind==='crew'?'<div class="sm">Your own crew does this, so nobody is asked. The rough number goes on the estimate; change it there.</div>':`
@@ -3922,9 +3934,9 @@ async function tkOpen(dealId){
       ${r.ai?(files.length?`<div class="pl-form"><div class="full"><label for="tk-file">Plan file</label><select id="tk-file">${files.map(f=>`<option value="${f.id}">${uxEsc(f.filename)}</option>`).join('')}</select></div>
         <div class="full"><label for="tk-focus">What to measure (optional)</label><input id="tk-focus" class="cred-input" placeholder="e.g. flooring, drywall, paint, base trim, tile in both baths"></div></div>
         <div class="vd-mbtns"><button class="btn btn-blue" onclick="tkRead(this)">Read the plans</button><span class="sm" style="margin:0">Takes up to a minute.</span></div>`
-        :'<div class="sm">Add the plans to this deal first (Photos &amp; files: PDF or a photo of the sheet).</div>'):'<div class="sm">Reading plans needs the AI switched on (ANTHROPIC_API_KEY on the server).</div>'}
+        :'<div class="sm">Add the plans to this project first (Photos &amp; files: PDF or a photo of the sheet).</div>'):'<div class="sm">Reading plans needs the AI switched on (ANTHROPIC_API_KEY on the server).</div>'}
       <div id="tk-out">${r.takeoffs.map(tkHtml).join('')}</div>
-      <div class="vd-mbtns" style="margin-top:12px"><button class="btn-xs" onclick="plOpenDeal('${dealId}')">← Back to the deal</button></div>`);
+      <div class="vd-mbtns" style="margin-top:12px"><button class="btn-xs" onclick="plOpenDeal('${dealId}')">← Back to the project</button></div>`);
   }catch(e){uxOpen(uxHead('Could not open takeoffs',uxEsc(e.message)));}
 }
 function tkHtml(t){
@@ -3955,12 +3967,12 @@ async function vzOpen(dealId){
     const photos=files.filter(f=>f.kind==='photo');
     uxOpen(uxHead('🎨 Design picture','Show the homeowner their own room with the new design. A picture to talk around, not a rendering to build from.')+
       (!st.available?'<div class="pl-banner"><span>The design visualizer isn’t switched on yet: the server needs an image AI key (OPENAI_API_KEY).</span></div>':
-      !photos.length?'<div class="sm">Add a photo of the room to this deal first.</div>':
+      !photos.length?'<div class="sm">Add a photo of the room to this project first.</div>':
       `<div class="sm">${st.used} of ${st.limit} pictures used this month.</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px">${photos.map((f,i)=>`<label style="position:relative;cursor:pointer"><input type="radio" name="vz-photo" value="${f.id}" ${i===0?'checked':''} style="position:absolute;left:6px;top:6px"><img src="/api/crm/files/${f.id}" alt="${uxEsc(f.caption||f.filename)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--bdr2)"></label>`).join('')}</div>
       <label for="vz-design" style="display:block;font-size:15px;font-weight:700;margin-top:10px">The design</label><textarea id="vz-design" class="cred-input" rows="3" placeholder="e.g. white shaker cabinets, quartz counters with a waterfall island, brass pulls, light oak floors"></textarea>
-      <div class="vd-mbtns"><button class="btn btn-blue" onclick="vzMake('${dealId}',this)">Make the picture</button><span class="sm" style="margin:0">Takes about 30 seconds. Saved to the deal for your team only.</span></div><div id="vz-out"></div>`)+
-      `<div class="vd-mbtns" style="margin-top:12px"><button class="btn-xs" onclick="plOpenDeal('${dealId}')">← Back to the deal</button></div>`);
+      <div class="vd-mbtns"><button class="btn btn-blue" onclick="vzMake('${dealId}',this)">Make the picture</button><span class="sm" style="margin:0">Takes about 30 seconds. Saved to the project for your team only.</span></div><div id="vz-out"></div>`)+
+      `<div class="vd-mbtns" style="margin-top:12px"><button class="btn-xs" onclick="plOpenDeal('${dealId}')">← Back to the project</button></div>`);
   }catch(e){uxOpen(uxHead('Could not open it',uxEsc(e.message)));}
 }
 async function vzMake(dealId,btn){
@@ -4114,7 +4126,7 @@ async function wlLoad(){
     el.innerHTML=`<div class="pl-h">What wins and loses jobs <span class="sm" style="margin:0;font-weight:400">${w.won} won of ${w.closed} closed (${w.overall}%), last 18 months</span></div>
       <div class="cc-box"><div class="lbl">What it means</div><ul style="margin:4px 0 0 18px;font-size:17px;line-height:1.55">${w.summary.insights.map(x=>'<li>'+uxEsc(x)+'</li>').join('')}</ul><div class="lbl">Do this</div><div class="cc-lines"><b>${uxEsc(w.summary.action)}</b></div></div>
       <div class="pl-list" style="margin-top:8px">${w.groups.map(g=>`<div class="pl-item"><div class="pl-item-t">${uxEsc(g.label)}</div>${g.rows.map(r=>`<div style="display:flex;align-items:center;gap:8px;font-size:16px;margin-top:4px"><span style="flex:0 0 42%;min-width:0;overflow-wrap:anywhere">${uxEsc(r.group)}</span><span style="flex:1;background:var(--bg4);border-radius:5px;height:10px;overflow:hidden"><span style="display:block;height:100%;width:${r.winRate}%;background:var(--green)"></span></span><span style="white-space:nowrap">${r.winRate}% · ${r.deals}</span></div>`).join('')}</div>`).join('')}
-      ${w.lostReasons.length?`<div class="pl-item"><div class="pl-item-t">Why deals were lost</div><div class="pl-tags">${w.lostReasons.map(r=>`<span class="pl-tag">${uxEsc(r.reason)} · ${r.n}</span>`).join('')}</div></div>`:''}</div>`;}
+      ${w.lostReasons.length?`<div class="pl-item"><div class="pl-item-t">Why projects were lost</div><div class="pl-tags">${w.lostReasons.map(r=>`<span class="pl-tag">${uxEsc(r.reason)} · ${r.n}</span>`).join('')}</div></div>`:''}</div>`;}
   catch(e){el.innerHTML='';}
 }
 const FL={dealId:null,files:[],folder:'all',folders:{},drive:{on:false},maxMb:8};
@@ -4332,23 +4344,23 @@ function plRender(){
   const weekAgo=Date.now()-7*86400000;
   const newWeek=d.deals.filter(x=>x.inbound&&new Date(x.created_at).getTime()>weekAgo).length;
   document.getElementById('pl-strip').innerHTML=[
-    [selling.length,'Deals being sold'],...(d.moneyHidden?[]:[[plMoney(d.openValue)||'$0','Value being sold']]),[newWeek,'New leads this week'],[d.needsYou,'Need you']
+    [selling.length,'Projects being sold'],...(d.moneyHidden?[]:[[plMoney(d.openValue)||'$0','Value being sold']]),[newWeek,'New leads this week'],[d.needsYou,'Need you']
   ].map(([v,l])=>`<div class="pl-tile"><div class="pl-tile-v">${uxEsc(v)}</div><div class="pl-tile-l">${uxEsc(l)}</div></div>`).join('');
   document.getElementById('pl-paused-banner').innerHTML=d.settings&&d.settings.paused?'<div class="pl-banner"><span>⏸ All automatic emails are paused. Nothing is being sent.</span><button class="btn-xs p" onclick="plSetting({paused:false})">Resume</button></div>':'';
   const mine=open.filter(x=>CR.me&&x.owner_user_id===CR.me.userId);
-  const chips=[['open','All open',open.length]].concat(CR.team.length>1?[['mine','My deals',mine.length]]:[]).concat(d.stages.filter(s=>!s.hidden||d.counts[s.key]).map(s=>[s.key,s.label,d.counts[s.key]||0]));
+  const chips=[['open','All open',open.length]].concat(CR.team.length>1?[['mine','Mine',mine.length]]:[]).concat(d.stages.filter(s=>!s.hidden||d.counts[s.key]).map(s=>[s.key,s.label,d.counts[s.key]||0]));
   document.getElementById('pl-stages').innerHTML=chips.map(([k,l,n])=>`<button class="pl-chip${PL.filter===k?' active':''}" role="tab" aria-selected="${PL.filter===k}" onclick="PL.filter='${k}';plRender()">${uxEsc(l)}<b>${n}</b></button>`).join('');
   const q=(document.getElementById('pl-search').value||'').trim().toLowerCase();
   let list=PL.filter==='open'?open:PL.filter==='mine'?mine:d.deals.filter(x=>x.stage===PL.filter);
   if(q)list=d.deals.filter(x=>[x.title,x.contact_name,x.contact_email,x.contact_phone,x.property_address].some(v=>String(v||'').toLowerCase().includes(q)));
   const el=document.getElementById('pl-list');
   if(!list.length){
-    el.innerHTML=`<div class="pl-empty">${q?'No deals match that search.':d.deals.length?'Nothing in this stage right now.':(CR.me&&CR.me.hasMarketing?'No deals yet. Leads from your Eagle I landing pages will appear here on their own, or tap “Add a deal” to add one yourself.':'No deals yet. Tap “Add a deal” to add your first one.')}</div>`;return;
+    el.innerHTML=`<div class="pl-empty">${q?'No projects match that search.':d.deals.length?'Nothing in this status right now.':(CR.me&&CR.me.hasMarketing?'No projects yet. Leads from your Eagle I landing pages will appear here on their own, or tap “Add a project” to add one yourself.':'No projects yet. Tap “Add a project” to add your first one.')}</div>`;return;
   }
   el.innerHTML=list.map(x=>{
     const st=plStage(x.stage);
     const waiting=x.stage==='new'&&!x.first_response_at;
-    const tags=[...(x.grade?[`<span class="pl-tag g${x.grade}" title="Fit score ${x.score}">Fit ${x.grade}</span>`]:[]),`<span class="pl-tag st-${uxEsc(x.stage)}">${uxEsc(st.label)}</span>`,`<span class="pl-tag">${plAgo(x.stage_entered_at)} in stage</span>`];
+    const tags=[...(x.grade?[`<span class="pl-tag g${x.grade}" title="Fit score ${x.score}">Fit ${x.grade}</span>`]:[]),`<span class="pl-tag st-${uxEsc(x.stage)}">${uxEsc(st.label)}</span>`,`<span class="pl-tag">${plAgo(x.stage_entered_at)} in status</span>`];
     if(waiting)tags.push(`<span class="pl-tag warn">Waiting ${plAgo(x.created_at)}</span>`);
     if(x.site_visit_at&&new Date(x.site_visit_at)>new Date(Date.now()-86400000))tags.push(`<span class="pl-tag">📅 ${new Date(x.site_visit_at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span>`);
     if(CR.team.length>1)tags.push(`<span class="pl-tag">${x.owner_name?'👤 '+uxEsc(x.owner_name):'Unassigned'}</span>`);
@@ -4393,21 +4405,21 @@ function plField(id,label,val,attrs){return `<div class="${attrs&&attrs.full?'fu
 
 function plNewDeal(subId){
   if(!PL.data){plLoad().then(()=>plNewDeal(subId));return;}
-  uxOpen(uxHead('Add a deal','A person and the project you are selling them.')+
+  uxOpen(uxHead('Add a project','A person and the project you are selling them.')+
     `<div class="pl-form">
       ${plField('pln-name','Name *','',{ph:'e.g. Maria Garcia'})}${plField('pln-phone','Phone','',{type:'tel',mode:'tel'})}
       ${plField('pln-email','Email','',{type:'email',mode:'email',full:true})}
       ${plField('pln-address','Property address','',{ph:'Street, city, ZIP',full:true})}
       ${plField('pln-title','Project','',{ph:'e.g. Kitchen + primary bath'})}${plField('pln-value','Estimated value','',{ph:'e.g. 85k',mode:'decimal'})}
       <div><label for="pln-type">Type of project</label><select id="pln-type">${plTypeOptions('')}</select></div>
-      <div><label for="pln-stage">Stage</label><select id="pln-stage">${plStageOptions('new')}</select></div>
+      <div><label for="pln-stage">Status</label><select id="pln-stage">${plStageOptions('new')}</select></div>
       <div><label for="pln-source">Where it came from</label><select id="pln-source">${plSourceOptions('manual')}</select></div>
       ${CR.team.length>1?`<div class="full"><label for="pln-owner">Who's handling it</label><select id="pln-owner">${crOwnerOptions(CR.me&&CR.me.userId)}</select></div>`:''}
       ${CR.subs.length?`<div class="full"><label for="pln-sub">Company</label><select id="pln-sub">${sbOptions(typeof subId==='string'?subId:CR.sub)}</select></div>`:''}
       <div class="full"><label for="pln-note">Note</label><textarea id="pln-note" class="cred-input" rows="3"></textarea></div>
     </div>
-    <div class="sm">If you pick a later stage, that stage's approved automatic emails start for this deal.</div>
-    <div class="vd-mbtns"><button class="btn btn-blue" onclick="plSaveNew(this)">Add deal</button><button class="btn-xs" onclick="uxClose()">Cancel</button></div><div class="sm" id="pln-err"></div>`);
+    <div class="sm">If you pick a later status, that status's approved automatic emails start for this project.</div>
+    <div class="vd-mbtns"><button class="btn btn-blue" onclick="plSaveNew(this)">Add project</button><button class="btn-xs" onclick="uxClose()">Cancel</button></div><div class="sm" id="pln-err"></div>`);
   setTimeout(()=>{const n=document.getElementById('pln-name');if(n)n.focus();},50);
 }
 async function plSaveNew(btn,anyway){
@@ -4416,7 +4428,7 @@ async function plSaveNew(btn,anyway){
   btn.disabled=true;
   // Already in the pipeline? Say so before making a second one.
   if(!anyway){try{const {matches}=await plApi('/api/crm/deals/duplicates',{body:{name:v('pln-name'),email:v('pln-email'),phone:v('pln-phone'),address:v('pln-address')}});
-    if(matches.length){btn.disabled=false;document.getElementById('pln-err').innerHTML=`<div class="pl-banner" style="display:block"><b>This may already be in Customers:</b>${matches.map(m=>`<div style="margin-top:8px">“${uxEsc(m.title)}” · ${uxEsc(m.name)} · ${uxEsc(m.stage)} <span class="sm">(${uxEsc(m.why)})</span> <button class="btn-xs p" onclick="CR.dirty=false;uxClose();plOpenDeal('${m.id}')">Open that deal</button></div>`).join('')}<div class="vd-mbtns"><button class="btn-xs" onclick="plSaveNew(this,true)">It’s different: add a new one anyway</button></div></div>`;return;}}catch(e){}}
+    if(matches.length){btn.disabled=false;document.getElementById('pln-err').innerHTML=`<div class="pl-banner" style="display:block"><b>This may already be in Customers:</b>${matches.map(m=>`<div style="margin-top:8px">“${uxEsc(m.title)}” · ${uxEsc(m.name)} · ${uxEsc(m.stage)} <span class="sm">(${uxEsc(m.why)})</span> <button class="btn-xs p" onclick="CR.dirty=false;uxClose();plOpenDeal('${m.id}')">Open that project</button></div>`).join('')}<div class="vd-mbtns"><button class="btn-xs" onclick="plSaveNew(this,true)">It’s different: add a new one anyway</button></div></div>`;return;}}catch(e){}}
   try{
     const r=await plApi('/api/crm/deals',{body:{...(document.getElementById('pln-sub')?{subsidiaryId:v('pln-sub')||null}:{}),name:v('pln-name'),phone:v('pln-phone'),email:v('pln-email'),address:v('pln-address'),title:v('pln-title'),projectType:v('pln-type')||null,value:v('pln-value'),stage:v('pln-stage'),source:v('pln-source'),note:v('pln-note'),ownerUserId:document.getElementById('pln-owner')?v('pln-owner'):undefined}});
     uxClose();showNotif('Deal added',r.deal.title);await plLoad();
@@ -4430,7 +4442,7 @@ function crWhen(t){const d=new Date(t),now=new Date();const day=x=>x.toLocaleDat
 // The one thing to do next on a deal, with a button that goes there.
 function plNextStep(x,n){
   if(!n)return '';
-  const go={tasks:['See tasks',"document.getElementById('pld-task').scrollIntoView({block:'center'})"],invoices:['See invoices',"document.getElementById('pld-inv').scrollIntoView({block:'center'})"],estimates:['See estimates',"document.getElementById('pld-est').scrollIntoView({block:'center'})"],job:['Open the job',`jbOpen('${x.id}')`],stage:['Change the stage',"document.getElementById('pld-stage').focus()"]}[n.action];
+  const go={tasks:['See tasks',"document.getElementById('pld-task').scrollIntoView({block:'center'})"],invoices:['See invoices',"document.getElementById('pld-inv').scrollIntoView({block:'center'})"],estimates:['See estimates',"document.getElementById('pld-est').scrollIntoView({block:'center'})"],job:['Open the job',`jbOpen('${x.id}')`],stage:['Change the status',"document.getElementById('pld-stage').focus()"]}[n.action];
   const contact=n.action==='contact'?(x.contact_phone?`<a class="btn-xs p" href="tel:${uxEsc(x.contact_phone)}">📞 Call</a>`:'')+(x.contact_email?`<a class="btn-xs" href="mailto:${uxEsc(x.contact_email)}">✉️ Email</a>`:''):'';
   return `<div class="nx nx-${n.tone}"><div class="nx-l">Next step</div><div class="nx-t">${uxEsc(n.text)}</div>${go||contact?`<div class="vd-mbtns" style="margin-top:8px">${go?`<button class="btn-xs p" onclick="${go[1]}">${go[0]}</button>`:''}${contact}</div>`:''}</div>`;
 }
@@ -4618,7 +4630,7 @@ function dbHtml(d){
     ${st('report','report','Site Report',x.reportedToday,x.checkedIn?'Checked in today':'Reported today','Not reported today',"ckOpen('mine')")}</div>`;
   const est=crCan('estimates');
   return `<section class="db">
-    <header class="db-hero" data-hero><div class="db-hl"><h1 class="db-co">${uxEsc(dbCompany())}</h1><div class="db-role">${uxEsc(role)} Dashboard</div>
+    <header class="db-hero" data-hero><div class="db-hl"><h1 class="db-co">${uxEsc(dbCompany())}</h1><div class="db-role">${uxEsc(role)}</div>
       <div class="db-hi">${uxEsc(document.getElementById('hm-hi').textContent)}. ${uxEsc(document.getElementById('hm-sub').textContent)}</div></div></header>
     ${dzHtml()}
     <div class="db-r1">${lead}${tile('layers','Active Projects',`${pl(c.jobs,'job')} underway`,"crView('jobs')")}${ask}${draw}${orders}</div>
@@ -4759,7 +4771,7 @@ async function spDelete(id){if(!confirm('Delete this SOP? This can’t be undone
 async function plOpenDeal(id){
   uxOpen(uxHead('Loading…'));
   let d;
-  try{d=await plApi('/api/crm/deals/'+id);if(!PL.data)await plLoad().catch(()=>{});}catch(e){uxOpen(uxHead('Could not open this deal',uxEsc(e.message)));return;}
+  try{d=await plApi('/api/crm/deals/'+id);if(!PL.data)await plLoad().catch(()=>{});}catch(e){uxOpen(uxHead('Could not open this project',uxEsc(e.message)));return;}
   const x=d.deal;PL.openDeal=id;
   const upcoming=d.automations.filter(a=>a.status==='pending');
   const actorLbl={owner:'Your team',eagle_i:'Eagle I',contact:x.contact_name};
@@ -4767,7 +4779,7 @@ async function plOpenDeal(id){
   const zipInfo=x.zip_median_value?` · county median home value in ${uxEsc(x.property_zip)}: ${plMoney(x.zip_median_value)}`:'';
   uxOpen(uxHead(uxEsc(x.title),(x.subsidiary_name?'🏢 '+uxEsc(x.subsidiary_name)+' · ':'')+uxEsc(plSourceLabel(x.source))+' · added '+new Date(x.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+zipInfo)+
     plNextStep(x,d.nextStep)+`<div class="pl-form">
-      <div class="full"><label for="pld-stage">Stage</label><select id="pld-stage" onchange="plStageChanged('${x.id}',this)">${plStageOptions(x.stage)}</select></div>
+      <div class="full"><label for="pld-stage">Status</label><select id="pld-stage" onchange="plStageChanged('${x.id}',this)">${plStageOptions(x.stage)}</select></div>
       ${plField('pld-title','Project',x.title)}${crCan('money')?plField('pld-value','Estimated value',x.value==null?'':Math.round(x.value),{mode:'decimal',ph:'e.g. 85k'}):''}
       <div class="full"><label for="pld-type">Type of project</label><select id="pld-type">${plTypeOptions(x.project_type||'')}</select></div>
       ${plField('pld-name','Name',x.contact_name)}${plField('pld-phone','Phone',x.contact_phone,{type:'tel',mode:'tel'})}
@@ -4827,7 +4839,7 @@ async function plOpenDeal(id){
     <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="plAddNote('${x.id}',this)">Save note</button>${window.SpeechRecognition||window.webkitSpeechRecognition?`<button class="btn-xs" id="pld-mic" onclick="vnToggle()">🎤 Talk</button>`:''}</div>
     <div class="pm-hide"><div class="pl-h">Coming up automatically</div>
     ${upcoming.length?'<ul class="pl-tl">'+upcoming.map(a=>`<li class="eagle_i">✉️ ${uxEsc(a.playbook_name)}, email ${a.step}<div class="pl-tl-meta">${new Date(a.due_at)>new Date()?'Going out '+crWhen(a.due_at):'Going out at the next chance (weekdays 9 to 5 Central)'}${a.cancel_reason==='one_a_day'?' · held a day so they don’t get two at once':''}</div></li>`).join('')+'</ul>':`<div class="sm">Nothing scheduled.${x.contact_email?'':' This contact has no email address, so no automatic emails can go out.'}</div>`}
-    ${(()=>{const why={replied:'they replied',stage_changed:'the deal moved to another stage',opted_out:'they asked not to get emails',no_email:'there’s no email address for them',switched_off:'that automatic email was switched off',not_approved:'its wording wasn’t approved yet',no_address:'your business address is missing (Account → Company details)',rescheduled:'the visit was rescheduled',too_late:'it was too late to send',skipped:'someone chose to skip it',invoice_changed:'the invoice changed or was paid',estimate_changed:'the estimate changed or was signed',no_review_link:'no review link is set up yet',deal_closed:'the deal was closed',item_removed:'the item was removed',warranty_changed:'the warranty date changed',deal_deleted:'the deal was deleted'};
+    ${(()=>{const why={replied:'they replied',stage_changed:'the project moved to another status',opted_out:'they asked not to get emails',no_email:'there’s no email address for them',switched_off:'that automatic email was switched off',not_approved:'its wording wasn’t approved yet',no_address:'your business address is missing (Account → Company details)',rescheduled:'the visit was rescheduled',too_late:'it was too late to send',skipped:'someone chose to skip it',invoice_changed:'the invoice changed or was paid',estimate_changed:'the estimate changed or was signed',no_review_link:'no review link is set up yet',deal_closed:'the project was closed',item_removed:'the item was removed',warranty_changed:'the warranty date changed',deal_deleted:'the project was deleted'};
       const not=d.automations.filter(a=>a.status==='cancelled'&&a.cancel_reason&&a.cancel_reason!=='rescheduled_auto'&&Date.now()-new Date(a.due_at)<30*86400000).slice(-6);
       return not.length?'<div class="pl-h">Not sent</div><ul class="pl-tl">'+not.map(a=>`<li class="eagle_i">🚫 ${uxEsc(a.playbook_name)}, email ${a.step}<div class="pl-tl-meta">Not sent because ${uxEsc(why[a.cancel_reason]||a.cancel_reason.replace(/_/g,' '))}</div></li>`).join('')+'</ul>':'';})()}
     </div><div id="pld-updates"></div><div id="pld-emails"></div><div id="pld-loop"></div>
@@ -4902,7 +4914,7 @@ async function cpLoad(){
           <div class="cp-top">${c.slug==='levi-homes'||c.logo?`<img class="cp-logo" src="${uxEsc(c.slug==='levi-homes'?'/home/lion.png':c.logo)}" alt="${uxEsc(c.name)} logo"><span class="cp-bar" aria-hidden="true"></span>`:''}
             <div><h1 class="cp-name">${uxEsc(c.name)}</h1>${c.what?`<div class="cp-tag">${uxEsc(c.what)}</div>`:''}${c.upcoming?'<span class="pl-tag" style="margin-top:8px">Upcoming</span>':''}</div></div>
           <div class="cp-rule" aria-hidden="true"></div>
-          <div class="vd-mbtns" style="margin-top:18px"><button class="btn btn-blue" onclick="plNewDeal('${c.id}')">＋ Add a deal</button><button class="btn-xs" onclick="sbPick('${c.id}','');crView('pipeline')">Its customers</button>${edit?`<button class="btn-xs" onclick="cpEdit('${c.id}')">Edit details</button>`:''}</div>
+          <div class="vd-mbtns" style="margin-top:18px"><button class="btn btn-blue" onclick="plNewDeal('${c.id}')">＋ Add a project</button><button class="btn-xs" onclick="sbPick('${c.id}','');crView('pipeline')">Its customers</button>${edit?`<button class="btn-xs" onclick="cpEdit('${c.id}')">Edit details</button>`:''}</div>
           ${c.website&&site(c.website)?`<a class="cp-web" href="${uxEsc(c.website)}" target="_blank" rel="noopener">🌐 ${uxEsc(site(c.website))}</a>`:''}
         </div>
       </section>
@@ -5171,13 +5183,13 @@ async function apLoad(){
   if(AP.scroll){AP.scroll=false;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));}
 }
 function apCard(x){
-  const long=(x.text||'').length>420,open=AP.open[x.id];
-  const tags=[`<span class="pl-tag">${uxEsc(x.kindLabel)}</span>`,x.deal?`<button class="pl-tag" style="cursor:pointer;background:none" onclick="plOpenDeal('${x.dealId}')">${uxEsc(x.deal)}</button>`:'',`<span class="pl-tag${x.escalated?' warn':''}">Waiting ${uxEsc(plAgo(x.createdAt))}</span>`,AP.all&&x.approver?`<span class="pl-tag">PM: ${uxEsc(x.approver)}</span>`:'',x.escalated?'<span class="pl-tag warn">Backup told</span>':x.reminded?'<span class="pl-tag">Reminded</span>':''].join('');
+  const long=(x.text||'').length>120,open=AP.open[x.id];
+  const tags=[`<span class="pl-tag">${uxEsc(x.kindLabel)}</span>`,x.deal?`<button class="pl-tag" style="cursor:pointer;background:none" onclick="plOpenDeal('${x.dealId}')">${uxEsc(x.deal)}</button>`:'',`<span class="pl-tag${x.escalated?' warn':''}">Waiting ${uxEsc(plAgo(x.createdAt))}${x.escalated?' · backup told':''}</span>`,AP.all&&x.approver?`<span class="pl-tag">PM: ${uxEsc(x.approver)}</span>`:'',''].join('');
   return `<div class="pl-item ap-item" data-ap="${x.id}"><div class="pl-tags" style="margin:0 0 6px">${tags}</div>
     ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
     <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
-    ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.slice(0,420)+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'Read it all'}</button>`:''}`:''}
-    <div class="sm ap-what" style="margin:8px 0 0">${x.to?`If you approve, it goes to <b>${uxEsc(x.to)}</b> right away.`:'If you approve, Eagle I does it right away.'} Not sure? ✎ Edit lets you change it first. ✕ Reject stops it.</div>
+    ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.replace(/\s+/g,' ').slice(0,110).replace(/\s\S*$/,'')+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'📖 Read the whole message'}</button>`:''}`:''}
+    <div class="sm ap-what" style="margin:8px 0 0">${x.to?`Approve and it goes to <b>${uxEsc(x.to)}</b> now.`:'Approve and Eagle I does it now.'} ✎ Edit changes it first.</div>
     <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apAsk('${x.id}',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
 }
 // Phase 10: a draw request is checked and approved on its own page (the amount can be changed there).
@@ -5422,7 +5434,7 @@ async function ccLoad(dealId){
     el.innerHTML=`<div class="cc-box">
       ${c.leadSummary?`<div class="lbl">The lead</div><div class="cc-lines">${uxEsc(c.leadSummary)}</div>`:''}
       <div class="lbl">Next move</div>
-      ${nm?`<div class="cc-lines"><b>${uxEsc(nm.advice)}</b>${nm.why?`<br><span class="sm" style="margin:0">${uxEsc(nm.why)}</span>`:''}</div>`:'<div class="sm" style="margin-top:2px">Ask for advice on how to move this deal forward.</div>'}
+      ${nm?`<div class="cc-lines"><b>${uxEsc(nm.advice)}</b>${nm.why?`<br><span class="sm" style="margin:0">${uxEsc(nm.why)}</span>`:''}</div>`:'<div class="sm" style="margin-top:2px">Ask for advice on how to move this project forward.</div>'}
       <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="ccNext('${dealId}',this)">${nm?'Think again':'What should I do next?'}</button>${nm&&nm.draft?`<button class="btn-xs" onclick="ccCompose('${dealId}',CC.next)">Use the drafted message</button>`:''}</div>
       ${em?`<div class="lbl">Their latest email${em.answered?' (answered)':''}</div><div class="cc-lines">“${uxEsc(em.subject||'(no subject)')}” · ${new Date(em.at).toLocaleDateString()}</div>
         <div class="vd-mbtns" style="margin-top:6px">${em.draft?`<button class="btn-xs p" onclick="ccCompose('${dealId}',CC.reply)">✨ Reply is drafted: review it</button>`:''}<button class="btn-xs${em.draft?'':' p'}" onclick="ccDraft('${dealId}',this)">${em.draft?'Draft again':'✨ Draft a reply'}</button></div>`
@@ -5601,14 +5613,14 @@ async function blPortal(btn){btn.disabled=true;try{const r=await plApi('/api/crm
 async function dupLoad(){
   const el=document.getElementById('dup-list');if(!el)return;
   try{const {groups}=await plApi('/api/crm/duplicates');
-    el.innerHTML=groups.length?groups.map((g,gi)=>`<div class="pl-item"><div class="pl-item-d" style="margin-bottom:6px">Same ${uxEsc(g.why)}:</div>${g.people.map((p,i)=>`<label class="pl-switch" style="font-size:16px;margin:4px 0"><input type="radio" name="dup-${gi}" value="${p.id}"${i===0?' checked':''}><span><b>${uxEsc(p.name)}</b> · ${uxEsc([p.email,p.phone,p.address].filter(Boolean).join(' · '))} · ${p.deals} deal${p.deals===1?'':'s'}</span></label>`).join('')}
+    el.innerHTML=groups.length?groups.map((g,gi)=>`<div class="pl-item"><div class="pl-item-d" style="margin-bottom:6px">Same ${uxEsc(g.why)}:</div>${g.people.map((p,i)=>`<label class="pl-switch" style="font-size:16px;margin:4px 0"><input type="radio" name="dup-${gi}" value="${p.id}"${i===0?' checked':''}><span><b>${uxEsc(p.name)}</b> · ${uxEsc([p.email,p.phone,p.address].filter(Boolean).join(' · '))} · ${p.deals} project${p.deals===1?'':'s'}</span></label>`).join('')}
       ${crCan('data')?`<div class="pl-acts"><button class="btn-xs p" onclick="dupMerge(${gi},this)">Merge into the one picked</button></div>`:''}</div>`).join(''):'<div class="pl-empty">No duplicates found.</div>';
     el.dataset.groups=JSON.stringify(groups.map(g=>g.people.map(p=>p.id)));
   }catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';}
 }
 async function dupMerge(gi,btn){
   const ids=JSON.parse(document.getElementById('dup-list').dataset.groups)[gi];const keep=(document.querySelector(`input[name="dup-${gi}"]:checked`)||{}).value;
-  if(!confirm('Merge these into one person? Their deals, emails and history move over. This can’t be undone.'))return;
+  if(!confirm('Merge these into one person? Their projects, emails and history move over. This can’t be undone.'))return;
   btn.disabled=true;try{const r=await plApi('/api/crm/duplicates/merge',{body:{keepId:keep,mergeIds:ids.filter(x=>x!==keep)}});showNotif('Merged',r.merged+' duplicate'+(r.merged===1?'':'s'));dupLoad();plLoad();}catch(e){showNotif('Could not merge',e.message);btn.disabled=false;}
 }
 async function imLoad(){
@@ -5732,7 +5744,7 @@ async function bkLoad(){
       <div class="sm" style="margin-top:0">Every new lead gets a fit score (A, B or C) with the reasons. Leads who answer your questionnaire and score A or B move to Qualified on their own and can pick a site-visit time straight away. Booking sets the visit, starts its reminders, and emails a short brief to whoever is going.</div>
       <div class="pl-form" style="margin-top:8px">
         <div><label for="bk-min">Smallest job you take ($)</label><input id="bk-min" class="cred-input" inputmode="decimal" value="${m}"${dis}></div>
-        <div><label for="bk-who">Who does site visits</label><select id="bk-who"${dis}>${crOwnerOptions(b.userId).replace('Unassigned','Whoever owns the deal')}</select></div>
+        <div><label for="bk-who">Who does site visits</label><select id="bk-who"${dis}>${crOwnerOptions(b.userId).replace('Unassigned','Whoever owns the project')}</select></div>
         <div class="full"><label>Days</label><div style="display:flex;gap:10px;flex-wrap:wrap">${BK_DAYS.map((d,i)=>`<label class="pl-switch" style="font-size:16px"><input type="checkbox" data-bkday="${i}"${b.days.includes(i)?' checked':''}${dis}> ${d}</label>`).join('')}</div></div>
         <div><label for="bk-start">First visit at</label><input id="bk-start" type="time" class="cred-input" value="${b.start}"${dis}></div>
         <div><label for="bk-end">Done by</label><input id="bk-end" type="time" class="cred-input" value="${b.end}"${dis}></div>
@@ -6036,7 +6048,7 @@ async function puSettings(){
   const el=document.getElementById('pl-pulse');if(!el)return;
   try{const d=await plApi('/api/crm/pulse/settings');const manage=crCan('settings');
     el.innerHTML=`<div class="pl-pb"><div class="pl-card-top"><div class="pl-item-t">“How is it going?” every ${d.everyDays} days</div><span class="pl-pill ${d.on?'on':''}">${d.on?'● On':'Off'}</span></div>
-      <div class="sm">While a job is under construction, the homeowner gets a short email (in their language) asking them to tap 1 to 5, with room for a comment. A 3 or lower lands in Needs you and emails whoever owns the deal, while there’s still time to fix it.</div>
+      <div class="sm">While a job is under construction, the homeowner gets a short email (in their language) asking them to tap 1 to 5, with room for a comment. A 3 or lower lands in Needs you and emails whoever owns the project, while there’s still time to fix it.</div>
       <div class="fit-brief" style="margin-top:8px">Hi Maria,
 
 Quick question from your company: how is your kitchen project going so far? Tap a number.
@@ -6109,7 +6121,7 @@ async function dwRead(dealId,btn,replace){if(replace&&!confirm('Read the contrac
 async function dwStandard(dealId){try{await plApi('/api/crm/deals/'+dealId+'/draws/standard',{body:{}});dwLoad(dealId);}catch(e){showNotif('Could not do that',e.message);}}
 async function dwAdd(dealId,btn){const v=id=>document.getElementById(id);btn.disabled=true;try{await plApi('/api/crm/deals/'+dealId+'/draws',{body:{title:v('dw-title').value,pct:v('dw-pct').value,rest:v('dw-rest').checked,trigger:v('dw-trig').value}});dwLoad(dealId);}catch(e){document.getElementById('dw-msg').textContent=e.message;btn.disabled=false;}}
 async function dwDel(id,dealId){if(!confirm('Remove this payment from the schedule?'))return;try{await plApi('/api/crm/draws/'+id,{method:'DELETE'});dwLoad(dealId);}catch(e){showNotif('Could not remove it',e.message);}}
-async function dwInvoice(id,dealId,btn){btn.disabled=true;try{const r=await plApi('/api/crm/draws/'+id+'/invoice',{body:{}});showNotif(r.sent?'Invoice sent':'Invoice drafted','#'+r.invoice.number+' · '+esMoney(r.invoice.amount)+(r.sent?'':'. Send it from the deal.'));dwLoad(dealId);jcLoad(dealId);}catch(e){showNotif('Could not invoice it',e.message);btn.disabled=false;}}
+async function dwInvoice(id,dealId,btn){btn.disabled=true;try{const r=await plApi('/api/crm/draws/'+id+'/invoice',{body:{}});showNotif(r.sent?'Invoice sent':'Invoice drafted','#'+r.invoice.number+' · '+esMoney(r.invoice.amount)+(r.sent?'':'. Send it from the project.'));dwLoad(dealId);jcLoad(dealId);}catch(e){showNotif('Could not invoice it',e.message);btn.disabled=false;}}
 async function dwAuto(on,dealId){try{await plApi('/api/crm/draws/settings',{method:'PATCH',body:{autoSend:on}});dwLoad(dealId);}catch(e){showNotif('Could not save',e.message);}}
 /* ---------- ID cards (phase 11): the office keeps them; the client gets them before each working day ---------- */
 const IDS={list:[],q:'',show:'all',draft:null};
@@ -6505,7 +6517,7 @@ async function plStageChanged(id,sel){
     await plLoad();plOpenDeal(id);
     if(before&&before!==stage)crUndo('Moved to '+plStage(stage).label+'.',async()=>{await plApi('/api/crm/deals/'+id,{method:'PATCH',body:{stage:before}});await plLoad();plOpenDeal(id);});
     else showNotif('Moved to '+plStage(stage).label,'');
-  }catch(e){showNotif('Could not move the deal',e.message);plOpenDeal(id);}
+  }catch(e){showNotif('Could not move the project',e.message);plOpenDeal(id);}
 }
 async function plSaveDeal(id,btn){
   const v=k=>document.getElementById(k).value;
@@ -6543,7 +6555,7 @@ function vnToggle(){
   VN.start();btn.textContent='⏹ Stop';
 }
 async function plDeleteDeal(id){
-  if(!confirm('Delete this deal and everything on it? You can put it back from the recycle bin for 30 days.'))return;
+  if(!confirm('Delete this project and everything on it? You can put it back from the recycle bin for 30 days.'))return;
   try{await plApi('/api/crm/deals/'+id,{method:'DELETE'});uxClose();plLoad();}catch(e){showNotif('Could not delete',e.message);}
 }
 
@@ -6580,7 +6592,7 @@ function plnCard(g,n){
   let title=uxEsc(g.title),body='';
   if(g.kind==='stalled'&&many){
     title=`${g.ids.length} jobs have gone quiet`;
-    body=`<div class="pl-item-d">No notes, emails or changes on these for 3 weeks or more. Open one and add a note, move it to the right stage, or tap ✓ Done if it’s fine as it is.</div>
+    body=`<div class="pl-item-d">No notes, emails or changes on these for 3 weeks or more. Open one and add a note, set the right status, or tap ✓ Done if it’s fine as it is.</div>
       <div class="pln-list">${g.all.map(i=>`<button class="pln-job" onclick="plOpenDeal('${i.deal_id}')">${uxEsc(i.deal_title||i.title)}<span>${uxEsc(i.title.replace(/^.* has had /,'').replace(/^no/,'No'))} ›</span></button>`).join('')}</div>`;
   }else{
     body=`${g.deal_title?`<div class="pl-item-d">${uxEsc(g.deal_title)}</div>`:''}${g.detail?`<div class="pl-item-d">${uxEsc(plnClean(g.detail))}</div>`:''}${many?`<div class="sm" style="margin:4px 0 0">This came up ${g.ids.length} times, so it’s shown once. ✓ Done clears all ${g.ids.length}.</div>`:''}`;
@@ -6601,7 +6613,10 @@ async function plLoadNeeds(){
   try{
     if(!PL.data)await plLoad(); // stage names come from the pipeline
     const today=await plApi('/api/crm/today'+(TD.all?'?all=1':''));
-    const items=today.inbox;tdRender(today);ewLoad();
+    // An approval already waiting in "Waiting for your approval" above isn't repeated here.
+    let mine=AP.items;if(!mine||!mine.length){try{mine=(await plApi('/api/crm/approvals')).items||[];}catch(e){mine=[];}}
+    const apIds=new Set(mine.map(a=>String(a.id)));
+    const items=today.inbox.filter(i=>{const m=/^approval:(\d+):(remind|weekly|draw|crew)$/.exec(i.dedupe_key||'');return !(m&&apIds.has(m[1]));});tdRender(today);ewLoad();
     const groups=PLN.groups=plnGroups(items);plBadge(groups.length+tdOverdue(today.tasks));
     if(!groups.length){el.innerHTML='<div class="pl-empty">Nothing needs you right now. 🎉</div>';return;}
     const shown=groups.slice(0,PLN.show),left=groups.length-shown.length;
@@ -6617,7 +6632,7 @@ function ewCard(x,kind){
   return `<div class="pl-item"><div class="ew-row"><div style="min-width:0"><div class="ew-who">${uxEsc(x.who)}${tags}</div><div class="pl-item-d" style="margin-top:2px">${uxEsc(x.subject||'(no subject)')}</div>${x.reason?`<div class="sm" style="margin-top:2px">${uxEsc(x.reason)}${x.deadline?' · by '+uxEsc(new Date(x.deadline+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})):''}</div>`:''}</div><div class="pl-tl-meta" style="white-space:nowrap">${uxEsc(ewAgo(x))}</div></div>
     ${x.seenOn?`<div class="sm" style="margin-top:2px">Seen because ${uxEsc(x.seenOn)} was copied. Answer it from your own email; connecting your Gmail (Account → My calendar &amp; morning email) lets Eagle I see your reply.</div>`:''}
     <div class="pl-tl-meta">${kind==='reply'?'To':'From'} ${uxEsc(x.person||x.mailbox)}${x.deal?' · '+uxEsc(x.deal):''}${x.followupsSent?` · followed up ${x.followupsSent}×`:''}</div>
-    <div class="pl-acts">${kind==='wait'?`<button class="btn-xs p" onclick="ewFollow('${x.id}')">${x.draft?'Review the follow-up':'Write a follow-up'}</button>`:''}${x.gmail?`<a class="btn-xs${kind==='reply'?' p':''}" href="${uxEsc(x.gmail)}" target="_blank" rel="noopener">Open in Gmail</a>`:''}${x.dealId?`<button class="btn-xs" onclick="plOpenDeal('${x.dealId}')">Open deal</button>`:''}<button class="btn-xs" onclick="ewAct('${x.id}','done')">${kind==='reply'?'✓ Handled':'✓ Got it'}</button><button class="btn-xs" onclick="ewAct('${x.id}','snooze',3)">Snooze 3 days</button><button class="btn-xs" onclick="ewAct('${x.id}','dismiss')">Not needed</button></div></div>`;
+    <div class="pl-acts">${kind==='wait'?`<button class="btn-xs p" onclick="ewFollow('${x.id}')">${x.draft?'Review the follow-up':'Write a follow-up'}</button>`:''}${x.gmail?`<a class="btn-xs${kind==='reply'?' p':''}" href="${uxEsc(x.gmail)}" target="_blank" rel="noopener">Open in Gmail</a>`:''}${x.dealId?`<button class="btn-xs" onclick="plOpenDeal('${x.dealId}')">Open project</button>`:''}<button class="btn-xs" onclick="ewAct('${x.id}','done')">${kind==='reply'?'✓ Handled':'✓ Got it'}</button><button class="btn-xs" onclick="ewAct('${x.id}','snooze',3)">Snooze 3 days</button><button class="btn-xs" onclick="ewAct('${x.id}','dismiss')">Not needed</button></div></div>`;
 }
 async function ewLoad(){
   const el=document.getElementById('ew-box');if(!el)return;
@@ -6725,10 +6740,10 @@ function plRenderStageNames(){
   const el=document.getElementById('pl-stagenames');if(!el)return;
   if(!crCan('emails')||!PL.data){el.innerHTML='';return;}
   const fixed=['new','signed','complete','lost'];
-  el.innerHTML=`<details class="pl-pb"><summary style="cursor:pointer;font-weight:800">Your pipeline stages</summary>
-    <div class="sm">Rename stages to match how you sell, and hide the ones you don't use. New, Contract signed, Complete and Lost always stay.</div>
+  el.innerHTML=`<details class="pl-pb"><summary style="cursor:pointer;font-weight:800">Your statuses</summary>
+    <div class="sm">Rename statuses to match how you sell, and hide the ones you don't use. New, Contract signed, Complete and Lost always stay.</div>
     ${PL.data.stages.map(s=>`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="cred-input" data-stage="${s.key}" value="${uxEsc(s.label)}" maxlength="40" aria-label="Name for ${uxEsc(s.label)}">${fixed.includes(s.key)?'<span class="sm" style="margin:0;min-width:52px">Always</span>':`<label class="pl-switch" style="font-size:16px;min-width:52px"><input type="checkbox" data-hide="${s.key}" ${s.hidden?'':'checked'}> Use</label>`}</div>`).join('')}
-    <div class="vd-mbtns"><button class="btn-xs p" onclick="plSaveStages(this)">Save stages</button></div></details>`;
+    <div class="vd-mbtns"><button class="btn-xs p" onclick="plSaveStages(this)">Save statuses</button></div></details>`;
 }
 async function plSaveStages(btn){
   const labels={},hidden=[];
@@ -6744,7 +6759,7 @@ async function plLoadIntake(){
     const d=await plApi('/api/crm/intake');
     const copy=(id,label,val)=>`<label for="${id}" style="font-size:16px;font-weight:700;display:block;margin-top:10px">${label}</label><div style="display:flex;gap:6px"><input id="${id}" class="cred-input" readonly value="${uxEsc(val)}" onclick="this.select()"><button class="btn-xs" onclick="plCopy('${id}')">Copy</button></div>`;
     el.innerHTML=`<div class="pl-pb">
-      <div class="sm" style="margin-top:0">Every lead that comes in this way becomes a deal on its own, goes to the person you picked below, gets the instant reply (once you approve it), shows in Today straight away, and is in that person’s end-of-day email.</div>
+      <div class="sm" style="margin-top:0">Every lead that comes in this way becomes a project on its own, goes to the person you picked below, gets the instant reply (once you approve it), shows in Today straight away, and is in that person’s end-of-day email.</div>
       ${copy('in-form','Your inquiry form (link to it from your website, Google profile or social pages)',d.formUrl)}
       ${d.bookingUrl?copy('in-book','Your booking page: anyone can pick a site-visit time (put it on your website and Google profile)',d.bookingUrl):''}
       ${copy('in-embed','Or put the form right on your website (give this code to whoever runs your site)',d.embedCode)}
@@ -6794,7 +6809,7 @@ function plRenderPlaybooks(){
   const el=document.getElementById('pl-playbooks');
   el.innerHTML=PL.playbooks.map(p=>{
     const pill=p.enabled&&p.approved?'<span class="pl-pill on">● On</span>':p.approved?'<span class="pl-pill">Off</span>':'<span class="pl-pill need">Needs your approval</span>';
-    return `<div class="pl-pb" id="pb-${p.id}"><div class="pl-pb-head"><div><div class="pl-item-t">${uxEsc(p.name)}</div><div class="pl-item-d">${p.trigger==='stage'?'When a deal moves to “'+uxEsc(p.stageLabel)+'”':uxEsc(p.stageLabel)} · ${p.steps.length} message${p.steps.length>1?'s':''}${p.sent?' · '+p.sent+' sent so far':''}${p.waiting?' · '+p.waiting+' scheduled':''}</div></div>${pill}</div>
+    return `<div class="pl-pb" id="pb-${p.id}"><div class="pl-pb-head"><div><div class="pl-item-t">${uxEsc(p.name)}</div><div class="pl-item-d">${p.trigger==='stage'?'When a project moves to “'+uxEsc(p.stageLabel)+'”':uxEsc(p.stageLabel)} · ${p.steps.length} message${p.steps.length>1?'s':''}${p.sent?' · '+p.sent+' sent so far':''}${p.waiting?' · '+p.waiting+' scheduled':''}</div></div>${pill}</div>
       ${p.steps.map((s,i)=>{const rg=PB_RANGE[p.trigger]||PB_RANGE.stage;const when=p.trigger==='home_care'?`days ${uxEsc(p.when)}${s.days===0?' (on the day, 9am)':''}`:p.trigger==='stage'?`days ${uxEsc(p.when)}${i===0&&s.days===0?' (goes out right away)':''}`:p.trigger==='invoice_due'?`days from the due date (${s.days<0?Math.abs(s.days)+' before':s.days===0?'on the day':s.days+' after'})`:`(${Math.abs(s.days)} day${Math.abs(s.days)===1?'':'s'} ${uxEsc(p.when)})`;
         return `<div class="pl-step"><div class="pl-step-row">Email ${i+1}: <input type="number" class="cred-input" min="${rg[0]}" max="${rg[1]}" value="${s.days}" data-k="days" data-i="${i}" aria-label="Days"> ${when}</div>
         <input class="cred-input" data-k="subject" data-i="${i}" value="${uxEsc(s.subject)}" aria-label="Subject" placeholder="Subject" style="margin-bottom:5px">
@@ -6829,7 +6844,7 @@ async function pbEsDraft(id,btn){
     const m=document.getElementById('pbmsg-'+id);if(m)m.textContent=(r.from==='ai'?'Translated automatically. ':'')+'Read it over, then save or approve.';}
   catch(e){btn.disabled=false;btn.textContent='＋ Add a Spanish version';showNotif('Could not draft the Spanish',e.message);}
 }
-async function pbEsRemove(id){if(!confirm('Remove the Spanish version? Spanish readers will get the English. This switches the playbook off until you approve it again.'))return;try{await plApi('/api/crm/playbooks/'+id,{method:'PUT',body:{steps:plPbSteps(id),stepsEs:[]}});plLoadAuto();}catch(e){showNotif('Could not remove it',e.message);}}
+async function pbEsRemove(id){if(!confirm('Remove the Spanish version? Spanish readers will get the English. This switches the email set off until you approve it again.'))return;try{await plApi('/api/crm/playbooks/'+id,{method:'PUT',body:{steps:plPbSteps(id),stepsEs:[]}});plLoadAuto();}catch(e){showNotif('Could not remove it',e.message);}}
 const PB_RANGE={stage:[0,365],meeting:[-14,-1],estimate_expiry:[-14,-1],invoice_due:[-7,30],home_care:[0,14],warranty_end:[-60,-1]};
 function plPbSteps(id){
   const box=document.getElementById('pb-'+id);const steps=[];
@@ -6852,7 +6867,7 @@ async function plPbApprove(id,btn){
   try{
     if(plPbDirty(id))await plApi('/api/crm/playbooks/'+id,{method:'PUT',body:{steps:plPbSteps(id),stepsEs:plPbEs(id)}});
     await plApi('/api/crm/playbooks/'+id+'/approve',{body:{}});
-    await plLoadAuto();showNotif('Playbook switched on','It will run for every deal that enters this stage from now on.');
+    await plLoadAuto();showNotif('Email set switched on','It will run for every project that enters this status from now on.');
   }catch(e){msg.textContent=e.message;btn.disabled=false;}
 }
 async function plPbEnabled(id,on){
@@ -6868,7 +6883,7 @@ async function plPbPreview(id,btn,lang){try{localStorage.setItem('pb-tested:'+id
   btn.disabled=false;
 }
 async function plPbReset(id){
-  if(!confirm('Go back to the original wording? This switches the playbook off until you approve it again.'))return;
+  if(!confirm('Go back to the original wording? This switches the email set off until you approve it again.'))return;
   try{await plApi('/api/crm/playbooks/'+id+'/reset',{body:{}});plLoadAuto();}catch(e){showNotif('Could not reset',e.message);}
 }
 async function crPauseAll(){
