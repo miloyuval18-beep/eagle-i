@@ -6638,7 +6638,8 @@ async function plLoadNeeds(){
     // An approval already waiting in "Waiting for your approval" above isn't repeated here.
     let mine=AP.items;if(!mine||!mine.length){try{mine=(await plApi('/api/crm/approvals')).items||[];}catch(e){mine=[];}}
     const apIds=new Set(mine.map(a=>String(a.id)));
-    const items=today.inbox.filter(i=>{const m=/^approval:(\d+):(remind|weekly|draw|crew)$/.exec(i.dedupe_key||'');return !(m&&apIds.has(m[1]));});tdRender(today);ewLoad();
+    // Emails waiting on a reply or a follow-up live in the 📬 Email box below, so they aren't repeated here either.
+    const items=today.inbox.filter(i=>{const k=i.dedupe_key||'';if(/^mw:(re|fu):/.test(k)&&document.getElementById('ew-box'))return false;const m=/^approval:(\d+):(remind|weekly|draw|crew)$/.exec(k);return !(m&&apIds.has(m[1]));});tdRender(today);ewLoad();
     const groups=PLN.groups=plnGroups(items);plBadge(groups.length+tdOverdue(today.tasks));
     if(!groups.length){el.innerHTML='<div class="pl-empty">Nothing needs you right now. 🎉</div>';return;}
     const shown=groups.slice(0,PLN.show),left=groups.length-shown.length;
