@@ -1540,6 +1540,13 @@ body.on-home .ai-fab{display:none}
 .au-sec .au-in{padding:4px 14px 14px}
 .au-sec .au-in>.pl-h:first-child{margin-top:12px}
 .au-master{font-size:18px;padding:14px 16px;border:1.5px solid rgba(212,175,97,.45);border-radius:14px;background:rgba(21,19,15,.8)}
+.pl-pb[id^="pb-"]{scroll-margin-top:90px}
+.pb-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:0 0 12px}
+.pb-tab{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;text-align:left;font:inherit;font-size:16px;font-weight:700;line-height:1.25;color:#e9dfc8;background:rgba(21,19,15,.85);border:1.5px solid rgba(212,175,97,.3);border-radius:12px;cursor:pointer}
+.pb-tab.on{background:linear-gradient(180deg,#e8cf8f,#c9a24f);color:#17130b;border-color:#e8cf8f;box-shadow:0 0 18px -6px rgba(212,175,97,.7)}
+.pb-dot{flex:0 0 auto;display:inline-block;width:11px;height:11px;border-radius:50%;background:#6f6656;vertical-align:-1px}
+.pb-dot.on{background:#5fcf86}.pb-dot.need{background:#e3a43a}
+.pb-tab.on .pb-dot{box-shadow:0 0 0 2px #17130b}
 /* ---------- Easy to read and tap (older team): nothing under 14px, taps at least 44px ---------- */
 .pl-card-meta span,.pl-status span,.jbd-f b,.dz-item .dz-k{font-size:14px!important;letter-spacing:.06em}
 .view .pl-h,.vd-modal-box .pl-h{font-size:16px}
@@ -3990,7 +3997,7 @@ async function vzOpen(dealId){
 async function vzMake(dealId,btn){
   const pick=document.querySelector('input[name="vz-photo"]:checked');btn.disabled=true;btn.textContent='Making the picture…';
   try{const r=await plApi('/api/crm/deals/'+dealId+'/visualize',{body:{fileId:pick&&pick.value,design:document.getElementById('vz-design').value}});
-    document.getElementById('vz-out').innerHTML=`<div style="margin-top:10px"><img src="/api/crm/files/${r.file.id}" alt="AI design idea" style="width:100%;border-radius:10px;border:1px solid var(--bdr2)"><div class="sm">AI design idea · saved to the deal’s files (team only; share it from there). ${r.used} of ${r.limit} used this month.</div></div>`;}
+    document.getElementById('vz-out').innerHTML=`<div style="margin-top:10px"><img src="/api/crm/files/${r.file.id}" alt="AI design idea" style="width:100%;border-radius:10px;border:1px solid var(--bdr2)"><div class="sm">AI design idea · saved to the project’s files (team only; share it from there). ${r.used} of ${r.limit} used this month.</div></div>`;}
   catch(e){showNotif('Could not make the picture',e.message);}
   btn.disabled=false;btn.textContent='Make another';
 }
@@ -6819,9 +6826,19 @@ async function plLoadAuto(){
   }catch(e){document.getElementById('pl-playbooks').innerHTML='<div class="pl-empty">Could not load: '+uxEsc(e.message)+'</div>';}
 }
 function plFmtMin(m){if(m==null)return '—';if(m<60)return Math.round(m)+' min';if(m<2880)return (m/60).toFixed(1).replace(/\.0$/,'')+' h';return Math.round(m/1440)+' days';}
+// One tab per email set; only the picked one shows (all stay on the page, so saving reads them as before).
+function plPbTab(id,go){
+  PL.pbTab=id;
+  document.querySelectorAll('#pl-playbooks .pb-tab').forEach(b=>{const on=b.dataset.pb===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  document.querySelectorAll('#pl-playbooks .pl-pb[id^="pb-"]').forEach(x=>x.hidden=x.id!=='pb-'+id);
+  if(go){const x=document.getElementById('pb-'+id);if(x)x.scrollIntoView({behavior:'smooth',block:'start'});}
+}
 function plRenderPlaybooks(){
   const el=document.getElementById('pl-playbooks');
-  el.innerHTML=PL.playbooks.map(p=>{
+  if(!PL.playbooks.some(p=>p.id===PL.pbTab))PL.pbTab=(PL.playbooks.find(p=>!p.approved)||PL.playbooks[0]||{}).id;
+  const dot=p=>p.enabled&&p.approved?'<i class="pb-dot on" aria-label="On"></i>':p.approved?'<i class="pb-dot" aria-label="Off"></i>':'<i class="pb-dot need" aria-label="Needs your approval"></i>';
+  el.innerHTML=(PL.playbooks.length?`<div class="sm" style="margin:10px 0 6px">Tap one to see its emails. <i class="pb-dot on"></i> on · <i class="pb-dot"></i> off · <i class="pb-dot need"></i> needs your approval</div>
+    <div class="pb-tabs" role="tablist">${PL.playbooks.map(p=>`<button class="pb-tab" role="tab" data-pb="${p.id}" onclick="plPbTab('${p.id}',true)">${dot(p)}<span>${uxEsc(p.name)}</span></button>`).join('')}</div>`:'')+PL.playbooks.map(p=>{
     const pill=p.enabled&&p.approved?'<span class="pl-pill on">● On</span>':p.approved?'<span class="pl-pill">Off</span>':'<span class="pl-pill need">Needs your approval</span>';
     return `<div class="pl-pb" id="pb-${p.id}"><div class="pl-pb-head"><div><div class="pl-item-t">${uxEsc(p.name)}</div><div class="pl-item-d">${p.trigger==='stage'?'When a project moves to “'+uxEsc(p.stageLabel)+'”':uxEsc(p.stageLabel)} · ${p.steps.length} message${p.steps.length>1?'s':''}${p.sent?' · '+p.sent+' sent so far':''}${p.waiting?' · '+p.waiting+' scheduled':''}</div></div>${pill}</div>
       ${p.steps.map((s,i)=>{const rg=PB_RANGE[p.trigger]||PB_RANGE.stage;const when=p.trigger==='home_care'?`days ${uxEsc(p.when)}${s.days===0?' (on the day, 9am)':''}`:p.trigger==='stage'?`days ${uxEsc(p.when)}${i===0&&s.days===0?' (goes out right away)':''}`:p.trigger==='invoice_due'?`days from the due date (${s.days<0?Math.abs(s.days)+' before':s.days===0?'on the day':s.days+' after'})`:`(${Math.abs(s.days)} day${Math.abs(s.days)===1?'':'s'} ${uxEsc(p.when)})`;
@@ -6837,6 +6854,7 @@ function plRenderPlaybooks(){
         <button class="btn-xs" onclick="plPbReset('${p.id}')">Back to original wording</button>
       </div>`:''}<div class="sm" id="pbmsg-${p.id}"></div></div>`;
   }).join('');
+  if(PL.pbTab)plPbTab(PL.pbTab);
 }
 // The Spanish version: same messages and timing as the English, only the words differ.
 function pbEsHtml(p,es){
