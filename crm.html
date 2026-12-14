@@ -1547,6 +1547,9 @@ body.on-home .ai-fab{display:none}
 .pb-dot{flex:0 0 auto;display:inline-block;width:11px;height:11px;border-radius:50%;background:#6f6656;vertical-align:-1px}
 .pb-dot.on{background:#5fcf86}.pb-dot.need{background:#e3a43a}
 .pb-tab.on .pb-dot{box-shadow:0 0 0 2px #17130b}
+.ew-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 8px}
+.ew-tab{flex-direction:column;justify-content:center;text-align:center;gap:2px;font-size:15px;min-height:76px;padding:8px 6px}
+.ew-tab b{font-size:24px;line-height:1}
 /* ---------- Easy to read and tap (older team): nothing under 14px, taps at least 44px ---------- */
 .pl-card-meta span,.pl-status span,.jbd-f b,.dz-item .dz-k{font-size:14px!important;letter-spacing:.06em}
 .view .pl-h,.vd-modal-box .pl-h{font-size:16px}
@@ -6660,11 +6663,17 @@ async function ewLoad(){
     const w=document.getElementById('ew-allwrap');if(w)w.innerHTML=crCan('see_all')?`<label class="pl-switch" style="font-size:16px"><input type="checkbox" ${EW.all?'checked':''} onchange="EW.all=this.checked;ewLoad()"> Everyone’s</label>`:'';
     if(!d.mailboxes){el.innerHTML=`<div class="pl-pb"><div class="sm" style="margin-top:0">Connect Gmail and Eagle I keeps track of who owes whom an answer: a follow-up written for you when someone hasn’t replied in ${d.settings.followUpDays} business days, and a reminder when an important email is waiting on you.</div><div class="vd-mbtns"><button class="btn-xs p" onclick="crView('company')">Connect Gmail</button></div></div>`;return;}
     if(!d.settings.on){el.innerHTML=`<div class="pl-empty">Email watch is off (Automatic emails → Other automatic helpers → Email watch).</div>`;return;}
-    const fu=d.waiting.filter(x=>x.days>=d.settings.followUpDays),rest=d.waiting.length-fu.length;
-    el.innerHTML=(d.toReply.length?`<div class="sm" style="margin:2px 2px 6px;font-weight:600">Waiting for ${EW.all?'a':'your'} reply (${d.toReply.length})</div><div class="pl-list">${d.toReply.map(x=>ewCard(x,'reply')).join('')}</div>`:'')
-      +(fu.length?`<div class="sm" style="margin:10px 2px 6px;font-weight:600">No reply after ${d.settings.followUpDays}+ business days (${fu.length})</div><div class="pl-list">${fu.map(x=>ewCard(x,'wait')).join('')}</div>`:'')
-      +(rest?`<details style="margin-top:8px"><summary class="sm" style="cursor:pointer;font-weight:600">Waiting on others, not late yet (${rest})</summary><div class="pl-list" style="margin-top:6px">${d.waiting.filter(x=>x.days<d.settings.followUpDays).map(x=>ewCard(x,'wait')).join('')}</div></details>`:'')
-      ||'<div class="pl-empty">No email waiting on anyone. ✓</div>';
+    const fu=d.waiting.filter(x=>x.days>=d.settings.followUpDays),notLate=d.waiting.filter(x=>x.days<d.settings.followUpDays);
+    // One tab per kind of email; only the picked one shows, 5 at a time.
+    const tabs=[['reply',EW.all?'Waiting for a reply':'Waiting for your reply','Someone wrote and hasn’t heard back yet. Tap “Open in Gmail” to answer, or “✓ Handled” if it’s taken care of.',d.toReply,'reply'],
+      ['late','No answer from them',`You wrote ${d.settings.followUpDays}+ business days ago and they haven’t answered. Tap “Write a follow-up” and Eagle I writes a polite nudge for you to check and send.`,fu,'wait'],
+      ['soon','Waiting, not late yet','You wrote recently. Nothing to do yet; it moves to “No answer from them” if they stay quiet.',notLate,'wait']];
+    if(!tabs.some(t=>t[3].length)){el.innerHTML='<div class="pl-empty">No email waiting on anyone. ✓</div>';return;}
+    if(!EW.tab||!tabs.find(t=>t[0]===EW.tab&&t[3].length))EW.tab=(tabs.find(t=>t[3].length)||tabs[0])[0];
+    const cur=tabs.find(t=>t[0]===EW.tab),show=EW.show||5,left=cur[3].length-show;
+    el.innerHTML=`<div class="ew-tabs" role="tablist">${tabs.map(t=>`<button class="pb-tab ew-tab${t[0]===EW.tab?' on':''}" role="tab" aria-selected="${t[0]===EW.tab}" onclick="EW.tab='${t[0]}';EW.show=5;ewLoad()"><b>${t[3].length}</b><span>${uxEsc(t[1])}</span></button>`).join('')}</div>
+      <div class="sm" style="margin:4px 2px 8px">${uxEsc(cur[2])}</div>
+      ${cur[3].length?`<div class="pl-list">${cur[3].slice(0,show).map(x=>ewCard(x,cur[4])).join('')}</div>${left>0?`<button class="btn pln-more" onclick="EW.show=${show+5};ewLoad()">Show ${Math.min(5,left)} more (${left} left)</button>`:''}`:'<div class="pl-empty">None right now. ✓</div>'}`;
   }catch(e){el.innerHTML='<div class="pl-empty">Could not load email: '+uxEsc(e.message)+'</div>';}
 }
 async function ewGmail(id){if(!ewFind(id))await ewLoad();const x=ewFind(id);if(x&&x.gmail)window.open(x.gmail,'_blank','noopener');else if(x)showNotif('Answer it from your own email','This one was seen on a copy in '+x.seenOn+'’s Gmail.');else showNotif('Already settled','That email has been answered or closed.');}
