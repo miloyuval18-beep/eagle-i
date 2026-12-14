@@ -45,6 +45,7 @@ button:disabled{opacity:.55;cursor:default}
   <h1 id="job">Loading…</h1>
   <div class="sub" id="sub">Getting the draw request…</div>
   <div id="body"></div>
+  <div id="tell" hidden></div>
 </main>
 <div class="bar" id="bar" hidden><div class="in">
   <div class="err" id="msg" role="alert"></div>
@@ -101,5 +102,7 @@ $('send').onclick=()=>decide('approve');
 $('skip').onclick=()=>decide('reject');
 api('').then(show).catch(x=>{$('job').textContent='Draw request';$('sub').innerHTML=`<span class="err">${esc(x.message)}</span>`;});
 </script>
+<script>document.getElementById('tell').dataset.url='/api/crm-public/drq/'+location.pathname.split('/').pop()+'/revise';</script>
+<script src="/stock/tell.js"></script>
 </body>
 </html>

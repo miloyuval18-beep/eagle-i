@@ -1578,6 +1578,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .gc-form{background:rgba(212,175,97,.07);border:1px solid var(--bdr2);border-radius:14px;padding:12px;margin:6px 0}
 .gc-form label{display:block;font-size:14px;font-weight:700;margin:8px 0 4px}.gc-form select{width:100%}
 .gc-empty{padding:4px 0;font-size:17px;line-height:1.5}
+.ap-tell{margin-top:8px;width:100%;justify-content:center}.ap-tellbox:empty{display:none}.ap-rev{margin-top:6px;color:var(--gold,#d4af61)}
 </style>
 </head>
 <body>
@@ -5316,8 +5317,10 @@ function apCard(x){
     ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
     <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
     ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.replace(/\s+/g,' ').slice(0,110).replace(/\s\S*$/,'')+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'📖 Read the whole message'}</button>`:''}`:''}
-    <div class="sm ap-what" style="margin:8px 0 0">${x.to?`Approve and it goes to <b>${uxEsc(x.to)}</b> now.`:'Approve and Eagle I does it now.'} ✎ Edit changes it first.</div>
-    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apAsk('${x.id}',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div></div>`;
+    <div class="sm ap-what" style="margin:8px 0 0">${x.to?`Approve and it goes to <b>${uxEsc(x.to)}</b> now.`:'Approve and Eagle I does it now.'}${x.canChange?' Want something different? Tell Eagle I what to change.':''}</div>
+    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apAsk('${x.id}',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div>
+    ${x.canChange?`<button class="btn-xs ap-tell" onclick="apTell('${x.id}',this)">💬 Tell Eagle I what to change</button><div class="ap-tellbox" id="apt-${x.id}"></div>`:''}
+    ${(x.revisions||[]).length?`<div class="sm ap-rev">✎ Changed by Eagle I: ${x.revisions.map(r=>`${uxEsc(r.by)} said “${uxEsc(r.said)}”`).join('; ')}</div>`:''}</div>`;
 }
 // Phase 10: a draw request is checked and approved on its own page (the amount can be changed there).
 async function apDraw(id,btn){btn.disabled=true;try{const r=await plApi('/api/crm/draw-requests/'+id+'/link',{body:{}});location.href=r.link;}catch(e){showNotif('Couldn’t open it. ',e.message);btn.disabled=false;}}
@@ -5331,6 +5334,32 @@ async function apDecide(id,decision,btn,extra){
     showNotif(decision==='reject'?'Rejected':'Approved',decision==='reject'?'It won’t go out. It’s in the approval log.':(r.item&&r.item.result)||'Done.');
     apLoad();if(CR.view==='home')plLoadNeeds();}
   catch(e){showNotif('Could not save',e.message);apLoad();}
+}
+// "Tell Eagle I what to change": typed or said; Eagle I rewrites it and it still waits for approval (lib/crmRevise.js).
+function apTell(id,btn){
+  const box=document.getElementById('apt-'+id);if(!box)return;
+  if(box.innerHTML){box.innerHTML='';return;}
+  const mic=window.SpeechRecognition||window.webkitSpeechRecognition;
+  box.innerHTML=`<label for="apt-in-${id}" class="sm" style="display:block;margin:8px 0 4px">Say what to change, like “make it shorter” or “say Thursday, not Wednesday”.</label>
+    <textarea id="apt-in-${id}" class="cred-input" rows="3" style="width:100%"></textarea>
+    <div class="pl-acts" style="margin-top:8px"><button class="btn-xs p" onclick="apTellGo('${id}',this)">✓ Change it</button>${mic?`<button class="btn-xs" onclick="apTellMic('${id}',this)">🎤 Say it</button>`:''}<button class="btn-xs" onclick="document.getElementById('apt-${id}').innerHTML=''">Cancel</button></div>`;
+  document.getElementById('apt-in-'+id).focus();
+}
+function apTellMic(id,btn){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;
+  const r=new R();r.lang='en-US';r.interimResults=false;const ta=document.getElementById('apt-in-'+id);
+  btn.textContent='🎤 Listening…';btn.disabled=true;
+  r.onresult=e=>{ta.value=(ta.value?ta.value+' ':'')+e.results[0][0].transcript;};
+  r.onend=()=>{btn.textContent='🎤 Say it';btn.disabled=false;};r.onerror=()=>{btn.textContent='🎤 Say it';btn.disabled=false;};
+  r.start();
+}
+async function apTellGo(id,btn){
+  const said=(document.getElementById('apt-in-'+id)||{}).value||'';
+  if(said.trim().length<2){alert('Say or type what to change.');return;}
+  btn.disabled=true;btn.textContent='Eagle I is changing it…';
+  try{const r=await plApi('/api/crm/approvals/'+id+'/revise',{body:{said}});AP.open[id]=true;showNotif('Changed',(r.changed||'Done')+'. Check it, then approve it.');await apLoad();
+    const el=document.querySelector(`[data-ap="${id}"]`);if(el)el.scrollIntoView({block:'center'});}
+  catch(e){btn.disabled=false;btn.textContent='✓ Change it';alert(e.message);}
 }
 function apEdit(id){
   const x=AP.items.find(i=>i.id===id);if(!x)return;

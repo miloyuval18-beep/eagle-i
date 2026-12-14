@@ -59,6 +59,7 @@ textarea{min-height:110px;resize:vertical}
   <h1 id="job">Loading…</h1>
   <div class="sub" id="sub"></div>
   <div id="body"></div>
+  <div id="tell" hidden></div>
 </main>
 <div class="bar" id="bar" hidden><div class="in">
   <div class="err" id="msg" role="alert"></div>
@@ -132,5 +133,7 @@ async function decide(decision){
 $('send').onclick=()=>decide('approve');$('skip').onclick=()=>decide('reject');
 api('').then(j=>{R=j;render();}).catch(e=>{$('job').textContent='This link has expired';$('sub').textContent=e.message;});
 </script>
+<script>document.getElementById('tell').dataset.url='/api/crm-public/crew/'+location.pathname.split('/').pop()+'/revise';</script>
+<script src="/stock/tell.js"></script>
 </body>
 </html>
