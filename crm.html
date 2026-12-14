@@ -6227,6 +6227,22 @@ async function puLoad(dealId){
 }
 /* ---------- payment schedule (draws) ---------- */
 const crNoMoney=(el)=>{el.innerHTML='<div class="sm">Money for this job isn’t shown for your role. Ask the owner or an admin if you need it.</div>';};
+// When the client must pay a draw request (the contract's days, or the company's).
+async function dwTerms(dealId){
+  const el=document.getElementById('dw-terms');if(!el)return;
+  let r;try{r=await plApi('/api/crm/draw-terms?dealId='+dealId);}catch(e){return;}
+  const t=r.terms;
+  el.innerHTML=`💵 <b>Payment is due within ${t.days} day${t.days===1?'':'s'}</b> of each draw request ${t.fromContract?'(the contract says so)':'(the company’s setting)'}. The client sees the date.${t.howToPay?` How to pay: “${uxEsc(t.howToPay)}”`:''}
+    ${r.canEdit?`<details style="margin-top:6px"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer">✎ Change the days or how to pay</summary>
+      <div class="pl-form" style="margin-top:8px"><div><label for="dwt-days">Days to pay${t.fromContract?' (for jobs whose contract doesn’t say)':''}</label><select id="dwt-days">${[3,5,7,10,14,15,21,30].concat(t.companyDays).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(n=>`<option value="${n}"${n===t.companyDays?' selected':''}>${n} days</option>`).join('')}</select></div>
+      <div class="full"><label for="dwt-how">How to pay (optional)</label><input id="dwt-how" class="cred-input" value="${uxEsc(t.howToPay||'')}" placeholder="For example: by check to Levi Homes, or by bank transfer"></div>
+      <div class="vd-mbtns"><button class="btn-xs p" onclick="dwTermsSave('${dealId}',this)">✓ Save for every job</button></div></div></details>`:''}`;
+}
+async function dwTermsSave(dealId,btn){
+  btn.disabled=true;
+  try{await plApi('/api/crm/draw-terms',{method:'PATCH',body:{dueDays:+document.getElementById('dwt-days').value,howToPay:document.getElementById('dwt-how').value}});showNotif('Saved','New draw requests show this.');dwTerms(dealId);}
+  catch(e){btn.disabled=false;alert(e.message);}
+}
 async function dwLoad(dealId){
   const el=document.getElementById('dw-box');if(!el)return;if(!crCan('money'))return crNoMoney(el);
   try{
@@ -6239,6 +6255,7 @@ async function dwLoad(dealId){
     const left=Math.max(0,(d.contract||0)-(d.requested||0));
     el.innerHTML=`<div class="sm" style="margin-top:0">When a draw’s milestone is reached (done on the Gantt chart or the schedule, or the PM says so in the daily update), Eagle I drafts the draw request. The PM approves it, then it goes to the client and the office and into the job’s Drive folder (Draw requests).</div>
       ${w.schedule_note?`<div class="sm">📄 ${uxEsc(w.schedule_note)}</div>`:''}
+      <div class="sm" id="dw-terms"></div>
       ${w.next_ask?`<div class="sm">💬 The PM is asked about the next draw in the daily update on ${jbdDay(String(w.next_ask).slice(0,10))}${w.timeline?` (they said “${uxEsc(w.timeline)}”)`:' (once a week)'}.</div>`:''}
       <div class="pl-strip" style="margin-top:8px"><div class="pl-tile"><div class="pl-tile-v">${esMoney(d.contract)}</div><div class="pl-tile-l">Contract</div></div><div class="pl-tile"><div class="pl-tile-v">${esMoney(d.requested)}</div><div class="pl-tile-l">Requested</div></div><div class="pl-tile"><div class="pl-tile-v">${esMoney(left)}</div><div class="pl-tile-l">Left</div></div></div>
       ${d.items.length?'<div class="pl-list">'+d.items.map(i=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t" style="font-size:17px">${uxEsc(i.title)}</div><div class="pl-item-d">${amt(i)}${i.milestone?' · when: '+uxEsc(i.milestone):''}${i.expected?` · <b>expected about ${fdate(i.expected.on)}</b>${i.expected.gantt?' (Gantt chart)':''}`:''}${i.source&&src[i.source]?' · '+src[i.source]:''}</div></div>${pill(i)}</div>
@@ -6252,6 +6269,7 @@ async function dwLoad(dealId){
         <div class="full"><label for="dw-trig">Request it</label><select id="dw-trig"><option value="">When the PM says, or by hand</option>${old.phases.map(p=>`<option value="${p.id}">When “${uxEsc(p.title)}” is done</option>`).join('')}<option value="complete">When the job is marked Complete</option></select></div></div>
         <div class="vd-mbtns"><button class="btn-xs p" onclick="dwAdd('${dealId}',this)">Add draw</button></div><div class="sm" id="dw-msg"></div></details>
       ${manage&&d.items.length?`<div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs" onclick="dwSaveTpl('${dealId}')">Make this my standard</button></div>`:''}`;
+    dwTerms(dealId);
   }catch(e){el.innerHTML='<div class="sm">'+uxEsc(e.message)+'</div>';}
 }
 async function dwRequest(dealId,drawId,btn){if(!confirm('Draft this draw request now? It goes to the PM to check and approve before anything is sent.'))return;btn.disabled=true;try{const r=await plApi('/api/crm/deals/'+dealId+'/draw-requests',{body:{drawId}});showNotif(r.created?'Draw request drafted':'Already drafted',r.request?` #${r.request.number}: it’s waiting for the PM’s OK.`:'');dwLoad(dealId);}catch(e){showNotif('Could not draft it',e.message);btn.disabled=false;}}

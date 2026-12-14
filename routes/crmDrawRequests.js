@@ -45,6 +45,17 @@ router.post('/api/crm/draw-requests/:id/link', requireAuth, wrap('Failed to open
   const link = await DRQ.newLink(r.id, req.userId);
   res.json({ link: link.replace(/^https?:\/\/[^/]+/, '') });
 }));
+// When a draw request must be paid: the company's days (the contract's, when it says) and how to pay.
+router.get('/api/crm/draw-terms', requireAuth, wrap('Failed to load', async (req, res) => {
+  const dealId = UUID.test(String(req.query.dealId || '')) && (await query(`SELECT 1 FROM crm_deals WHERE id = $1 AND tenant_id = $2`, [req.query.dealId, req.tenantId])).rows.length ? req.query.dealId : null;
+  res.json({ terms: await DRQ.payTerms(req.tenantId, dealId), canEdit: require('../lib/crmTeam').can(req.crmUser, 'settings') && !req.viewOnly });
+}));
+router.patch('/api/crm/draw-terms', requireAuth, wrap('Failed to save', async (req, res) => {
+  const T = require('../lib/crmTeam');
+  if (req.viewOnly || !T.can(req.crmUser, 'settings')) return res.status(403).json({ error: { message: T.denyText('settings') } });
+  const b = req.body || {};
+  res.json({ terms: await DRQ.savePayTerms(req.tenantId, { dueDays: b.dueDays, howToPay: b.howToPay }) });
+}));
 router.get('/api/crm/deals/:id/draw-schedule', requireAuth, wrap('Failed to load the draws', async (req, res) => {
   if (!UUID.test(req.params.id) || !(await query(`SELECT 1 FROM crm_deals WHERE id = $1 AND tenant_id = $2`, [req.params.id, req.tenantId])).rows.length) return res.status(404).json({ error: { message: 'Not found.' } });
   const s = await DRQ.schedule(req.tenantId, req.params.id);
