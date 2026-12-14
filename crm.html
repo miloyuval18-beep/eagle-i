@@ -1559,6 +1559,25 @@ body.on-home .ai-fab{display:none}
 button.pl-tag,a.pl-tag{min-height:40px;padding:6px 12px}
 .ai-panel button,.vd-modal-box .btn-xs,.view .btn-xs{min-height:44px}
 .view select,.vd-modal-box select,.view input:not([type=checkbox]):not([type=radio]),.vd-modal-box input:not([type=checkbox]):not([type=radio]){min-height:44px}
+/* The job's Gantt chart */
+.gc-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:16px;margin:0 0 10px}
+.gc-done{color:#8fd49a}.gc-on{color:var(--gold,#d4af61)}.gc-late{color:#ff9b84}.gc-up{color:#a9a294}
+.gc-scale{position:relative;height:22px;border-bottom:1px solid var(--bdr2);margin:0 0 4px;font-size:13px;color:var(--ink3,#9a917f)}
+.gc-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.gc-scale span:first-child{transform:none}
+.gc-scale .gc-tl{color:#ff9b84;font-weight:800;top:auto;bottom:-1px;font-size:12px;transform:translateX(-50%) translateY(100%)}
+.gc-rows{display:flex;flex-direction:column;gap:2px;margin-top:16px}
+.gc-row{display:grid;grid-template-columns:1fr;gap:4px;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--bdr2);padding:10px 2px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+button.gc-row:hover{background:rgba(212,175,97,.06)}
+.gc-name{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:17px}.gc-name>span{overflow-wrap:anywhere}.gc-name em{font-style:normal;font-size:14px;white-space:nowrap}
+.gc-track{position:relative;height:20px;border-radius:6px;background:rgba(255,255,255,.05)}
+.gc-bar{position:absolute;top:2px;bottom:2px;border-radius:5px;overflow:hidden;background:currentColor;opacity:.45}
+.gc-bar.gc-done{opacity:.85}.gc-bar b{position:absolute;left:0;top:0;bottom:0;background:currentColor;filter:brightness(1.6);opacity:1}
+.gc-bar.gc-on,.gc-bar.gc-late{opacity:.9}.gc-bar.gc-on b,.gc-bar.gc-late b{background:rgba(255,255,255,.35);filter:none}
+.gc-today{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ff9b84;border-radius:1px}
+.gc-dates{font-size:14px;color:var(--ink3,#9a917f)}
+.gc-form{background:rgba(212,175,97,.07);border:1px solid var(--bdr2);border-radius:14px;padding:12px;margin:6px 0}
+.gc-form label{display:block;font-size:14px;font-weight:700;margin:8px 0 4px}.gc-form select{width:100%}
+.gc-empty{padding:4px 0;font-size:17px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -5177,21 +5196,102 @@ async function etAsk(id,name,btn){
   catch(e){showNotif('Could not send it',e.message);}
 }
 /* ---------- phase 2: the PM's daily job updates and Gantt chart, on the project ---------- */
+/* ---------- the job's Gantt chart (lib/crmGantt.js): fills itself from the PMs' charts; can be changed here ---------- */
+const GC={dealId:null,g:null,edit:null,canEdit:false,versions:0};
+const GC_ST={done:['Done','gc-done'],underway:['Underway','gc-on'],late:['Late','gc-late'],upcoming:['Coming up','gc-up']};
+const gcDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'}):'';
+async function gcLoad(dealId){
+  GC.dealId=dealId;GC.edit=null;
+  const el=document.getElementById('jb-gchart');if(!el)return;
+  try{const r=await plApi('/api/crm/deals/'+dealId+'/gantt');GC.g=r.gantt;GC.canEdit=r.canEdit;GC.versions=r.versions;}catch(e){el.innerHTML=`<div class="sm">${uxEsc(e.message)}</div>`;return;}
+  gcRender();
+}
+function gcRender(){
+  const el=document.getElementById('jb-gchart');if(!el)return;
+  const g=GC.g,ph=(g&&g.phases)||[];
+  if(!ph.length&&GC.edit===null){
+    el.innerHTML=`<div class="gc-empty"><b>No Gantt chart yet.</b> Every Monday Eagle I asks the PM for this job’s Gantt chart. When they send it, it shows here by itself.
+      ${GC.canEdit?`<div style="margin-top:10px"><button class="btn-xs p" onclick="gcEditOpen(-1)">＋ Start a Gantt chart here</button></div>`:''}</div>`;
+    if(GC.edit===null)return;
+  }
+  const today=new Date().toLocaleDateString('en-CA');
+  const days=ph.flatMap(p=>[p.start,p.end]).filter(Boolean).sort();
+  let lo=days[0]||today,hi=days[days.length-1]||today;
+  if(today<lo&&today>=gcAdd(lo,-14))lo=today;if(today>hi&&today<=gcAdd(hi,14))hi=today;
+  const span=Math.max(1,gcDiff(lo,hi)+1),at=d=>Math.max(0,Math.min(100,gcDiff(lo,d)/span*100));
+  // Month marks along the top.
+  const marks=[];{let m=new Date(lo+'T12:00:00');m.setDate(1);m.setMonth(m.getMonth()+1);while(m.toLocaleDateString('en-CA')<=hi){const d=m.toLocaleDateString('en-CA');marks.push(`<span style="left:${at(d)}%">${m.toLocaleDateString([], {month:'short'})}</span>`);m.setMonth(m.getMonth()+1);}}
+  const tIn=today>=lo&&today<=hi;
+  const src=g?(g.source==='daily'?`Updated from the daily update${g.by?`, approved by ${uxEsc(g.by)}`:''}`:g.source==='edited'?`Changed in Eagle I${g.by?` by ${uxEsc(g.by)}`:''}`:`From ${g.by?uxEsc(g.by)+'’s':'the PM’s'} Gantt chart${g.file?` (${uxEsc(g.file)})`:''}`)+' · '+crWhen(g.received):'';
+  const cnt=k=>ph.filter(p=>p.status===k).length;
+  const rows=ph.map((p,i)=>{
+    if(GC.edit===i)return gcForm(p,i);
+    const st=GC_ST[p.status]||GC_ST.upcoming,s0=p.start||p.end,e0=p.end||p.start;
+    const bar=s0?`<i class="gc-bar ${st[1]}" style="left:${at(s0)}%;width:${Math.max(1.5,at(gcAdd(e0,1))-at(s0))}%">${p.percent!=null&&p.status!=='done'?`<b style="width:${p.percent}%"></b>`:''}</i>`:'';
+    return `<${GC.canEdit?'button':'div'} class="gc-row" ${GC.canEdit?`onclick="gcEditOpen(${i})" aria-label="Change ${uxEsc(p.name)}"`:''}>
+      <span class="gc-name"><span>${p.draw?'💵 ':''}${uxEsc(p.name)}</span><em class="${st[1]}">${p.status==='done'?'✓ Done':st[0]+(p.percent!=null?` · ${p.percent}%`:'')}</em></span>
+      <span class="gc-track">${bar}${tIn?`<i class="gc-today" style="left:${at(today)}%"></i>`:''}</span>
+      <span class="gc-dates">${s0?gcDay(s0)+(e0&&e0!==s0?' – '+gcDay(e0):''):'No dates yet'}</span></${GC.canEdit?'button':'div'}>`;
+  }).join('');
+  el.innerHTML=`<div class="gc">
+    ${g?`<div class="sm" style="margin:0 0 8px">${src}</div>`:''}
+    ${ph.length?`<div class="gc-sum">${cnt('late')?`<span class="gc-late">⚠ ${cnt('late')} late</span>`:''}<span class="gc-on">▶ ${cnt('underway')} underway</span><span class="gc-done">✓ ${cnt('done')} done</span><span class="gc-up">· ${cnt('upcoming')} coming up</span></div>
+    <div class="gc-scale">${marks.join('')}${tIn?`<span class="gc-tl" style="left:${at(today)}%">Today</span>`:''}</div>`:''}
+    <div class="gc-rows">${rows}${GC.edit===-1?gcForm({name:'',start:today,end:today,percent:0},-1):''}</div>
+    ${GC.canEdit&&GC.edit===null?`<div class="pl-acts" style="margin-top:10px">${ph.length?`<button class="btn-xs" onclick="gcEditOpen(-1)">＋ Add a phase</button>`:''}${GC.versions>1?`<button class="btn-xs" onclick="gcUndo(this)">↩ Undo the last change</button>`:''}</div>
+      <div class="sm" style="margin-top:6px">Tap a phase to change its dates or how far along it is. The PM’s daily updates change the chart too, once the PM approves.</div>`:''}
+  </div>`;
+}
+const gcAdd=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA');};
+const gcDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
+function gcForm(p,i){
+  const pct=[0,10,20,30,40,50,60,70,80,90,100];
+  return `<div class="gc-form" id="gc-form">
+    <label>Phase name</label><input class="cred-input" id="gc-name" value="${uxEsc(p.name)}" placeholder="For example: Framing">
+    <div class="es-grid"><div><label>Starts</label><input type="date" class="cred-input" id="gc-start" value="${uxEsc(p.start||'')}"></div><div><label>Ends</label><input type="date" class="cred-input" id="gc-end" value="${uxEsc(p.end||'')}"></div></div>
+    <label>How far along?</label><select id="gc-pct">${pct.map(n=>`<option value="${n}"${(p.percent==null?0:Math.round(p.percent/10)*10)===n?' selected':''}>${n===100?'100% (done)':n+'%'}</option>`).join('')}</select>
+    ${i>=0?`<label class="pl-switch" style="margin-top:8px"><input type="checkbox" id="gc-move"> Move the phases after it by the same number of days</label>`:''}
+    <div class="pl-acts" style="margin-top:12px"><button class="btn-xs p" onclick="gcSave(${i},this)">✓ Save</button><button class="btn-xs" onclick="GC.edit=null;gcRender()">Cancel</button>${i>=0?`<button class="btn-xs" style="color:var(--red,#ff9b84)" onclick="gcRemove(${i},this)">Remove this phase</button>`:''}</div>
+  </div>`;
+}
+function gcEditOpen(i){GC.edit=i;gcRender();const f=document.getElementById('gc-form');if(f){f.scrollIntoView({block:'center'});if(i<0)document.getElementById('gc-name').focus();}}
+async function gcPut(phases,btn,msg){
+  if(btn)btn.disabled=true;
+  try{const r=await plApi('/api/crm/deals/'+GC.dealId+'/gantt',{method:'PUT',body:{phases}});GC.g=r.gantt;GC.versions++;GC.edit=null;gcRender();showNotif(msg,'Tap “↩ Undo the last change” to put it back.');}
+  catch(e){if(btn)btn.disabled=false;alert(e.message);}
+}
+function gcSave(i,btn){
+  const name=document.getElementById('gc-name').value.trim(),start=document.getElementById('gc-start').value||null,end=document.getElementById('gc-end').value||start,pc=+document.getElementById('gc-pct').value;
+  if(!name){alert('Give the phase a name.');return;}
+  if(start&&end&&end<start){alert('The end date is before the start date.');return;}
+  const ph=((GC.g&&GC.g.phases)||[]).map(p=>({...p}));
+  const next={name,start,end,percent:pc,status:pc>=100?'done':null};
+  if(i<0){ph.push(next);ph.sort((a,b)=>String(a.start||'9').localeCompare(String(b.start||'9')));}
+  else{
+    const old=ph[i],mv=document.getElementById('gc-move')&&document.getElementById('gc-move').checked,shift=old.end&&end?gcDiff(old.end,end):0;
+    ph[i]={...old,...next,status:pc>=100?'done':null};
+    if(mv&&shift&&old.end)ph.forEach((q,k)=>{if(k!==i&&q.status!=='done'&&q.start&&q.start>old.end){q.start=gcAdd(q.start,shift);if(q.end)q.end=gcAdd(q.end,shift);}});
+  }
+  gcPut(ph.map(p=>({...p,status:p.status==='done'?'done':null})),btn,i<0?'Phase added':'Saved');
+}
+function gcRemove(i,btn){
+  const ph=((GC.g&&GC.g.phases)||[]);
+  if(!confirm(`Remove “${ph[i].name}” from the Gantt chart?`))return;
+  if(ph.length===1){alert('This is the only phase. Change it instead.');return;}
+  gcPut(ph.filter((_,k)=>k!==i).map(p=>({...p,status:p.status==='done'?'done':null})),btn,'Phase removed');
+}
+async function gcUndo(btn){
+  btn.disabled=true;
+  try{const r=await plApi('/api/crm/deals/'+GC.dealId+'/gantt/undo',{body:{}});GC.g=r.gantt;GC.versions++;gcRender();showNotif('Put back','The Gantt chart is back to how it was.');}
+  catch(e){btn.disabled=false;alert(e.message);}
+}
 async function juDeal(dealId,elId){
   const el=document.getElementById(elId);if(!el)return;
   let r;try{r=await plApi('/api/crm/deals/'+dealId+'/updates');}catch(e){el.innerHTML='';return;}
-  if(!r.updates.length&&!r.gantt){el.innerHTML='';return;}
-  const g=r.gantt,now=g?(g.phases||[]).filter(p=>p.status==='underway'||p.status==='late'):[];
-  // The chart's phases, with the draws expected at each (people who see money).
-  let gList='';
-  if(g&&(g.phases||[]).length){
-    let dr=[];if(crCan('money')){try{dr=(await plApi('/api/crm/deals/'+dealId+'/draw-schedule')).items.filter(i=>i.expected&&i.expected.gantt);}catch(e){}}
-    const st={done:'✓',underway:'▶',late:'⚠',upcoming:'·'};
-    gList=`<details style="margin-top:6px"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer">See the phases${dr.length?' and draws':''}</summary><div style="margin-top:6px">${g.phases.map(p=>`<div style="padding:4px 0;border-bottom:1px dashed var(--bdr2)"><b>${st[p.status]||'·'} ${uxEsc(p.name)}</b> <span class="sm" style="margin:0">${p.start?fdate(p.start):''}${p.end&&p.end!==p.start?' to '+fdate(p.end):''}</span>${dr.filter(i=>i.expected.from===p.name).map(i=>`<div style="color:var(--gold,#d4af61);font-weight:700">💵 ${uxEsc(i.title)}${i.amount!=null?' · '+esMoney(i.amount):''} · expected about ${fdate(i.expected.on)}</div>`).join('')}</div>`).join('')}</div></details>`;
-  }
+  if(!r.updates.length){el.innerHTML='';return;}
   const li=(l)=>l&&l.length?`<ul style="margin:4px 0 0;padding-left:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   el.innerHTML=`<div class="pl-h">Daily updates</div>
-    ${g?`<div class="pl-item" style="margin-bottom:8px"><div class="pl-item-t">📊 Gantt chart</div><div class="pl-item-d">Received ${crWhen(g.received)} · ${(g.phases||[]).length} phases${now.length?' · now: '+uxEsc(now.map(p=>p.name+(p.status==='late'?' (late)':'')).join(', ')):''}</div>${gList}</div>`:'<div class="sm">No Gantt chart yet. The PM is asked for it every Monday.</div>'}
+    
     <div class="pl-list">${r.updates.slice(0,6).map(u=>{const s=u.summary||{};return `<div class="pl-item"><div class="pl-item-t">${uxEsc(new Date(u.day+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))} · ${uxEsc(u.pm)}</div>
       ${u.status==='done'?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(s.headline||'')}</div>${(s.issues||[]).length?li(s.issues.map(i=>(i.urgent?'<b style="color:var(--red,#ff9b84)">Urgent:</b> ':'')+uxEsc(i.text))):''}${(s.next||[]).length?`<div class="pl-item-d">Next: ${uxEsc(s.next.join('; '))}</div>`:''}${u.photos?`<div class="pl-item-d">📷 ${u.photos} photo${u.photos>1?'s':''}</div>`:''}`
         :`<div class="pl-item-d">${u.status==='started'?'Started, not finished':'Not done yet'}</div>`}</div>`;}).join('')}</div>`;
@@ -5937,13 +6037,14 @@ function phWin(box){
   const t=h.textContent||'';const m=WPH.find(([re])=>re.test(t));
   box.style.setProperty('--wph',`url('/stock/${m?m[1]:PH_SETS.all[phHash(t)%PH_SETS.all.length]}.jpg')`);
 }
-const JB_PH={'Money on this job':'desk-calculator','Where this job is heading':'plans-drawing','jb-gantt':'crew-scaffold','Payment schedule':'desk-dark','Who’s working at the house':'saw-site',
+const JB_PH={'jb-gchart':'plans-drawing','Money on this job':'desk-calculator','Where this job is heading':'plans-drawing','jb-gantt':'crew-scaffold','Payment schedule':'desk-dark','Who’s working at the house':'saw-site',
   'Client survey':'great-room','Schedule':'plans-drawing','Daily log':'notes-pencil','jb-punch':'toolbox','jb-photos':'site-aerial','Project files':'workbench','jc-catch':'wood-plane',
   'jb-loop':'lamps-dark','Change orders':'kitchen-marble','Selections':'kitchen-slats','Permits':'framing-aerial','Purchase orders':'tools-flatlay'};
 const JB_SECS={
   'Money on this job':'What the job is worth, what it has cost so far, and the profit.',
   'Where this job is heading':'Eagle I’s forecast of the final cost and profit.',
-  'jb-gantt':['Daily updates','The PM’s daily reports and the Gantt chart.'],
+  'jb-gchart':['📊 Gantt chart','Every phase on a timeline: what’s done, what’s late, what’s next. Tap a phase to change it.'],
+  'jb-gantt':['Daily updates','The PM’s daily reports.'],
   'Payment schedule':'The draws: when the client pays, and what has been asked for.',
   'Who’s working at the house':'Who the client is told is coming, with their ID cards.',
   'Client survey':'How the client rates the job so far.',
@@ -5959,7 +6060,7 @@ const JB_SECS={
   'Permits':'City permits and inspections for this job.',
   'Purchase orders':'Materials ordered from suppliers.'
 };
-const JB_ORDER=['jb-gantt','Change orders','jc-catch','Payment schedule','Who’s working at the house','Client survey','Schedule','Daily log','jb-punch','jb-photos','Project files','Permits',
+const JB_ORDER=['jb-gchart','jb-gantt','Change orders','jc-catch','Payment schedule','Who’s working at the house','Client survey','Schedule','Daily log','jb-punch','jb-photos','Project files','Permits',
   'Money on this job','Where this job is heading','Selections','Purchase orders','jb-loop'];
 function jbFold(){
   const box=document.querySelector('#ux-modal .vd-modal-box');if(!box)return;
@@ -6013,6 +6114,7 @@ async function jbOpen(dealId){
     <div id="jc-box"><div class="sm">Loading…</div></div>
     <div class="pl-h">Where this job is heading</div>
     <div id="jo-box"><div class="sm">Loading…</div></div>
+    <div id="jb-gchart"><div class="sm">Loading…</div></div>
     <div id="jb-gantt"></div>
     <div class="pl-h">Payment schedule</div>
     <div id="dw-box"><div class="sm">Loading…</div></div>
@@ -6071,7 +6173,7 @@ async function jbOpen(dealId){
   jcLoad(dealId);
   flLoad(dealId); // the project's files, the same as on the deal
   lpLoad(dealId,'jb-loop');
-  dwLoad(dealId);cnLoad(dealId);svLoad(dealId);juDeal(dealId,'jb-gantt');
+  dwLoad(dealId);cnLoad(dealId);svLoad(dealId);gcLoad(dealId);juDeal(dealId,'jb-gantt');
   joLoad(dealId);
 }
 async function bdLoad(dealId){

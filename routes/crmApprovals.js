@@ -8,6 +8,14 @@ const { requireAuth } = require('../auth');
 const router = express.Router();
 const wrap = (what, fn) => async (req, res) => { try { await fn(req, res); } catch (e) { res.status(e.status || 500).json({ error: { message: e.status ? e.message : what } }); if (!e.status) console.error('[approvals]', e.message); } };
 
+// From the reminder email, no sign-in: the page, what's waiting, and Approve / Reject.
+const path = require('path');
+router.get('/ap/:token', (req, res) => { res.set({ 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' }); res.sendFile(path.join(__dirname, '..', 'public', 'approve.html')); });
+router.get('/api/crm-public/approval/:token', wrap('Failed to load', async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await approvals.linkView(req.params.token)); }));
+router.post('/api/crm-public/approval/:token', wrap('That didn’t go through', async (req, res) => {
+  const b = req.body || {};
+  res.json(await approvals.decideByLink(req.params.token, { decision: b.decision, reason: typeof b.reason === 'string' ? b.reason.slice(0, 1000) : null }));
+}));
 router.get('/api/crm/approvals', requireAuth, wrap('Failed to load', async (req, res) => res.json(await approvals.pending({ tenantId: req.tenantId, user: req.crmUser, all: req.query.all === '1' }))));
 router.get('/api/crm/approvals/log', requireAuth, wrap('Failed to load', async (req, res) => {
   const dealId = /^[0-9a-f-]{36}$/.test(String(req.query.dealId || '')) ? req.query.dealId : null;

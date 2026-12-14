@@ -103,7 +103,11 @@ const ai = http.createServer((req, res) => { let b = ''; req.on('data', c => b +
     assert.ok(a.samantha.some(x => /Client concern not resolved: Worried about the finish date/.test(x)), 'client concern: Samantha');
     assert.ok((await query(`SELECT title FROM crm_inbox WHERE tenant_id = $1 AND dedupe_key LIKE 'jusam:%'`, [t])).rows.length >= 2);
     const officeTasks = (await query(`SELECT title FROM crm_tasks WHERE tenant_id = $1 AND assignee_user_id = $2`, [t, maria])).rows.map(r => r.title);
-    for (const re of [/call about tomorrow: Gulf Framing/, /call to confirm Drywall delivery/, /Order 10 sheets/, /schedule a dumpster swap/]) assert.ok(officeTasks.some(x => re.test(x)), 'office task ' + re);
+    // Gulf Framing has an email on file: Eagle I writes them (held for the PM's OK) instead of handing the office a call.
+    for (const re of [/call to confirm Drywall delivery/, /Order 10 sheets/, /schedule a dumpster swap/]) assert.ok(officeTasks.some(x => re.test(x)), 'office task ' + re);
+    assert.ok(!officeTasks.some(x => /call about tomorrow: Gulf Framing/.test(x)), 'no office call for a sub with an email');
+    const subMail = (await query(`SELECT title, to_label, status FROM crm_approvals WHERE tenant_id = $1 AND kind = 'sub_contact'`, [t])).rows;
+    assert.ok(subMail.some(x => /Gulf Framing/.test(x.title) && x.status === 'pending'), 'email to Gulf Framing waiting for approval');
     assert.equal(a.delayNotice.held, true, 'the delay notice waits for approval');
     const ap = (await query(`SELECT * FROM crm_approvals WHERE tenant_id = $1`, [t])).rows[0];
     assert.equal(ap.approver_user_id, alex); assert.equal(ap.deal_id, deal.id); assert.equal(ap.payload.email.to, `bev${tag}@home.test`); assert.match(ap.title, /Delay notice/);

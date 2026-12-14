@@ -40,10 +40,38 @@ router.post('/api/crm-public/gantt/:token', raw('52mb'), wrap('Couldn’t read t
 }));
 
 // The project window: daily updates and the newest Gantt chart.
+const jobOf = async (req) => {
+  if (!/^[0-9a-f-]{36}$/.test(req.params.id) || !(await require('../lib/crm').getDeal(req.tenantId, req.params.id))) { const e = new Error('Not found.'); e.status = 404; throw e; }
+};
 router.get('/api/crm/deals/:id/updates', requireAuth, wrap('Failed to load', async (req, res) => {
-  if (!/^[0-9a-f-]{36}$/.test(req.params.id)) return res.status(404).json({ error: { message: 'Not found.' } });
+  await jobOf(req);
   const g = await gantt.latestFor(req.params.id);
   res.json({ updates: await updates.forDeal(req.params.id), gantt: g ? { received: g.received_at, file: g.filename, phases: g.phases, notes: g.notes } : null });
+}));
+
+// The job's Gantt chart: the newest version (a PM's file, a change made here, or an approved daily update).
+router.get('/api/crm/deals/:id/gantt', requireAuth, wrap('Failed to load the Gantt chart', async (req, res) => {
+  await jobOf(req);
+  const { query } = require('../db');
+  const n = (await query(`SELECT COUNT(*)::int AS n FROM crm_gantts WHERE deal_id = $1`, [req.params.id])).rows[0].n;
+  res.json({ gantt: gantt.view(await gantt.latestFor(req.params.id)), versions: n, canEdit: !req.viewOnly });
+}));
+router.put('/api/crm/deals/:id/gantt', requireAuth, wrap('The Gantt chart didn’t save', async (req, res) => {
+  await jobOf(req);
+  if (req.viewOnly) return res.status(403).json({ error: { message: 'This is view only.' } });
+  const b = req.body || {};
+  await gantt.save({ tenantId: req.tenantId, dealId: req.params.id, userId: req.userId, phases: b.phases, notes: b.notes });
+  res.json({ gantt: gantt.view(await gantt.latestFor(req.params.id)) });
+}));
+// Undo: the version before the newest comes back (as a new version, so nothing is lost).
+router.post('/api/crm/deals/:id/gantt/undo', requireAuth, wrap('That didn’t undo', async (req, res) => {
+  await jobOf(req);
+  if (req.viewOnly) return res.status(403).json({ error: { message: 'This is view only.' } });
+  const { query } = require('../db');
+  const prev = (await query(`SELECT phases FROM crm_gantts WHERE deal_id = $1 ORDER BY received_at DESC, id DESC OFFSET 1 LIMIT 1`, [req.params.id])).rows[0];
+  if (!prev) return res.status(409).json({ error: { message: 'There’s no earlier version to go back to.' } });
+  await gantt.save({ tenantId: req.tenantId, dealId: req.params.id, userId: req.userId, phases: prev.phases, filename: 'Undone in Eagle I' });
+  res.json({ gantt: gantt.view(await gantt.latestFor(req.params.id)) });
 }));
 
 module.exports = router;
