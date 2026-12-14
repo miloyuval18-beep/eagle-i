@@ -1537,6 +1537,9 @@ body.on-home .ai-fab{display:none}
 
 #view-jobs .pl-card-meta>:not(:first-child){display:none}
 #view-jobs .pl-card-meta{grid-template-columns:1fr}
+.au-sec .au-in{padding:4px 14px 14px}
+.au-sec .au-in>.pl-h:first-child{margin-top:12px}
+.au-master{font-size:18px;padding:14px 16px;border:1.5px solid rgba(212,175,97,.45);border-radius:14px;background:rgba(21,19,15,.8)}
 /* ---------- Easy to read and tap (older team): nothing under 14px, taps at least 44px ---------- */
 .pl-card-meta span,.pl-status span,.jbd-f b,.dz-item .dz-k{font-size:14px!important;letter-spacing:.06em}
 .view .pl-h,.vd-modal-box .pl-h{font-size:16px}
@@ -1566,7 +1569,7 @@ button.pl-tag,a.pl-tag{min-height:40px;padding:6px 12px}
       <div class="cr-mh">Company</div>
       <button class="pm-hide" onclick="crMenu(false);crView('company')">🏢 Company details</button>
       <button onclick="crMenu(false);crView('team')">👥 Team</button>
-      <button class="pm-hide" onclick="crMenu(false);crView('auto')">✉ Automations</button>
+      <button class="pm-hide" onclick="crMenu(false);crView('auto')">✉ Automatic emails</button>
       <button class="pm-hide" onclick="crMenu(false);cpOpen('')">🏘 Our companies</button>
       <button class="pm-hide" onclick="crMenu(false);crView('setup')">📄 Import &amp; setup</button>
       <button class="pm-hide" onclick="crMenu(false);crView('billing')">💳 Plan &amp; billing</button>
@@ -1601,7 +1604,7 @@ button.pl-tag,a.pl-tag{min-height:40px;padding:6px 12px}
   </div>
   <section class="view" id="view-ask"><div id="ask-host" class="ask-host"></div></section>
   <section class="view" id="view-pipeline">
-    <div class="sh"><div><div class="st">Customers</div><div class="ss">Every job you're selling, from first contact to finished project. Move a project to a new status and Eagle I sends the emails for that status for you, once you've approved them in Automations.</div></div>
+    <div class="sh"><div><div class="st">Customers</div><div class="ss">Every job you're selling, from first contact to finished project. Move a project to a new status and Eagle I sends the emails for that status for you, once you've approved them in Automatic emails.</div></div>
       <button class="btn btn-blue" onclick="plNewDeal()">＋ Add a project</button></div>
     <div id="pl-subbar"></div>
     <div id="pl-setup-banner"></div>
@@ -1646,25 +1649,34 @@ button.pl-tag,a.pl-tag{min-height:40px;padding:6px 12px}
     <div id="sp-box"><div class="pl-empty">Loading…</div></div>
   </section>
   <section class="view" id="view-auto">
-    <div class="sh"><div><div class="st">Automations</div><div class="ss">Each email set sends emails when a project gets its status. Nothing sends until you approve the exact wording. After that it runs on its own for every project that gets that status. If you change the wording, it switches off until you approve the new version.</div></div></div>
+    <div class="sh"><div><div class="st">Automatic emails</div><div class="ss">Emails Eagle I sends for you: follow-ups, reminders and thank-yous. Nothing goes out until someone has approved its wording. The switch below stops them all at once.</div></div></div>
     <div class="section" id="pl-auto-settings"></div>
     <div class="pl-h">Going out in the next 7 days</div>
     <div id="pl-upcoming"><div class="sm">Loading…</div></div>
+    <div class="pl-h">What Eagle I did in the last 7 days</div>
+    <div class="pl-strip" id="pl-week"></div>
+    <div class="pl-h">Set up once</div>
+    <div class="sm au-hint">You rarely need these. Tap a heading to open it. Tap it again to close it.</div>
+    <details class="jb-sec au-sec" style="--sph:url('/stock/desk-dark.jpg')"><summary><span class="jb-st">✉️ The emails for each status</span><span class="jb-sl">Read, change and approve what goes out when a project gets a new status.</span></summary><div class="au-in">
+    <div id="pl-playbooks"><div class="pl-empty">Loading…</div></div>
     <div id="pl-stagenames"></div>
-    <div class="pl-h">Get leads in automatically</div>
-    <div id="pl-intake"><div class="sm">Loading…</div></div>
+    </div></details>
+    <details class="jb-sec au-sec" style="--sph:url('/stock/crew-scaffold.jpg')"><summary><span class="jb-st">🔔 Other automatic helpers</span><span class="jb-sl">Homeowner check-ins, email watch, subs confirming dates, and new-customer scoring and booking.</span></summary><div class="au-in">
     <div class="pl-h">Homeowner check-ins during construction</div>
     <div id="pl-pulse"></div>
     <div class="pl-h">Email watch</div>
     <div id="pl-ew"></div>
     <div class="pl-h">Subs confirm their dates</div>
     <div id="pl-subs"></div>
-    <div class="pl-h">Qualifying &amp; site-visit booking</div>
+    <div class="pl-h">Scoring new customers &amp; booking site visits</div>
     <div id="pl-booking"><div class="sm">Loading…</div></div>
-    <div class="pl-h">What Eagle I did in the last 7 days</div>
-    <div class="pl-strip" id="pl-week"></div>
-    <div class="pl-h">Email sets</div>
-    <div id="pl-playbooks"><div class="pl-empty">Loading…</div></div>
+    </div></details>
+    <details class="jb-sec au-sec" style="--sph:url('/stock/loft-brick.jpg')"><summary><span class="jb-st">⚙️ Settings</span><span class="jb-sl">The Monday report, warnings about waiting customers, who gets new customers, and the daily limits.</span></summary><div class="au-in">
+    <div id="pl-auto-more"></div>
+    </div></details>
+    <details class="jb-sec au-sec" style="--sph:url('/stock/plans-drawing.jpg')"><summary><span class="jb-st">🌐 For your website</span><span class="jb-sl">The inquiry form and booking page links, for whoever runs your website and Google profile.</span></summary><div class="au-in">
+    <div id="pl-intake"><div class="sm">Loading…</div></div>
+    </div></details>
   </section>
   <section class="view" id="view-calendar">
     <div class="sh"><div><div class="st">Calendar</div><div class="ss">Fills itself from everything in Eagle I: site visits, the job schedule and subs, tasks, deliveries, payments, selections and bids due, follow-ups, and meetings and inspections Eagle I finds in your email.</div></div>
@@ -2175,7 +2187,7 @@ function gdRender(){
   setTimeout(()=>{const ok=document.getElementById('gd-ok');if(ok)ok.focus({preventScroll:true});},50);
 }
 // Every guide in one place (Account → How Eagle I works), to read again any time.
-const GB_SCREENS=[['home','Home (and Today)'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Jobs, subs & vendors'],['estimates','Money'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automations'],['company','Company details'],['setup','Import & setup'],['reports','Weekly reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
+const GB_SCREENS=[['home','Home (and Today)'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Jobs, subs & vendors'],['estimates','Money'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automatic emails'],['company','Company details'],['setup','Import & setup'],['reports','Weekly reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
 const GB_WINDOWS=[['deal','A customer','Tap any card in Customers'],['newdeal','Adding a customer','Customers → ＋ Add a project'],['estimate','An estimate','On a project → ＋ Construction estimate'],['price','Pricing a project from plans','On a project → 💰 Price this project'],['takeoff','Takeoff from plans','On a project → 📐 Takeoff from plans'],['design','Showing the new design','On a project → 🎨 Show them the new design'],['job','A job','Jobs → tap a job, or “Open the job” on a project'],['sub','A sub’s private page','Jobs → tap a sub or vendor'],['vendorlist','Adding many vendors from a file','Jobs → 📄 Upload a PDF or Excel sheet'],['sop','One SOP','Jobs → SOPs → open any SOP'],['caladd','Adding to the calendar','Calendar → ＋ Add'],['mycal','Your calendar on your phone','Account → My calendar & morning email'],['loop','Emails you’re copied on','On Home, and on a project or a job → For your information'],['driveprojects','Projects found in your Drive','Company details → Google Drive'],['lookas','See as someone else','Account → Team → 👁 See as someone else'],['search','Search','🔍 at the top'],['bin','Recycle bin','Account → 🗑 Recycle bin'],['activity','Who changed what','Account → Team → 📋 Activity log'],
   ['calday','One day on the calendar','Calendar → tap a day'],['calitem','One thing on the calendar','Calendar → tap anything on it'],['nudge','A payment reminder','Home → Needs you → an overdue invoice'],
   ['followup','Following up on an email','Home → Needs you → no reply yet'],['ckday','One check-in','Daily check-in → an earlier day, or Team'],['handover','Handing over someone’s work','Team → a person → Hand over their work'],
@@ -3442,7 +3454,7 @@ async function stLoad(){
       after=stPeople;}
     if(k==='emails'){const r=await plApi('/api/crm/setup/emails').catch(()=>({emails:[]}));ST.emails=r.emails||[];
       const co=(await plApi('/api/crm/company').catch(()=>({company:{}}))).company||{};ST.coMissing=[(co.address||'').trim().length<8?'business address':null,!co.phone?'company phone':null].filter(Boolean);
-      body=`<div class="ss">These go out on their own at the right moment, from your company, with your name and phone. Each one is ticked; untick any you don’t want. You can read and change the wording any time under Account → Automations.</div>
+      body=`<div class="ss">These go out on their own at the right moment, from your company, with your name and phone. Each one is ticked; untick any you don’t want. You can read and change the wording any time under Account → Automatic emails.</div>
       <div style="margin-top:10px">${ST.emails.map(e=>`<label class="pl-switch tm-perm"><input type="checkbox" class="st-em" value="${e.id}" ${e.on?'checked disabled':'checked'} onchange="stLabel()"><span><b>${uxEsc(e.name)}</b>${e.on?' <span class="pl-tag gB">On</span>':''}<br><span class="sm">${uxEsc(e.what||'')}${e.emails>1?' ('+e.emails+' emails)':''}</span></span></label>`).join('')}</div>
       <div class="st-warn">⚠ <b>Once on, these go to your customers by themselves</b>, from your company and signed with your name. Nothing goes to people already in Customers straight away: each one starts the next time it fits (a new lead comes in, a visit is booked, an invoice is sent…). Not sure about the wording? Read them first.${ST.coMissing.length?`<br><br><b>Your ${ST.coMissing.join(' and ')} ${ST.coMissing.length===1?'is':'are'} missing.</b> ${ST.coMissing.includes('business address')?'The emails wait until the address is filled in (the law requires it). ':''}Add ${ST.coMissing.length===1?'it':'them'} in Account → Company details.`:''}</div>
       <div class="vd-mbtns"><button class="btn-xs" onclick="crView('auto')">Read each one first</button></div>
@@ -5503,7 +5515,7 @@ async function lfLoad(dealId){
       <div style="display:flex;gap:6px"><input id="lf-link" class="cred-input" readonly value="${uxEsc(d.referralLink)}" onclick="this.select()"><button class="btn-xs" onclick="plCopy('lf-link')">Copy</button></div>
       <div class="sm">Anyone who comes in through it is credited to them. The “Job complete” emails include it.</div>
     </div>
-    ${job?`<div class="pl-pb" style="margin-top:8px"><div class="pl-item-t">Home file</div><div class="sm" style="margin-top:2px">What went into the house, shown in the homeowner’s portal. Finishing the job adds your workmanship warranty and every selection on its own. Items with a care interval get a reminder email when they’re due (once you approve “Home care reminders” in Automations).</div>
+    ${job?`<div class="pl-pb" style="margin-top:8px"><div class="pl-item-t">Home file</div><div class="sm" style="margin-top:2px">What went into the house, shown in the homeowner’s portal. Finishing the job adds your workmanship warranty and every selection on its own. Items with a care interval get a reminder email when they’re due (once you approve “Home care reminders” in Automatic emails).</div>
       <div class="pl-list" style="margin-top:8px">${d.home.map(i=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t" style="font-size:16px">${uxEsc(i.name)}</div><div class="pl-item-d">${uxEsc(d.categories[i.category]||i.category)}${i.details?' · '+uxEsc(i.details):''}${i.warranty_until?' · warranty to '+lfDate(i.warranty_until):''}${i.care_every_months?` · care every ${i.care_every_months} mo, next ${lfDate(i.next_care_at)}`:''}</div></div><button class="btn-xs" onclick="lfDel('${i.id}','${dealId}')" aria-label="Remove item">✕</button></div></div>`).join('')||'<div class="sm">Nothing yet.</div>'}</div>
       <details style="margin-top:6px"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer">＋ Add to the home file</summary>
         <div class="pl-form" style="margin-top:8px">
@@ -6640,7 +6652,7 @@ async function ewLoad(){
     const d=EW.data=await plApi('/api/crm/email-watch'+(EW.all?'?all=1':''));
     const w=document.getElementById('ew-allwrap');if(w)w.innerHTML=crCan('see_all')?`<label class="pl-switch" style="font-size:16px"><input type="checkbox" ${EW.all?'checked':''} onchange="EW.all=this.checked;ewLoad()"> Everyone’s</label>`:'';
     if(!d.mailboxes){el.innerHTML=`<div class="pl-pb"><div class="sm" style="margin-top:0">Connect Gmail and Eagle I keeps track of who owes whom an answer: a follow-up written for you when someone hasn’t replied in ${d.settings.followUpDays} business days, and a reminder when an important email is waiting on you.</div><div class="vd-mbtns"><button class="btn-xs p" onclick="crView('company')">Connect Gmail</button></div></div>`;return;}
-    if(!d.settings.on){el.innerHTML=`<div class="pl-empty">Email watch is off (Automations → Email watch).</div>`;return;}
+    if(!d.settings.on){el.innerHTML=`<div class="pl-empty">Email watch is off (Automatic emails → Other automatic helpers → Email watch).</div>`;return;}
     const fu=d.waiting.filter(x=>x.days>=d.settings.followUpDays),rest=d.waiting.length-fu.length;
     el.innerHTML=(d.toReply.length?`<div class="sm" style="margin:2px 2px 6px;font-weight:600">Waiting for ${EW.all?'a':'your'} reply (${d.toReply.length})</div><div class="pl-list">${d.toReply.map(x=>ewCard(x,'reply')).join('')}</div>`:'')
       +(fu.length?`<div class="sm" style="margin:10px 2px 6px;font-weight:600">No reply after ${d.settings.followUpDays}+ business days (${fu.length})</div><div class="pl-list">${fu.map(x=>ewCard(x,'wait')).join('')}</div>`:'')
@@ -6792,8 +6804,10 @@ async function plLoadAuto(){
     const s=pb.settings;
     if(!crCan('emails')){document.getElementById('pl-auto-settings').innerHTML='<div class="pl-banner"><span>Only the owner or an admin can change automatic emails. You can read them here.</span></div>';}
     else document.getElementById('pl-auto-settings').innerHTML=`
-      <label class="pl-switch"><input type="checkbox" ${s.paused?'':'checked'} onchange="plSetting({paused:!this.checked})"><span>Automatic emails are <b>${s.paused?'paused':'on'}</b>. Turn this off to pause everything at once.</span></label>
-      <label class="pl-switch" style="margin-top:8px"><input type="checkbox" ${s.weeklySummary?'checked':''} onchange="plSetting({weeklySummary:this.checked})"><span>Email the weekly report to the owner and admins every Monday</span></label>
+      <label class="pl-switch au-master"><input type="checkbox" ${s.paused?'':'checked'} onchange="plSetting({paused:!this.checked})"><span>Automatic emails are <b>${s.paused?'paused':'on'}</b>. Untick to pause them all at once.</span></label>`;
+    const more=document.getElementById('pl-auto-more');
+    if(more)more.innerHTML=!crCan('emails')?'<div class="sm">Only the owner or an admin can change these.</div>':`
+      <label class="pl-switch"><input type="checkbox" ${s.weeklySummary?'checked':''} onchange="plSetting({weeklySummary:this.checked})"><span>Email the weekly report to the owner and admins every Monday</span></label>
       <div style="margin-top:8px;font-size:16px;color:var(--ink)">Tell me when a new lead has waited <select onchange="plSetting({waitingMinutes:+this.value})" style="text-transform:none;letter-spacing:0">${[15,30,60,120,240].map(m=>`<option value="${m}"${m===s.waitingMinutes?' selected':''}>${m<60?m+' minutes':m/60+' hour'+(m>60?'s':'')}</option>`).join('')}</select> without anyone picking it up.</div>
       ${CR.team.length>1?`<div style="margin-top:8px;font-size:16px;color:var(--ink)">Give new leads to <select onchange="plSetting({leadOwnerUserId:this.value||null})" style="text-transform:none;letter-spacing:0">${crOwnerOptions(s.leadOwnerUserId)}</select> automatically.</div>`:''}
       <div class="sm">Limits that always apply: up to ${pb.maxPerDay} automatic emails a day; anything after the first day goes out weekdays 9am to 5pm Central; anyone who unsubscribes, bounces or replies stops getting them.</div>`;
