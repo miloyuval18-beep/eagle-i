@@ -137,7 +137,10 @@ const msg = ({ from, to = [], cc = [], subject, snippet = '', thread = null }) =
     assert.deepEqual((await w.maybeList(t, { userId: sam.id })).map(x => x.subject), ['Tile']);
     assert.equal((await w.maybeList(t, { userId: levi.id })).length, 0, 'only theirs');
     assert.ok(!(await titles(sam)).includes('Supplier is waiting for a reply'), 'a maybe isn’t flagged');
-    assert.equal((await w.processWatch({ onlyTenantId: t, send: async () => {} })).reminders, 0, 'no reminders for a maybe');
+    // (Other, really overdue emails in this test may get their reminder now; only the maybe must not.)
+    await w.processWatch({ onlyTenantId: t, send: async () => {} });
+    assert.equal((await query('SELECT nudged_at FROM crm_mail_threads WHERE id = $1', [mb])).rows[0].nudged_at, null, 'no reminders for a maybe');
+    assert.ok(!(await titles(sam)).includes('Supplier is waiting for a reply'), 'still not flagged after the reminder round');
     await w.act({ tenantId: t, id: mb, action: 'yes' });
     assert.ok((await titles(sam)).includes('Supplier is waiting for a reply'), 'yes: in Needs you now');
     assert.equal((await w.maybeList(t, { userId: sam.id })).length, 0);
