@@ -5014,6 +5014,8 @@ function ckOpen(tab){CK.tab=tab||'mine';crView('checkin');}
 const ckDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
 function ckSummary(s,opts={}){
   if(!s)return '<div class="sm">No summary.</div>';
+  // Finished without saying anything: the tag already says "Checked in", so don't say it twice.
+  if(/^checked in\.?$/i.test(String(s.headline||'').trim())&&!(s.projects||[]).length&&!(s.problems||[]).length&&!s.next&&!s.other)return '<div class="sm">Nothing added today.</div>';
   return `${s.headline?`<div class="ck-head">${uxEsc(s.headline)}</div>`:''}
     ${(s.projects||[]).length?`<div class="ck-sec">Worked on</div><ul class="ck-ul">${s.projects.map(p=>`<li>${p.name?`<b>${p.dealId?`<a href="#" onclick="event.preventDefault();plOpenDeal('${p.dealId}')">${uxEsc(p.name)}</a>`:uxEsc(p.name)}</b>: `:''}${uxEsc(p.did||'')}${p.progress?` <span class="sm">(${uxEsc(p.progress)})</span>`:''}</li>`).join('')}</ul>`:''}
     ${(s.problems||[]).length?`<div class="ck-sec bad">Problems</div><ul class="ck-ul">${s.problems.map(p=>`<li class="ck-prob">${p.urgent?'<span class="pl-tag warn">Urgent</span> ':''}${p.project?`<b>${uxEsc(p.project)}</b>: `:''}${uxEsc(p.text)}</li>`).join('')}</ul>`:''}
