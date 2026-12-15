@@ -4225,7 +4225,8 @@ function flRender(){
   el.innerHTML=drive+(cur.length?chips:'')+grid+list+(!shown.length?`<div class="sm">${cur.length?'Nothing in this folder yet.':'No files yet. Drop them here, or tap “Add files”.'}</div>`:'');
 }
 async function flUpload(dealId,input,dropped){
-  const msg=document.getElementById('pld-up-msg');const files=dropped||[...input.files];const share=document.getElementById('pld-share').checked;
+  // The upload message box: the customer window and the job window both have one; never crash without it.
+  const msg=document.getElementById('pld-up-msg')||{set textContent(t){if(t)showNotif('Files',t);}};const files=dropped||[...input.files];const sh=document.getElementById('pld-share');const share=!!(sh&&sh.checked);
   const sel=document.getElementById('pld-folder');const folder=sel?sel.value:'';
   let ok=0,notes=[];
   let n=0;
@@ -6187,7 +6188,7 @@ async function jbOpen(dealId){
     <div class="fl-drop" ondragover="event.preventDefault();this.classList.add('fl-over')" ondragleave="this.classList.remove('fl-over')" ondrop="flDrop(event,'${dealId}')">
     <div id="pld-files"><div class="sm">Loading…</div></div>
     <div class="vd-mbtns" style="margin-top:6px"><label class="btn-xs p" style="cursor:pointer">＋ Add files<input type="file" multiple style="display:none" onchange="flUpload('${dealId}',this)"></label><label class="btn-xs" style="cursor:pointer">📷 Take a photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="flUpload('${dealId}',this)"></label><select id="pld-folder" aria-label="Folder" style="width:auto"><option value="">Sort it for me</option></select><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="pld-share"> Share with the homeowner</label></div>
-    <div class="sm" id="pld-up-hint" style="margin-top:2px"></div></div>
+    <div class="sm" id="pld-up-hint" style="margin-top:2px"></div><div class="sm" id="pld-up-msg" role="status" aria-live="polite"></div></div>
     <div id="jc-catch"></div>
     <div id="jb-loop"></div>
     <div class="pl-h">Change orders</div>
