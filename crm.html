@@ -5357,7 +5357,7 @@ async function apTellGo(id,btn){
   const said=(document.getElementById('apt-in-'+id)||{}).value||'';
   if(said.trim().length<2){alert('Say or type what to change.');return;}
   btn.disabled=true;btn.textContent='Eagle I is changing it…';
-  try{const r=await plApi('/api/crm/approvals/'+id+'/revise',{body:{said}});AP.open[id]=true;showNotif('Changed',(r.changed||'Done')+'. Check it, then approve it.');await apLoad();
+  try{const r=await plApi('/api/crm/approvals/'+id+'/revise',{body:{said}});AP.open[id]=true;showNotif('Changed',String(r.changed||'Done').replace(/[.\s]+$/,'')+'. Check it, then approve it.');await apLoad();
     const el=document.querySelector(`[data-ap="${id}"]`);if(el)el.scrollIntoView({block:'center'});}
   catch(e){btn.disabled=false;btn.textContent='✓ Change it';alert(e.message);}
 }

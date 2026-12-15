@@ -79,7 +79,7 @@ function answer(body) {
     return json({ remove: lee ? [lee.id] : [], add: [], note: null, changed: 'Took Lee Park off' });
   }
   if (/A change order \(extra work/.test(p)) { aiLog.push('revise co'); return json({ title: 'Pot filler over the range', description: 'Add a wall-mounted pot filler over the range, with its own water line, in brushed brass.', amount: 1350, days_added: 1, changed: 'Price $1,350 and brushed brass' }); }
-  if (/Summarize this project manager's daily update/.test(p)) { aiLog.push('summary'); return json({ headline: 'Framing done; electrical runs 3 days long.', done: ['Framing 100%'], issues: [{ text: 'Windows came short', urgent: false }], next: ['Drywall'], client: [], materials: ['2 windows missing'] }); }
+  if (/Summarize this project manager's daily update/.test(p)) { aiLog.push('summary'); return json({ headline: 'Framing done; electrical runs 3 days long.', done: ['Framing 100%'], issues: [{ text: 'Windows came short', urgent: false }], next: ['Drywall', 'The Gantt chart will be updated once the PM approves', 'Draw 2: Framing will be drafted and held for PM approval'], client: [], materials: ['2 windows missing'] }); }
   if (/Write this week's progress report to a homeowner/.test(p)) { aiLog.push('weekly'); return json({ letter: 'Hi Ana, framing is finished and electrical rough-in is underway. Next week drywall starts. Questions are always welcome.', highlights: ['Framing finished'], progress: [], next_week: ['Drywall'], decisions: [] }); }
   aiLog.push('other');
   return json({});
@@ -197,7 +197,8 @@ let server = null, serverErr = '';
       { section: 'schedule', data: { items: [{ phase: 'Rough electrical', on_time: false, new_end: addDays(today, 6) }] } },
       { section: 'tomorrow', data: { crew_confirmed: false, materials_on_site: true, plans_on_site: true, office_should_call: ['Gulf Framing to confirm the crew for the punch list'] } },
       { section: 'deliveries', data: { items: [{ what: 'Lonestar Windows order', arrived: true, complete: false, damaged: false, note: '2 of 12 windows missing' }] } },
-      { section: 'next_up', data: { items: [{ next: 'Drywall', after: 'Rough electrical', scheduled: false }] } },
+      { section: 'next_up', data: { items: [{ next: 'Drywall', after: 'Rough electrical', scheduled: true, date: addDays(today, 4), crew_booked: false }] } },
+      { section: 'draws', data: { due: 'yes', draw: 'Draw 2: Framing', amount: '$87,000' } },
       { section: 'site_check', data: { clean_today: true, clean_yesterday: true, tools_locked: true, safe_walkthrough: true, locked_up: true, property_protected: true, utilities_safe: true, street_clear: true } }];
     const m = ok(await call(null, 'POST', `/api/crm-public/update/${token}/message`, { text: 'Framing is done, electrical is at 40% and will run 3 days long. Windows came 2 short. Need Gulf back for punch list. Drywall is next.' }), 'talk to Eagle I');
     assert.ok(m.reply || m.messages, 'Eagle I answers');
@@ -221,7 +222,14 @@ let server = null, serverErr = '';
     assert.match(JSON.stringify(ganttAp), /2 later phases moved 3 days later: Drywall, Tile/);
     assert.ok(gulfAp && winAp && dryAp, 'the emails to Gulf, the window supplier and the drywall sub wait: ' + list.map(x => x.title).join(' | '));
     assert.match(JSON.stringify(winAp), /2 of 12 windows missing/);
-    assert.match(JSON.stringify(dryAp), /earliest you can start/);
+    // The PM said Drywall is next on its old date; electrical runs 3 days long, so the sub is asked about the new one.
+    const newDry = new Date(addDays(today, 7) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+    assert.match(JSON.stringify(dryAp), new RegExp(`Drywall is set to start ${newDry}`), 'the new start date');
+    assert.match(JSON.stringify(ganttAp), /finishes [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+ instead of/, 'dates in words');
+    // Eagle I's own steps aren't carried over as the PM's to-dos; the draw isn't “none left”.
+    const carriedNow = (await query(`SELECT text FROM crm_job_followups WHERE deal_id = $1`, [deal.id])).rows.map(r => r.text);
+    assert.ok(carriedNow.includes('Drywall') && !carriedNow.some(x => /Gantt chart|will be drafted/.test(x)), 'carried: ' + carriedNow.join(' | '));
+    assert.ok(!(await query(`SELECT 1 FROM crm_tasks WHERE deal_id = $1 AND title LIKE '%has none left%'`, [deal.id])).rows.length, 'no “none left” task');
     for (const a of [ganttAp, gulfAp, winAp, dryAp]) assert.equal(a.canChange, true, 'each can be changed by saying so');
 
     // 5. Tell Eagle I what to change. The office can't; the PM can.
@@ -258,7 +266,8 @@ let server = null, serverErr = '';
     const drqHtml = (await call(null, 'GET', `/drq/${dtok}`)).data;
     assert.match(drqHtml, /tell\.js/, 'the page has the “Tell Eagle I” box');
     let dv = ok(await call(null, 'GET', `/api/crm-public/drq/${dtok}`), 'the draw request');
-    assert.deepEqual([dv.number, dv.amount, dv.status], [2, 90000, 'pending']);
+    assert.deepEqual([dv.number, dv.amount, dv.status], [2, 87000, 'pending'], 'the amount the PM said');
+    assert.match(dv.letter, /\$87,000\.00/);
     rv = ok(await call(null, 'POST', `/api/crm-public/drq/${dtok}/revise`, { said: 'make it 88,000 and thank them' }), 'change it by saying so');
     assert.match(rv.changed, /88,000/);
     dv = ok(await call(null, 'GET', `/api/crm-public/drq/${dtok}`), 'the draw request again');

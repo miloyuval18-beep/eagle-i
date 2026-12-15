@@ -12,12 +12,12 @@
 :root{color-scheme:dark;--bg:#0b0a08;--card:#15130f;--ink:#f3ecdc;--ink2:#cfc5ae;--ink3:#9a917f;--gold:#d4af61;--gold2:#e8c983;--line:rgba(212,175,97,.35)}
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a2215,var(--bg) 60%) fixed;color:var(--ink);font:19px/1.55 Inter,system-ui,sans-serif}
-main{max-width:680px;margin:0 auto;padding:18px 16px 150px}
+main{max-width:680px;margin:0 auto;padding:18px 16px calc(var(--barh,150px) + 40px)}
 .k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;line-height:1.1;margin:4px 0 2px;color:#f6ecd4}
 .sub{color:var(--ink2);font-size:17px}
 .chat{display:flex;flex-direction:column;gap:12px;margin:20px 0}
-.m{max-width:88%;padding:12px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m{scroll-margin-bottom:calc(var(--barh,260px) + 14px);max-width:88%;padding:12px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
 .m.u{align-self:flex-end;background:linear-gradient(180deg,#3a3020,#2a2317);border:1px solid rgba(232,201,131,.5);border-bottom-right-radius:6px}
 .m.t{align-self:flex-start;color:var(--ink3);background:none;border:0;padding:4px 6px;font-style:italic}
@@ -74,6 +74,7 @@ button:disabled{opacity:.55;cursor:default}
 </div></div>
 <script src="/talk.js"></script>
 <script>
+(()=>{const b=document.getElementById('bar');if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{if(b.offsetHeight)document.documentElement.style.setProperty('--barh',b.offsetHeight+'px');}).observe(b);})();
 const TOKEN=(location.pathname.match(/^\/co\/([0-9a-f]{48})/)||[])[1]||'';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

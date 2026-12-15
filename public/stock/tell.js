@@ -22,7 +22,7 @@
     go.disabled=true;go.textContent='Eagle I is changing it…';msg.textContent='';
     try{const r=await fetch(box.dataset.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({said})});const j=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error((j.error&&j.error.message)||'That didn’t work.');
-      msg.className='ok';msg.textContent='✓ '+(j.changed||'Changed')+'. Showing the new version…';setTimeout(()=>location.reload(),1300);}
+      msg.className='ok';msg.textContent='✓ '+String(j.changed||'Changed').replace(/[.\s]+$/,'')+'. Showing the new version…';setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),1300);}
     catch(e){go.disabled=false;go.textContent='✓ Change it';msg.className='no';msg.textContent=e.message;}
   };
   const m=document.getElementById('tell-mic');

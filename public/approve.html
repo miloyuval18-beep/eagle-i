@@ -76,7 +76,7 @@ async function tell(btn){
   if(said.length<2){m.className='err';m.textContent='Say or type what to change.';return;}
   btn.disabled=true;btn.textContent='Eagle I is changing it…';
   try{const r=await fetch('/api/crm-public/approval/'+token+'/revise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({said})});const d=await r.json();if(!r.ok)throw new Error((d.error&&d.error.message)||'That didn’t work.');
-    await load();window.scrollTo(0,0);const n=document.createElement('div');n.className='card done';n.textContent='✓ '+(d.changed||'Changed')+'. Check it, then approve it.';box.prepend(n);}
+    await load();window.scrollTo(0,0);const n=document.createElement('div');n.className='card done';n.textContent='✓ '+String(d.changed||'Changed').replace(/[.\s]+$/,'')+'. Check it, then approve it.';box.prepend(n);}
   catch(e){btn.disabled=false;btn.textContent='✓ Change it';m.className='err';m.textContent=e.message;}
 }
 function say(btn){const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R(),t=document.getElementById('said');r.lang='en-US';btn.textContent='🎤 Listening…';btn.disabled=true;r.onresult=e=>{t.value=(t.value?t.value+' ':'')+e.results[0][0].transcript;};r.onend=r.onerror=()=>{btn.textContent='🎤 Say it';btn.disabled=false;};r.start();}
