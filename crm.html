@@ -5033,7 +5033,9 @@ async function ckLoad(){
     const d=CK.data=await plApi('/api/crm/checkins/today');
     if(!d.canSeeTeam)CK.tab='mine';
     // The Eagle I admin has no check-in of their own here: the company's tabs only.
-    if(!d.checkin&&CK.tab==='mine')CK.tab='team';
+    if(!d.checkin&&CK.tab==='mine'&&d.canSeeTeam)CK.tab='team';
+    // Seeing as someone who can't see the team's check-ins: their own isn't shown in a preview, so say so (no endless "Loading…").
+    if(!d.checkin&&CK.tab==='mine'){el.innerHTML=`<div class="sh"><div><div class="st">Daily check-in</div><div class="ss">This person's own check-in isn't shown when you're looking as them. They see a few quick questions about their day here.</div></div></div>`;return;}
     try{history.replaceState(null,'','#checkin'+(CK.tab!=='mine'?'/'+CK.tab:''));}catch(e){}
     const head=`<div class="sh"><div><div class="st">Daily check-in</div><div class="ss">${CK.tab==='mine'?'A few quick questions about your day. Talk or type; it goes on the right jobs for you.':'What everyone got done, progress by project, and problems that need someone.'}</div></div></div>${ckTabs(d)}`;
     if(CK.tab==='team')return ckTeam(el,head);
