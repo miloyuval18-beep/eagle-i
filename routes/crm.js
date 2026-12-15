@@ -634,7 +634,10 @@ router.get('/api/crm/team', requireAuth, async (req, res) => {
   try {
     const r = await team.reach(req.tenantId, req.crmUser);
     const roles = Object.entries(team.ROLE_INFO).map(([key, v]) => ({ key, ...v }));
-    res.json({ ...(await team.listTeam(req.tenantId)), roles, perms: team.PERMS, defaults: team.ROLE_DEFAULTS,
+    const lt = await team.listTeam(req.tenantId);
+    // A behind-the-scenes login (left out of check-ins, like a company's IT or setup account) isn't part of the team others see.
+    lt.members = lt.members.filter(m => !m.checkin_excluded || m.id === req.crmUser.id);
+    res.json({ ...lt, roles, perms: team.PERMS, defaults: team.ROLE_DEFAULTS,
       me: { id: req.crmUser.id, role: req.crmUser.role, sees: [...r.ids], canAssign: [...r.assign], below: [...r.below], above: [...r.above] } });
   } catch (err) { fail(res, err, 'Failed to load your team'); }
 });

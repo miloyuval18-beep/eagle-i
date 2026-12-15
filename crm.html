@@ -3172,9 +3172,9 @@ async function tmLoad(){
     <div class="vd-mbtns"><button class="btn btn-blue" onclick="tmInvite(this)">Send invitation</button></div><div class="sm" id="tm-msg"></div></div>`:'');
   // Who can see whose schedule.
   const me=d.me,others=crSees();
-  const seeTxt=manage||d.visibility==='everyone'?'everyone on the team':others.length?others.map(m=>uxEsc(m.name||m.email)).join(', '):'only your own (no one is above or below you yet)';
+  const seeTxt=manage||d.visibility==='everyone'?'everyone on the team':others.length?others.map(m=>uxEsc(m.name||m.email)).join(', ').replace(/\.$/,''):'only your own (no one is above or below you yet)';
   document.getElementById('tm-sees').innerHTML=`<div class="pl-pb"><div class="pl-item-t">Who sees whose schedule</div>
-    <div class="sm" style="margin-top:4px">Calendars, tasks and site visits. You can see the schedule of <b>${seeTxt}</b>.${!manage&&crBelow().length?` You can also put tasks and appointments on the calendars of ${crBelow().map(m=>uxEsc(m.name||m.email)).join(', ')}.`:''}</div>
+    <div class="sm" style="margin-top:4px">Calendars, tasks and site visits. You can see the schedule of <b>${seeTxt}</b>.${!manage&&crBelow().length?` You can also put tasks and appointments on the calendars of ${crBelow().map(m=>uxEsc(m.name||m.email)).join(', ').replace(/\.$/,'')}.`:''}</div>
     ${manage?`<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
       <label class="pl-switch" style="align-items:flex-start"><input type="radio" name="tm-vis" value="chain" ${d.visibility!=='everyone'?'checked':''} onchange="tmVis('chain')"><span><b>Up and down the line</b> (recommended)<br><span class="sm">Each person sees the people they report to and the people who report to them. The owner and admins see everyone.</span></span></label>
       <label class="pl-switch" style="align-items:flex-start"><input type="radio" name="tm-vis" value="everyone" ${d.visibility==='everyone'?'checked':''} onchange="tmVis('everyone')"><span><b>Everyone sees everyone’s</b><br><span class="sm">Good for a small team that all works together.</span></span></label>
