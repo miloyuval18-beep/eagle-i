@@ -1268,6 +1268,9 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(232,192,104,.2
 body.pm .pm-hide{display:none!important}
 body:not(.pm) .pm-only{display:none!important}
 body.pm .cr-tab[data-view=pipeline]{display:none}
+/* PMs see only what they need: their jobs, what's waiting for their OK, their tasks and email. No Money tab, no
+   tools grid, no second daily check-in (the daily update is theirs), no setup list or FYI emails. */
+body.pm .cr-tab[data-view=estimates],body.pm #ck-banner,body.pm #hm-tools-h,body.pm #hm-tools-p,body.pm #hm-box,body.pm #hm-rest,body.pm #cl-box,body.pm #lp-today{display:none!important}
 body.pm .cr-tab[data-view=home]{order:1}body.pm .cr-tab[data-view=jobs]{order:2}body.pm .cr-tab[data-view=calendar]{order:3}body.pm .cr-tab[data-view=ask]{order:4}body.pm .cr-tab[data-view=estimates]{order:5}
 /* The Ask page: a chat app (ChatGPT / Claude style), for everyone. */
 html body .ask-host{max-width:none}
@@ -1594,27 +1597,27 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
       <button onclick="crMenu(false);crView('jobs')">🚦 All jobs</button>
       <button onclick="crMenu(false);apLogOpen()">✅ Approval log</button>
       <button onclick="crMenu(false);crView('emails')">📧 Email tracking</button>
+      <button class="pm-only" id="cr-pm-reports" onclick="crMenu(false);crView('reports')">📈 Weekly reports</button>
       <div class="cr-mh">Me</div>
       <button onclick="crMenu(false);dyOpen()">📅 My calendar &amp; morning email</button>
-      <button onclick="crMenu(false);ckOpen('mine')">📝 My daily check-in</button>
-      <button onclick="crMenu(false);dvOpen()">📱 Devices signed in</button>
-      <button onclick="crMenu(false);acOpen()">🔌 Claude &amp; ChatGPT</button>
+      <button class="pm-hide" onclick="crMenu(false);ckOpen('mine')">📝 My daily check-in</button>
+      <button class="pm-hide" onclick="crMenu(false);dvOpen()">📱 Devices signed in</button>
+      <button class="pm-hide" onclick="crMenu(false);acOpen()">🔌 Claude &amp; ChatGPT</button>
       <a href="/forgot-password.html">🔑 Change password</a>
-      <div class="cr-mh">Company</div>
+      <div class="cr-mh pm-hide">Company</div>
       <button class="pm-hide" onclick="crMenu(false);crView('company')">🏢 Company details</button>
-      <button onclick="crMenu(false);crView('team')">👥 Team</button>
+      <button class="pm-hide" onclick="crMenu(false);crView('team')">👥 Team</button>
       <button class="pm-hide" onclick="crMenu(false);crView('auto')">✉ Automatic emails</button>
       <button class="pm-hide" onclick="crMenu(false);cpOpen('')">🏘 Our companies</button>
       <button class="pm-hide" onclick="crMenu(false);crView('setup')">📄 Import &amp; setup</button>
       <button class="pm-hide" onclick="crMenu(false);crView('billing')">💳 Plan &amp; billing</button>
-      <button onclick="crMenu(false);binOpen()">🗑 Recycle bin</button>
+      <button class="pm-hide" onclick="crMenu(false);binOpen()">🗑 Recycle bin</button>
       <a href="/api/crm/export/all" id="cr-export" hidden onclick="crMenu(false);showNotif('Preparing your download','Your browser saves a .zip of spreadsheets in a moment.')">⬇ Download all my data</a>
       <div class="cr-mh pm-hide">Reports</div>
       <button class="pm-hide" onclick="crMenu(false);crView(crCan('reports')?'reports':'refs')">📈 Reports, referrals &amp; marketing</button>
-      <button class="pm-only" id="cr-pm-reports" onclick="crMenu(false);crView('reports')">📈 Weekly reports</button>
       <div class="cr-mh">Help</div>
       <button onclick="crMenu(false);gbOpen()">📖 How Eagle I works</button>
-      <button onclick="crMenu(false);hpOpen()">🙋 Help me set up</button>
+      <button class="pm-hide" onclick="crMenu(false);hpOpen()">🙋 Help me set up</button>
       <button onclick="crMenu(false);rpOpenProblem()">🆘 Report a problem</button>
       <a href="/marketing" id="cr-mkt" hidden>Open Eagle I marketing</a>
       <button onclick="crSignOut()" class="cr-out">Sign out</button>
@@ -2281,7 +2284,7 @@ function crMark(){
   const ic=document.querySelector('link[rel="icon"]');if(ic){ic.type=logo?'image/png':'image/svg+xml';ic.href=logo||'/lcg-mark.svg';}
 }
 // The switcher at the top of screens that share one place: Jobs and SOPs; the three reports.
-const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['ids','🪪 ID cards'],['sops','📋 SOPs']],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
+const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['ids','🪪 ID cards',()=>!crPm()],['sops','📋 SOPs',()=>!crPm()]],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
 function crSubnav(v){
   const g=CR_SUBNAV[CR_TAB_OF[v]||v];const el=document.getElementById('sn-'+v);if(!g||!el)return;
   const items=g.filter(x=>!x[2]||x[2]());
@@ -6091,6 +6094,18 @@ const JB_SECS={
 };
 const JB_ORDER=['jb-gchart','jb-gantt','Change orders','jc-catch','Payment schedule','Who’s working at the house','Client survey','Schedule','Daily log','jb-punch','jb-photos','Project files','Permits',
   'Money on this job','Where this job is heading','Selections','Purchase orders','jb-loop'];
+// PMs: the parts they run the job with; the rest under "More for this job"; the owner's and office's parts not shown.
+const JB_PM_MAIN=['jb-gchart','jb-gantt','Change orders','jc-catch','Payment schedule','Who’s working at the house','jb-punch','Project files','Permits'];
+const JB_PM_HIDE=['Money on this job','Where this job is heading','Client survey','Daily log','jb-photos','jb-loop'];
+function jbPmTrim(box){
+  const secs=[...box.querySelectorAll(':scope > details.jb-sec')];
+  secs.filter(d=>JB_PM_HIDE.includes(d.dataset.sec)).forEach(d=>{d.hidden=true;});
+  const more=secs.filter(d=>!JB_PM_HIDE.includes(d.dataset.sec)&&!JB_PM_MAIN.includes(d.dataset.sec));
+  if(!more.length||box.querySelector('.jb-more'))return;
+  const m=document.createElement('details');m.className='jb-sec jb-more';
+  m.innerHTML='<summary><span class="jb-st">More for this job</span><span class="jb-sl">The schedule list, selections and purchase orders. You rarely need these.</span></summary><div class="jb-body"></div>';
+  const last=secs.filter(d=>!more.includes(d)).pop()||more[more.length-1];last.after(m);const b=m.querySelector('.jb-body');more.forEach(d=>b.appendChild(d));
+}
 function jbFold(){
   const box=document.querySelector('#ux-modal .vd-modal-box');if(!box)return;
   if(!JB.open||JB.openFor!==JB.dealId){JB.open=new Set();JB.openFor=JB.dealId;}
@@ -6118,6 +6133,7 @@ function jbFold(){
   if(secs.length>1){const pos=k=>{const i=JB_ORDER.indexOf(k);return i<0?JB_ORDER.length:i;};
     const mark=document.createComment('jb-secs');secs[0].before(mark);
     secs.map((d,i)=>[d,i]).sort((x,y)=>pos(x[0].dataset.sec)-pos(y[0].dataset.sec)||x[1]-y[1]).reverse().forEach(([d])=>mark.after(d));mark.remove();}
+  if(crPm())jbPmTrim(box);
   if(!box.querySelector('.jb-hint')){const h=document.createElement('div');h.className='sm jb-hint';h.textContent='Tap a heading to open it. Tap it again to close it.';const first=box.querySelector('.jb-sec');if(first)first.before(h);}
 }
 async function jbOpen(dealId){
