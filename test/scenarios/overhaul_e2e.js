@@ -199,6 +199,7 @@ let server = null, serverErr = '';
       { section: 'deliveries', data: { items: [{ what: 'Lonestar Windows order', arrived: true, complete: false, damaged: false, note: '2 of 12 windows missing' }] } },
       { section: 'next_up', data: { items: [{ next: 'Drywall', after: 'Rough electrical', scheduled: true, date: addDays(today, 4), crew_booked: false }] } },
       { section: 'draws', data: { due: 'yes', draw: 'Draw 2: Framing', amount: '$87,000' } },
+      { section: 'next_days', data: { items: [{ what: 'Drywall (Bayou Drywall)', date: addDays(today, 4), confirmed: false, office_should_call: true }] } },
       { section: 'site_check', data: { clean_today: true, clean_yesterday: true, tools_locked: true, safe_walkthrough: true, locked_up: true, property_protected: true, utilities_safe: true, street_clear: true } }];
     const m = ok(await call(null, 'POST', `/api/crm-public/update/${token}/message`, { text: 'Framing is done, electrical is at 40% and will run 3 days long. Windows came 2 short. Need Gulf back for punch list. Drywall is next.' }), 'talk to Eagle I');
     assert.ok(m.reply || m.messages, 'Eagle I answers');
@@ -223,8 +224,9 @@ let server = null, serverErr = '';
     assert.ok(gulfAp && winAp && dryAp, 'the emails to Gulf, the window supplier and the drywall sub wait: ' + list.map(x => x.title).join(' | '));
     assert.match(JSON.stringify(winAp), /2 of 12 windows missing/);
     // The PM said Drywall is next on its old date; electrical runs 3 days long, so the sub is asked about the new one.
-    const newDry = new Date(addDays(today, 7) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
-    assert.match(JSON.stringify(dryAp), new RegExp(`Drywall is set to start ${newDry}`), 'the new start date');
+    const newDry = new Date(addDays(today, 7) + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+    assert.match(JSON.stringify(dryAp), new RegExp(`We have you down for Drywall \\(Bayou Drywall\\) on ${newDry}`), 'the new start date: ' + JSON.stringify(dryAp).slice(0, 400));
+    assert.equal(list.filter(x => /bayou@/.test(JSON.stringify(x))).length, 1, 'one email to Bayou, not two');
     assert.match(JSON.stringify(ganttAp), /finishes [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+ instead of/, 'dates in words');
     // Eagle I's own steps aren't carried over as the PM's to-dos; the draw isn't “none left”.
     const carriedNow = (await query(`SELECT text FROM crm_job_followups WHERE deal_id = $1`, [deal.id])).rows.map(r => r.text);

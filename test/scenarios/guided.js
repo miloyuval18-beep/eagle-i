@@ -109,7 +109,7 @@ const ai = http.createServer((req, res) => { let b = ''; req.on('data', c => b +
     const subMail = (await query(`SELECT title, to_label, status FROM crm_approvals WHERE tenant_id = $1 AND kind = 'sub_contact'`, [t])).rows;
     assert.ok(subMail.some(x => /Gulf Framing/.test(x.title) && x.status === 'pending'), 'email to Gulf Framing waiting for approval');
     assert.equal(a.delayNotice.held, true, 'the delay notice waits for approval');
-    const ap = (await query(`SELECT * FROM crm_approvals WHERE tenant_id = $1`, [t])).rows[0];
+    const ap = (await query(`SELECT * FROM crm_approvals WHERE tenant_id = $1 AND title LIKE 'Delay notice%'`, [t])).rows[0];
     assert.equal(ap.approver_user_id, alex); assert.equal(ap.deal_id, deal.id); assert.equal(ap.payload.email.to, `bev${tag}@home.test`); assert.match(ap.title, /Delay notice/);
     const open = (await query(`SELECT kind, text, due_day::text AS due, status FROM crm_job_followups WHERE deal_id = $1 ORDER BY id`, [deal.id])).rows;
     assert.equal(open.find(x => x.text === 'Leak under the kitchen sink').status, 'open', 'not fixed: still open');
