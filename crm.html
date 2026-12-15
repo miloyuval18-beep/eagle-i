@@ -2877,7 +2877,7 @@ function crCheckField(el){
   if(el.matches('input[type=date]')&&v){
     const today=crToday(),y=+v.slice(0,4),now=new Date().getFullYear();
     if(y<now-1||y>now+3)crHint(el,{text:`Is ${y} the right year?`});
-    else if(v<today&&/due|start|need|visit|ins|cv-e-d|cv-mv-d|valid|war/.test(el.id))crHint(el,{text:'That date has already passed.'});
+    else if(v<today&&!/^gc-/.test(el.id)&&/due|start|need|visit|ins|cv-e-d|cv-mv-d|valid|war/.test(el.id))crHint(el,{text:'That date has already passed.'});
     else crHint(el,null);return;
   }
   if(el.matches('input[type=datetime-local]')&&v){
@@ -5214,8 +5214,8 @@ function gcRender(){
   const el=document.getElementById('jb-gchart');if(!el)return;
   const g=GC.g,ph=(g&&g.phases)||[];
   if(!ph.length&&GC.edit===null){
-    el.innerHTML=`<div class="gc-empty"><b>No Gantt chart yet.</b> Every Monday Eagle I asks the PM for this job’s Gantt chart. When they send it, it shows here by itself.
-      ${GC.canEdit?`<div style="margin-top:10px"><button class="btn-xs p" onclick="gcEditOpen(-1)">＋ Start a Gantt chart here</button></div>`:''}</div>`;
+    el.innerHTML=`<div class="gc-empty"><b>No Gantt chart yet.</b> Make one here by hand: tap the button, type the first phase (like “Demo”) with its start and end dates, and save. Then add the next phase the same way.
+      ${GC.canEdit?`<div style="margin-top:12px"><button class="btn-xs p" style="font-size:18px;padding:14px 22px" onclick="gcEditOpen(-1)">＋ Start a Gantt chart here</button></div>`:`<div class="sm" style="margin-top:10px">You’re only looking right now (seeing Eagle I as someone else), so nothing can be changed. Signed in as yourself, you’ll see a “＋ Start a Gantt chart here” button.</div>`}</div>`;
     if(GC.edit===null)return;
   }
   const today=new Date().toLocaleDateString('en-CA');
@@ -5241,7 +5241,7 @@ function gcRender(){
     ${g?`<div class="sm" style="margin:0 0 8px">${src}</div>`:''}
     ${ph.length?`<div class="gc-sum">${cnt('late')?`<span class="gc-late">⚠ ${cnt('late')} late</span>`:''}<span class="gc-on">▶ ${cnt('underway')} underway</span><span class="gc-done">✓ ${cnt('done')} done</span><span class="gc-up">· ${cnt('upcoming')} coming up</span></div>
     <div class="gc-scale">${marks.join('')}${tIn?`<span class="gc-tl" style="left:${at(today)}%">Today</span>`:''}</div>`:''}
-    <div class="gc-rows">${rows}${GC.edit===-1?gcForm({name:'',start:today,end:today,percent:0},-1):''}</div>
+    <div class="gc-rows">${rows}${GC.edit===-1?(()=>{const last=ph.map(x=>x.end||x.start).filter(Boolean).sort().pop();const st=last?gcAdd(last,1):today;return gcForm({name:'',start:st,end:st,percent:0},-1);})():''}</div>
     ${GC.canEdit&&GC.edit===null?`<div class="pl-acts" style="margin-top:10px">${ph.length?`<button class="btn-xs" onclick="gcEditOpen(-1)">＋ Add a phase</button>`:''}${GC.versions>1?`<button class="btn-xs" onclick="gcUndo(this)">↩ Undo the last change</button>`:''}</div>
       <div class="sm" style="margin-top:6px">Tap a phase to change its dates or how far along it is. The PM’s daily updates change the chart too, once the PM approves.</div>`:''}
   </div>`;
