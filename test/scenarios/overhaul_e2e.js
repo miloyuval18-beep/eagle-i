@@ -251,6 +251,9 @@ let server = null, serverErr = '';
     assert.equal(gm.length, 1, 'Gulf gets one email'); assert.match(gm[0].text, /7am Thursday/); assert.match(gm[0].text, /Hi Hector/);
     assert.match(JSON.stringify(gm[0].reply_to || ''), /alex@/, 'replies go to the PM');
     // Approve the Gantt change: the chart is the new version; Framing done drafts Draw 2 and Alex is emailed its link.
+    // While it waits, someone adds a phase by hand: approving must keep it (only what the update changed goes on).
+    const nowChart = ok(await call(owner, 'GET', `${J}/gantt`), 'chart before approving').gantt;
+    ok(await call(owner, 'PUT', `${J}/gantt`, { phases: [...nowChart.phases, { name: 'Final clean', start: addDays(today, 30), end: addDays(today, 31) }] }), 'add a phase by hand');
     sent.length = 0;
     ok(await call(pm, 'POST', `/api/crm/approvals/${ganttAp.id}`, { decision: 'approve' }), 'approve the chart');
     g = ok(await call(owner, 'GET', `${J}/gantt`), 'the chart now').gantt;
@@ -258,6 +261,7 @@ let server = null, serverErr = '';
     const ph = Object.fromEntries(g.phases.map(p => [p.name, p]));
     assert.deepEqual([ph.Framing.status, ph['Rough electrical'].percent, ph['Rough electrical'].end, ph.Drywall.start, ph.Tile.end],
       ['done', 40, addDays(today, 6), addDays(today, 7), addDays(today, 21)], 'Framing done, electrical later, Drywall moved 3, Tile 3 + the 2 Alex asked for');
+    assert.ok(ph['Final clean'], 'the phase added by hand while it waited is still there');
 
     // 6. The draw request: drafted from the chart; Alex gets the link.
     const drq = (await query(`SELECT number, reason, created_at, status FROM crm_draw_requests WHERE deal_id = $1`, [deal.id])).rows;
@@ -364,6 +368,14 @@ let server = null, serverErr = '';
     const acts = (await query(`SELECT body FROM crm_activities WHERE deal_id = $1 AND body LIKE '%asked Eagle I to change%'`, [deal.id])).rows;
     assert.ok(acts.length >= 6, 'each change is logged: ' + acts.length);
     console.log('AI calls:', aiLog.join(', '));
+    // Every email that went out reads right: no code words, no YYYY-MM-DD dates, no "..".
+    for (const m of everSent) {
+      const t = `${m.subject || ''}\n${m.text || ''}`;
+      for (const [re, what] of [[/\bundefined\b/, 'undefined'], [/\bNaN\b/, 'NaN'], [/\bnull\b/, 'null'], [/\[object Object\]/, '[object Object]'], [/(^|[^\w\/-])20\d\d-\d\d-\d\d(?![\w\/-])/, 'a YYYY-MM-DD date'], [/[^.]\.\.(\s|$)/m, 'a double period']]) {
+        const x = t.match(re);
+        assert.ok(!x, `the email “${m.subject}” has ${what}: …${x ? t.slice(Math.max(0, x.index - 60), x.index + 40) : ''}…`);
+      }
+    }
     console.log('OVERHAUL END-TO-END SCENARIO PASSED');
   } catch (e) {
     console.error('OVERHAUL END-TO-END SCENARIO FAILED:', e);

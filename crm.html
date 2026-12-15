@@ -337,7 +337,7 @@ input[type=date],input[type=datetime-local],input[type=time]{min-width:0;max-wid
 .pl-item.unhappy,.pl-item.site_issue,.pl-item.schedule_risk,.pl-item.negative_reply,.pl-item.send_failed{box-shadow:inset 3px 0 0 var(--red),var(--sh2);border-left:1px solid var(--bdr)}
 
 /* chips, pills, tags */
-.pl-stages{gap:6px;padding-bottom:4px;scrollbar-width:none}.pl-stages::-webkit-scrollbar{display:none}
+.pl-stages{gap:6px;padding-bottom:4px;scrollbar-width:none;flex-wrap:wrap;overflow-x:visible}.pl-stages::-webkit-scrollbar{display:none}
 .pl-chip{background:var(--bg2);border:1px solid var(--bdr2);border-radius:999px;padding:7px 13px;font-size:16px;font-weight:500;color:var(--ink2);min-height:34px;box-shadow:var(--sh1);transition:background .15s,border-color .15s}
 .pl-chip:hover{border-color:var(--bdr3)}
 .pl-chip b{font-weight:600;color:var(--ink3);margin-left:6px;font-variant-numeric:tabular-nums}
@@ -815,6 +815,7 @@ body.view-only .cr-top{top:0}
 .ai-mode{border:1px solid var(--bdr2);background:var(--bg2);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:15.5px;font-weight:700;min-height:38px;cursor:pointer;white-space:nowrap}
 .ai-mode:hover{border-color:var(--accent);color:var(--accent)}
 .ai-talk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 8px 4px}
+[hidden]{display:none!important}
 .ai-talk[hidden]{display:none}
 .tk-live{min-height:24px;font-size:18px;color:var(--ink);text-align:center;max-width:560px;font-style:italic}
 .tk-btn{width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:38px;color:#fff;background:linear-gradient(135deg,#1b4fd8,#3b6cf0);box-shadow:0 10px 24px -8px rgba(27,79,216,.7);transition:transform .15s}
@@ -1605,12 +1606,12 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
       <button class="pm-hide" onclick="crMenu(false);acOpen()">🔌 Claude &amp; ChatGPT</button>
       <a href="/forgot-password.html">🔑 Change password</a>
       <div class="cr-mh pm-hide">Company</div>
-      <button class="pm-hide" onclick="crMenu(false);crView('company')">🏢 Company details</button>
+      <button class="pm-hide" data-need="settings" onclick="crMenu(false);crView('company')">🏢 Company details</button>
       <button class="pm-hide" onclick="crMenu(false);crView('team')">👥 Team</button>
-      <button class="pm-hide" onclick="crMenu(false);crView('auto')">✉ Automatic emails</button>
+      <button class="pm-hide" data-need="settings" onclick="crMenu(false);crView('auto')">✉ Automatic emails</button>
       <button class="pm-hide" onclick="crMenu(false);cpOpen('')">🏘 Our companies</button>
-      <button class="pm-hide" onclick="crMenu(false);crView('setup')">📄 Import &amp; setup</button>
-      <button class="pm-hide" onclick="crMenu(false);crView('billing')">💳 Plan &amp; billing</button>
+      <button class="pm-hide" data-need="settings" onclick="crMenu(false);crView('setup')">📄 Import &amp; setup</button>
+      <button class="pm-hide" data-need="billing" onclick="crMenu(false);crView('billing')">💳 Plan &amp; billing</button>
       <button class="pm-hide" onclick="crMenu(false);binOpen()">🗑 Recycle bin</button>
       <a href="/api/crm/export/all" id="cr-export" hidden onclick="crMenu(false);showNotif('Preparing your download','Your browser saves a .zip of spreadsheets in a moment.')">⬇ Download all my data</a>
       <div class="cr-mh pm-hide">Reports</div>
@@ -2001,6 +2002,7 @@ function crApplyMe(){
   {const t=document.querySelector('.cr-tab[data-view="estimates"]');if(t)t.hidden=!crCan('money')&&!crCan('estimates');}
   {const a=document.getElementById('vd-add');if(a)a.hidden=!crCan('subs');}
   {const al=document.getElementById('cr-activity-btn');if(al)al.hidden=!crCan('team');}
+  document.querySelectorAll('#cr-menu [data-need]').forEach(b=>{b.hidden=!crCan(b.dataset.need);});
   {const lk=document.getElementById('cr-lookas-btn');if(lk)lk.hidden=!(CR.me&&CR.me.canLookAs);}
 }
 // When the owner changes someone's role or permissions, their screen follows
@@ -2297,6 +2299,8 @@ function crView(v){
   // Today is the middle of Home now: old links and buttons still land there.
   let toToday=false;if(v==='needs'){v='home';toToday=true;}
   if(v==='approvals'){v='home';AP.scroll=true;}
+  // Screens that only the owner and admins can change: anyone else lands on Home instead of a form that can't save.
+  {const need={company:'settings',auto:'settings',setup:'settings',billing:'billing',reports:'reports'}[v];if(need&&CR.me&&!crCan(need)){showNotif('That’s for the owner and admins','Ask them if something there needs changing.');v='home';}}
   if(CR.vDirty&&CR.vDirty!==v&&CR.view===CR.vDirty&&!confirm('You typed something on this screen that isn’t saved yet. Leave without saving?'))return;
   CR.vDirty=null;
   // A screen's tour stays on its own screen: leaving puts it away (it shows again next time).
@@ -2954,7 +2958,7 @@ async function rpNow(btn){
 
 /* ---------- estimates ---------- */
 const ES={catalog:[],units:['ea','sf','lf','sy','cy','hr','day','ls','allow'],kinds:{design_agreement:'Design agreement',construction:'Construction estimate'},cur:null};
-const esMoney=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esMoney=n=>n===null?'—':'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ES_STATUS={draft:'Draft (not sent yet)',sent:'Sent, waiting for signature',accepted:'Signed',declined:'Declined'};
 function esRow(e){
   const st=e.expired?'<span class="pl-pill declined">Expired</span>':`<span class="pl-pill ${e.status}">${ES_STATUS[e.status]||e.status}</span>`;
@@ -5688,7 +5692,7 @@ async function rfLoad(){
   try{
     const d=await plApi('/api/crm/referrals');const manage=crCan('settings');const st=d.settings;
     const tile=(v,l)=>`<div class="pl-tile"><div class="pl-tile-v">${uxEsc(v)}</div><div class="pl-tile-l">${uxEsc(l)}</div></div>`;
-    document.getElementById('rf-tot').innerHTML=tile(d.totals.leads,'Referred leads, 12 mo')+tile(d.totals.signed,'Signed')+tile(esMoney(d.totals.revenue),'Signed work');
+    d.totals=d.totals||{};document.getElementById('rf-tot').innerHTML=tile(d.totals.leads,'Referred leads, 12 mo')+tile(d.totals.signed,'Signed')+tile(esMoney(d.totals.revenue),'Signed work');
     document.getElementById('rf-kind').innerHTML=Object.entries(d.kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
     const dis=manage?'':' disabled';
     document.getElementById('rf-settings').innerHTML=`<details class="pl-pb" style="margin-top:10px"${st.reviewUrl?'':' open'}><summary style="cursor:pointer;font-weight:800">Rewards, reviews &amp; warranty</summary>
@@ -5860,7 +5864,7 @@ async function mkLoad(){
     const months=(document.getElementById('mk-months')||{}).value||12;
     const d=await plApi('/api/crm/marketing?months='+months);const b=d.backlog;const manage=crCan('settings');const dis=manage?'':' disabled';
     const tile=(v,l)=>`<div class="pl-tile"><div class="pl-tile-v">${uxEsc(v)}</div><div class="pl-tile-l">${uxEsc(l)}</div></div>`;
-    const m0=n=>'$'+Math.round(n||0).toLocaleString();
+    const m0=n=>n===null?'—':'$'+Math.round(n||0).toLocaleString();
     document.getElementById('mk-backlog').innerHTML=`<div class="pl-pb">
       <div class="sm" style="margin-top:0">Signed work still to do</div>
       <div class="mk-big">${b.weeksBooked==null?m0(b.backlogValue):Math.round(b.weeksBooked)<1?'Nothing booked ahead':`Booked ${Math.round(b.weeksBooked)} week${Math.round(b.weeksBooked)===1?'':'s'} out`}</div>
@@ -5875,7 +5879,7 @@ async function mkLoad(){
         <div class="sm">Jobs underway count by the share of their schedule still to do. Leave capacity blank to use what you finished over the last year.</div>
         ${manage?'<div class="vd-mbtns"><button class="btn-xs p" onclick="mkSaveCap(this)">Save</button></div>':''}</details>
     </div>`;
-    const t=d.report.total;
+    const t=d.report.total||{};
     document.getElementById('mk-tot').innerHTML=tile(m0(t.spend),'Spent')+tile(t.leads,'Leads')+tile(t.signed,'Signed')+tile(t.spend?(Math.round(t.paidSignedValue/t.spend*10)/10)+'×':'—','Signed per $1 of ads');
     document.getElementById('mk-channels').innerHTML=d.report.channels.length?d.report.channels.map(c=>`<div class="pl-item"><div class="pl-card-top"><div class="pl-item-t">${uxEsc(d.labels[c.source]||c.source)}</div><div class="pl-card-val" style="font-size:17px">${m0(c.signedValue)}</div></div>
       <div class="pl-item-d">${c.leads} lead${c.leads===1?'':'s'} · ${c.goodFits} good fit${c.goodFits===1?'':'s'} · ${c.visits} visit${c.visits===1?'':'s'} · ${c.signed} signed</div>
@@ -6102,7 +6106,8 @@ function jbPmTrim(box){
   secs.filter(d=>JB_PM_HIDE.includes(d.dataset.sec)).forEach(d=>{d.hidden=true;});
   const more=secs.filter(d=>!JB_PM_HIDE.includes(d.dataset.sec)&&!JB_PM_MAIN.includes(d.dataset.sec));
   if(!more.length||box.querySelector('.jb-more'))return;
-  const m=document.createElement('details');m.className='jb-sec jb-more';
+  const m=document.createElement('details');m.className='jb-sec jb-more';m.dataset.sec='jb-more';
+  if(JB.open&&JB.open.has('jb-more'))m.open=true;m.addEventListener('toggle',()=>{if(!JB.open)return;if(m.open)JB.open.add('jb-more');else JB.open.delete('jb-more');});
   m.innerHTML='<summary><span class="jb-st">More for this job</span><span class="jb-sl">The schedule list, selections and purchase orders. You rarely need these.</span></summary><div class="jb-body"></div>';
   const last=secs.filter(d=>!more.includes(d)).pop()||more[more.length-1];last.after(m);const b=m.querySelector('.jb-body');more.forEach(d=>b.appendChild(d));
 }
@@ -6281,7 +6286,7 @@ async function dwTerms(dealId){
     ${r.canEdit?`<details style="margin-top:6px"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer">✎ Change the days or how to pay</summary>
       <div class="pl-form" style="margin-top:8px"><div><label for="dwt-days">Days to pay${t.fromContract?' (for jobs whose contract doesn’t say)':''}</label><select id="dwt-days">${[3,5,7,10,14,15,21,30].concat(t.companyDays).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(n=>`<option value="${n}"${n===t.companyDays?' selected':''}>${n} days</option>`).join('')}</select></div>
       <div class="full"><label for="dwt-how">How to pay (optional)</label><input id="dwt-how" class="cred-input" value="${uxEsc(t.howToPay||'')}" placeholder="For example: by check to Levi Homes, or by bank transfer"></div>
-      <div class="vd-mbtns"><button class="btn-xs p" onclick="dwTermsSave('${dealId}',this)">✓ Save for every job</button></div></div></details>`:''}`;
+      <div class="vd-mbtns"><button class="btn-xs p" onclick="dwTermsSave('${dealId}',this)">✓ Save for every job</button></div></div></details>`:`<div class="sm" style="margin:6px 0 0">The owner or an admin can change these.</div>`}`;
 }
 async function dwTermsSave(dealId,btn){
   btn.disabled=true;
@@ -6562,7 +6567,7 @@ async function jbPOStatus(id,status){try{await plApi('/api/crm/pos/'+id,{method:
 async function cfLoad(){
   const el=document.getElementById('cf-box');if(!el)return;
   try{
-    const c=await plApi('/api/crm/cashflow');const m0=n=>'$'+Math.round(n||0).toLocaleString();
+    const c=await plApi('/api/crm/cashflow');const m0=n=>n===null?'—':'$'+Math.round(n||0).toLocaleString();
     const max=Math.max(1,...c.weeks.map(w=>Math.max(w.in,w.out)));
     const tIn=c.weeks.reduce((n,w)=>n+w.in,0),tOut=c.weeks.reduce((n,w)=>n+w.out,0);
     el.innerHTML=`<div class="pl-strip"><div class="pl-tile"><div class="pl-tile-v">${m0(tIn)}</div><div class="pl-tile-l">Expected in</div></div><div class="pl-tile"><div class="pl-tile-v">${m0(tOut)}</div><div class="pl-tile-l">Going out on POs</div></div>${c.overdue?`<div class="pl-tile" style="border-color:var(--red)"><div class="pl-tile-v">${m0(c.overdue)}</div><div class="pl-tile-l">Overdue now</div></div>`:''}</div>
