@@ -106,7 +106,7 @@ input[type=text].nm{width:100%;border:1.5px solid var(--bdr2);border-radius:8px;
 <div id="pv-bar" hidden style="background:linear-gradient(90deg,#c9a24a,#e2c178);color:var(--ink);font-weight:700;font-size:16px;padding:8px 14px;text-align:center">👁 Preview: this is what the homeowner sees. <a href="/crm/app" style="color:var(--ink);margin-left:8px">← Back to the CRM</a></div>
 <header class="top" id="top">
   <div class="bar"><div class="hco" id="hco">&nbsp;<small id="hwho"></small></div><button type="button" class="lang" id="lang-btn" onclick="toggleLang()">Español</button></div>
-  <nav class="tabs"><button class="tab on" id="t-ask" onclick="show('ask')">✦ <span data-t="askTabShort">Project questions</span></button><button class="tab" id="t-proj" onclick="show('proj')"><span data-t="projTab">My project</span><span id="nwait"></span></button></nav>
+  <nav class="tabs"><button class="tab on" id="t-proj" onclick="show('proj')"><span data-t="projTab">My project</span><span id="nwait"></span></button><button class="tab" id="t-ask" onclick="show('ask')">✦ <span data-t="askTabShort">Project questions</span></button></nav>
 </header>
 <section id="v-ask" class="chat">
   <div class="msgs" id="msgs"></div>
@@ -119,7 +119,7 @@ input[type=text].nm{width:100%;border:1.5px solid var(--bdr2);border-radius:8px;
 </section>
 <div id="v-proj" hidden>
 <div class="wrap" id="app"><div class="card">Loading your project…</div></div>
-<div class="foot">Powered by Eagle I CRM</div>
+
 </div>
 <script src="/talk.js"></script>
 <script src="/cc-tips.js"></script>
@@ -141,7 +141,7 @@ const T={en:{loading:'Loading your project…',invalid:'This link is not valid.'
   qWeek:'What’s happening this week?',qDone:'When will it be finished?',qNext:'What’s next?',qWait:'What’s waiting for my OK?',qPick:'What do I still need to pick?',qPaid:'What do I owe right now?',qDocs:'Where are my plans and contract?',qWarr:'What warranties do I have?',qPicked:'What have I picked so far?',qVisit:'When is the next visit?',qChanged:'What changes have I approved?',qTeam:'How do I reach my team?',punch:'Finishing touches',punchIntro:'What’s left before we’re done. We tick each one off as it’s finished.',
   coRead:'Read the full change order (PDF)',coSigned:'Signed change order (PDF)',coHist:'Your change orders',coApproved:'Approved by {n} on {d}',coDeclined:'Declined',coNet:'Total change to your price',
   selections:'Your selections',allowance:'Allowance {a}',chooseBy:'· choose by {d}',over:'({a} over)',choose:'Choose',pickFirst:'Pick one of the options first.',coName:'Type your full name to approve.',coSure:'Approve change order #{n}? {what}',coNo:'Decline change order #{n}? Your team will be told.',selSure:'Pick “{x}”? Your team is told straight away.',savedOver:'Saved. That’s {a} over the allowance; your team will send a change order for the difference.',saved:'Saved. Thank you!',
-  schedule:'Schedule',inProgress:'· in progress',shift:'Dates can shift with weather, inspections and deliveries. Your team will keep this up to date.',
+  schedule:'Schedule',schedSoon:'Your team is putting the dates together. They’ll show here as soon as they’re set.',inProgress:'· in progress',shift:'Dates can shift with weather, inspections and deliveries. Your team will keep this up to date.',
   uploading:'Uploading {n} photo{s}…',tooBig:'{f} is over 8 MB.',upFail:'Upload failed.',added:'Added {n} photo{s}. Your team can see {them} now.',
   status:{new:'Getting started',qualified:'Getting started',site_visit:'Site visit',design_agreement:'Design',in_design:'Design',proposal:'Proposal',signed:'Getting ready to build',production:'Under construction',complete:'Complete',lost:'Closed'},
   estKind:{construction:'Estimate',design_agreement:'Design agreement'},estStatus:{accepted:'Accepted',declined:'Declined',draft:'Being updated',sent:'Waiting for you'},
@@ -157,7 +157,7 @@ es:{loading:'Cargando su proyecto…',invalid:'Este enlace no es válido.',nextV
   qWeek:'¿Qué pasa esta semana?',qDone:'¿Cuándo se termina?',qNext:'¿Qué sigue?',qWait:'¿Qué espera mi aprobación?',qPick:'¿Qué me falta escoger?',qPaid:'¿Cuánto debo ahora?',qDocs:'¿Dónde están mis planos y el contrato?',qWarr:'¿Qué garantías tengo?',qPicked:'¿Qué he escogido hasta ahora?',qVisit:'¿Cuándo es la próxima visita?',qChanged:'¿Qué cambios he aprobado?',qTeam:'¿Cómo contacto a mi equipo?',punch:'Detalles finales',punchIntro:'Lo que falta antes de terminar. Vamos marcando cada punto cuando queda listo.',
   coRead:'Lea la orden de cambio completa (PDF)',coSigned:'Orden de cambio firmada (PDF)',coHist:'Sus órdenes de cambio',coApproved:'Aprobada por {n} el {d}',coDeclined:'Rechazada',coNet:'Cambio total a su precio',
   selections:'Sus selecciones',allowance:'Presupuesto asignado {a}',chooseBy:'· escoger antes del {d}',over:'({a} de más)',choose:'Escoger',pickFirst:'Primero escoja una de las opciones.',coName:'Escriba su nombre completo para aprobar.',coSure:'¿Aprueba la orden de cambio #{n}? {what}',coNo:'¿Rechaza la orden de cambio #{n}? Se le avisará a su equipo.',selSure:'¿Escoge “{x}”? Se le avisa a su equipo enseguida.',savedOver:'Guardado. Son {a} por encima del presupuesto asignado; su equipo le enviará una orden de cambio por la diferencia.',saved:'Guardado. ¡Gracias!',
-  schedule:'Calendario',inProgress:'· en curso',shift:'Las fechas pueden cambiar por el clima, las inspecciones y las entregas. Su equipo lo mantendrá al día.',
+  schedule:'Calendario',schedSoon:'Su equipo está preparando las fechas. Aparecerán aquí en cuanto estén listas.',inProgress:'· en curso',shift:'Las fechas pueden cambiar por el clima, las inspecciones y las entregas. Su equipo lo mantendrá al día.',
   uploading:'Subiendo {n} foto{s}…',tooBig:'{f} pesa más de 8 MB.',upFail:'No se pudo subir.',added:'Se agregaron {n} foto{s}. Su equipo ya puede verla{s}.',
   status:{new:'Comenzando',qualified:'Comenzando',site_visit:'Visita al sitio',design_agreement:'Diseño',in_design:'Diseño',proposal:'Propuesta',signed:'Preparando la obra',production:'En construcción',complete:'Terminado',lost:'Cerrado'},
   estKind:{construction:'Presupuesto',design_agreement:'Acuerdo de diseño'},estStatus:{accepted:'Aceptado',declined:'Rechazado',draft:'En revisión',sent:'Esperando su respuesta'},
@@ -184,7 +184,7 @@ async function load(){
   try{
     const r=await fetch('/api/crm-public/portal/'+token);const d=await r.json();
     if(!r.ok)throw new Error((d.error&&d.error.message)||t('invalid'));
-    P=d.portal;if(P.lang==='es'&&!chosenLang)L='es';setLangBtn();render();setupTalk();if(!PREVIEW)homeTips();
+    P=d.portal;if(P.lang==='es'&&!chosenLang)L='es';setLangBtn();render();show('proj');setupTalk();if(!PREVIEW)homeTips();
   }catch(e){document.getElementById('app').innerHTML='<div class="card">'+esc(e.message)+'</div>';document.getElementById('msgs').innerHTML=`<div class="hello"><p>${esc(e.message)}</p></div>`;}
 }
 // First-time tips (public/cc-tips.js), after the talk-or-type question.
@@ -229,13 +229,16 @@ function homeHtml(p){
   if(h.items.length)out+=`<div class="card"><h2>${esc(t('homeFile'))}</h2><div class="meta" style="margin-bottom:8px">${esc(t('homeIntro'))}</div>${h.items.map(i=>{const w=i.categoryKey==='warranty';return `<div style="border-top:1px solid #e3e7eb;padding:10px 0"><b>${esc(i.name)}</b>
     <div class="tag" style="margin-top:2px">${esc(tm('cat',i.categoryKey,i.category))}${i.installedOn&&!w?' · '+esc(t('installed',{d:fd(i.installedOn)})):''}${i.warrantyUntil?' · '+esc(t(w?'goodThrough':'warrantyThrough',{d:fd(i.warrantyUntil)})):''}</div>
     ${i.details?`<div class="meta">${esc(i.details)}</div>`:''}${i.careNote?`<div class="meta">${esc(i.careEveryMonths?t('careEvery',{n:i.careEveryMonths,s:pl(i.careEveryMonths),es:i.careEveryMonths===1?'':'es'}):t('care'))}: ${esc(i.careNote)}</div>`:''}</div>`;}).join('')}</div>`;
-  if(h.referralCode){const link=location.origin+'/r/'+h.referralCode;out+=`<div class="card"><h2>${esc(t('refTitle'))}</h2><div class="meta">${esc(t('refIntro',{co:p.company.name||t('we')}))}</div>
+  if(h.referralCode&&p.project.stageKey==='complete'){const link=location.origin+'/r/'+h.referralCode;out+=`<div class="card"><h2>${esc(t('refTitle'))}</h2><div class="meta">${esc(t('refIntro',{co:p.company.name||t('we')}))}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><input type="text" class="nm" id="ref-link" readonly value="${esc(link)}" onclick="this.select()" style="margin:0"><button class="btn btn-o" onclick="shareRef(this)">${esc(t('share'))}</button></div></div>`;}
   return out;
 }
 function shareRef(b){const l=document.getElementById('ref-link').value;if(navigator.share){navigator.share({title:(P.company.name||'')+' ',url:l}).catch(()=>{});return;}(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{b.textContent=t('copied');}).catch(()=>{document.getElementById('ref-link').select();});}
 function jobHtml(p){
   const j=p.job||{schedule:[],changeOrders:[],selections:[]};let out='';
+  // When things happen comes first: the schedule, or a word that it's coming.
+  if(j.schedule.length)out+=`<div class="card"><h2>${esc(t('schedule'))}</h2>${j.schedule.map(i=>`<div class="ph"><span class="dot ${i.status}"></span><span style="flex:1">${esc(i.title)}${i.status==='doing'?` <span class="tag">${esc(t('inProgress'))}</span>`:''}</span><span class="tag">${i.start?fd(i.start)+(i.end&&i.end!==i.start?' – '+fd(i.end):''):''}</span></div>`).join('')}<div class="small" style="font-size:15px;color:var(--ink3);margin-top:8px">${esc(t('shift'))}</div></div>`;
+  else if(['signed','production'].includes(p.project.stageKey))out+=`<div class="card"><h2>${esc(t('schedule'))}</h2><div class="meta">${esc(t('schedSoon'))}</div></div>`;
   const fd=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString(loc(), {month:'short',day:'numeric'}):'';
   const cos=j.changeOrders.filter(c=>c.status==='sent');
   if(cos.length)out+=`<div class="card"><h2>${esc(t('waiting'))}</h2>${cos.map(c=>`<div style="border-top:1px solid #e3e7eb;padding-top:10px;margin-top:10px"><b>${esc(t('co',{n:c.number,t:c.title}))}</b><div class="meta">${esc(t(c.amount>=0?'adds':'credits',{a:money(Math.abs(c.amount))}))}${c.daysAdded?esc(t('moreDays',{n:c.daysAdded,s:pl(c.daysAdded),es:c.daysAdded===1?'':'es'})):''}</div>${c.description?`<div class="up-b" style="margin-top:6px">${esc(c.description)}</div>`:''}${c.fileId?`<div style="margin-top:8px"><a href="/api/crm-public/portal/${token}/files/${c.fileId}" target="_blank" rel="noopener">📄 ${esc(t('coRead'))}</a></div>`:''}
@@ -253,7 +256,6 @@ function jobHtml(p){
     ${done.map(s=>`<div class="row"><span>${esc(s.category)}</span><span class="tag">✓ ${esc((s.options[s.chosen]||{}).name||'')}</span></div>`).join('')}<div class="msg" id="sel-msg"></div></div>`;
   const pu=p.punch||[];
   if(pu.length)out+=`<div class="card"><h2>${esc(t('punch'))}</h2><div class="meta" style="margin-bottom:6px">${esc(t('punchIntro'))}</div>${pu.map(i=>`<div class="ph"><span class="dot ${i.status==='done'?'done':''}"></span><span style="flex:1;${i.status==='done'?'color:var(--ink3);text-decoration:line-through':''}">${i.location?'<b>'+esc(i.location)+':</b> ':''}${esc(i.issue)}</span></div>`).join('')}</div>`;
-  if(j.schedule.length)out+=`<div class="card"><h2>${esc(t('schedule'))}</h2>${j.schedule.map(i=>`<div class="ph"><span class="dot ${i.status}"></span><span style="flex:1">${esc(i.title)}${i.status==='doing'?` <span class="tag">${esc(t('inProgress'))}</span>`:''}</span><span class="tag">${i.start?fd(i.start)+(i.end&&i.end!==i.start?' – '+fd(i.end):''):''}</span></div>`).join('')}<div class="small" style="font-size:15px;color:var(--ink3);margin-top:8px">${esc(t('shift'))}</div></div>`;
   return out;
 }
 // ---------- the project assistant ----------

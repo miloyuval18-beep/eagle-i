@@ -309,8 +309,8 @@ router.get('/api/crm/pipeline', requireAuth, async (req, res) => {
   try {
     // Leads that arrived before the pipeline existed are brought in the first time it is opened.
     await crm.ensureBackfilled(req.tenantId);
-    const [pipeline, inbox, settings] = await Promise.all([crm.listPipeline(req.tenantId), crm.listInbox(req.tenantId, { user: req.crmUser }), crm.getSettings(req.tenantId)]);
-    const out = { ...pipeline, needsYou: inbox.length, settings: { paused: settings.paused, paymentsTool: settings.paymentsTool, invoicesOff: settings.invoicesOff } };
+    const [pipeline, needsYou, settings] = await Promise.all([crm.listPipeline(req.tenantId), require('../lib/crmHome').needsCount(req.tenantId, req.crmUser), crm.getSettings(req.tenantId)]);
+    const out = { ...pipeline, needsYou, settings: { paused: settings.paused, paymentsTool: settings.paymentsTool, invoicesOff: settings.invoicesOff } };
     // Without "See money": no deal values or totals.
     res.json(team.can(req.crmUser, 'money') ? out : { ...out, deals: team.hideMoney(out.deals), values: null, openValue: null, moneyHidden: true });
   } catch (err) { fail(res, err, 'Failed to load the pipeline'); }
@@ -572,7 +572,8 @@ router.get('/api/crm/today', requireAuth, async (req, res) => {
            AND ($2::uuid[] IS NULL OR COALESCE(d.site_visit_user_id, d.owner_user_id) = ANY($2::uuid[]) OR COALESCE(d.site_visit_user_id, d.owner_user_id) IS NULL)
          ORDER BY d.site_visit_at LIMIT 50`, [req.tenantId, ids]).then(r => r.rows)
     ]);
-    res.json({ inbox, tasks: open, visits, team: ids === null || ids.length > 1 });
+    const needsYou = await require('../lib/crmHome').needsCount(req.tenantId, req.crmUser).catch(() => null);
+    res.json({ inbox, tasks: open, visits, team: ids === null || ids.length > 1, needsYou });
   } catch (err) { fail(res, err, 'Failed to load Today'); }
 });
 

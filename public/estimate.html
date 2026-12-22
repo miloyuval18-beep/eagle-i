@@ -75,7 +75,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 
   <div id="msg"></div>
   <div id="doc"><div class="card">Loading your estimate…</div></div>
   <div class="card no-print" id="act" hidden></div>
-  <div class="foot no-print">Sent with Eagle I CRM</div>
 </div>
 <script src="/cc-tips.js"></script>
 <script>
@@ -85,11 +84,11 @@ const token=location.pathname.split('/').pop();
 let E=null,PREVIEW=false;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const T={en:{theWork:'The work',included:'What’s included',notIncluded:'Not included',timeline:'Timeline',nextSteps:'Next steps',whyUs:'Why us',price:'Price',estimate:'Estimate',design_agreement:'Design agreement',from:'{k} from {co}',accepted:'Accepted',declined:'Declined',expired:'Expired',draftPreview:'Draft preview',updating:'Being updated',preparedFor:'Prepared for {n}',validUntil:'Valid until {d}',other:'Other',subtotal:'Subtotal',tax:'Tax ({p}%)',total:'Total',dueAtSigning:'Due at signing ({p}%)',terms:'Terms',acceptedBy:'Accepted by {n} on {d}',
+const T={en:{theWork:'The work',included:'What’s included',notIncluded:'Not included',timeline:'Timeline',nextSteps:'Next steps',whyUs:'Why us',price:'Price',estimate:'Estimate',design_agreement:'Design agreement',from:'{k} from {co}',accepted:'Accepted',declined:'Declined',expired:'Expired',draftPreview:'Draft preview',updating:'Being updated',preparedFor:'Prepared for {n}',validUntil:'Valid until {d}',other:'Other',subtotal:'Subtotal',tax:'Tax ({p}%)',total:'Total',dueAtSigning:'Due at signing ({p}%)',terms:'Terms',acceptedBy:'Accepted by {n} on {d}',acceptedOn:'Accepted on {d}',
   download:'⬇ Download PDF',print:'Print',previewNote:'This is how your customer sees it. Opening it yourself doesn’t count as a view.',ready:'Ready to go ahead?',typeName:'Type your full name to accept',iAccept:'I accept this {k} for {t}{terms}.',andTerms:' and its terms',acceptBtn:'Accept {k}',notGoing:'Not going ahead? Let us know',anything:'Anything we should know? (optional)',decline:'Decline',
   nextDeposit:'Next: the deposit',depositAsk:'To get started, {co} asks for {a} now.',payDeposit:'Pay the deposit',seeDeposit:'See the deposit invoice',beingUpdated:'This estimate is being updated. You’ll get an email when the new version is ready.',expiredMsg:'This estimate has expired. Please contact {co}{ph} for an updated one.',at:' at {p}',
   tick:'Tick the box to confirm.',needName:'Type your full name to sign.',sure:'Accept and sign this for {total}? It becomes your agreement with {co}.',thanks:'<b>Thank you!</b> {co} has been notified and will be in touch about next steps.',thanksDecline:'Thanks for letting us know. We’ve passed it on.',loading:'Loading your estimate…',oops:'Something went wrong. Please try again.'},
-es:{theWork:'El trabajo',included:'Qué incluye',notIncluded:'No incluye',timeline:'Tiempo',nextSteps:'Siguientes pasos',whyUs:'Por qué nosotros',price:'Precio',estimate:'Presupuesto',design_agreement:'Acuerdo de diseño',from:'{k} de {co}',accepted:'Aceptado',declined:'Rechazado',expired:'Vencido',draftPreview:'Vista previa del borrador',updating:'En revisión',preparedFor:'Preparado para {n}',validUntil:'Válido hasta el {d}',other:'Otros',subtotal:'Subtotal',tax:'Impuesto ({p}%)',total:'Total',dueAtSigning:'A pagar al firmar ({p}%)',terms:'Términos',acceptedBy:'Aceptado por {n} el {d}',
+es:{theWork:'El trabajo',included:'Qué incluye',notIncluded:'No incluye',timeline:'Tiempo',nextSteps:'Siguientes pasos',whyUs:'Por qué nosotros',price:'Precio',estimate:'Presupuesto',design_agreement:'Acuerdo de diseño',from:'{k} de {co}',accepted:'Aceptado',declined:'Rechazado',expired:'Vencido',draftPreview:'Vista previa del borrador',updating:'En revisión',preparedFor:'Preparado para {n}',validUntil:'Válido hasta el {d}',other:'Otros',subtotal:'Subtotal',tax:'Impuesto ({p}%)',total:'Total',dueAtSigning:'A pagar al firmar ({p}%)',terms:'Términos',acceptedBy:'Aceptado por {n} el {d}',acceptedOn:'Aceptado el {d}',
   download:'⬇ Descargar PDF',print:'Imprimir',previewNote:'Así lo ve su cliente. Abrirlo usted mismo no cuenta como una vista.',ready:'¿Listo para seguir adelante?',typeName:'Escriba su nombre completo para aceptar',iAccept:'Acepto este {k} por {t}{terms}.',andTerms:' y sus términos',acceptBtn:'Aceptar {k}',notGoing:'¿No va a seguir adelante? Avísenos',anything:'¿Algo que debamos saber? (opcional)',decline:'Rechazar',
   nextDeposit:'Siguiente paso: el depósito',depositAsk:'Para empezar, {co} solicita {a} ahora.',payDeposit:'Pagar el depósito',seeDeposit:'Ver la factura del depósito',beingUpdated:'Este presupuesto se está actualizando. Recibirá un correo cuando la nueva versión esté lista.',expiredMsg:'Este presupuesto venció. Por favor comuníquese con {co}{ph} para obtener uno actualizado.',at:' al {p}',
   tick:'Marque la casilla para confirmar.',needName:'Escriba su nombre completo para firmar.',sure:'¿Acepta y firma esto por {total}? Será su acuerdo con {co}.',thanks:'<b>¡Gracias!</b> Le avisamos a {co} y se comunicarán con usted para los siguientes pasos.',thanksDecline:'Gracias por avisarnos. Ya se lo hicimos saber al equipo.',loading:'Cargando su presupuesto…',oops:'Algo salió mal. Por favor intente de nuevo.'}};
@@ -128,7 +127,7 @@ function render(){
       ${e.depositPct?`<div><span>${t('dueAtSigning',{p:e.depositPct})}</span><span>${money(e.deposit)}</span></div>`:''}
     </div>
     ${e.terms?`<div class="sec"><h2>${t('terms')}</h2><div class="terms">${esc(e.terms)}</div></div>`:''}
-    ${e.status==='accepted'?`<div class="sec meta">${esc(t('acceptedBy',{n:e.acceptedName,d:new Date(e.acceptedAt).toLocaleString(loc())}))}</div>`:''}
+    ${e.status==='accepted'?`<div class="sec meta">${esc(t(e.acceptedName?'acceptedBy':'acceptedOn',{n:e.acceptedName,d:new Date(e.acceptedAt).toLocaleString(loc())}))}</div>`:''}
   </div>`;
   const act=document.getElementById('act');act.hidden=false;
   const dl=`<div class="row"><button class="btn btn-o" onclick="pdf()">${t('download')}</button><button class="btn btn-l" onclick="print()">${t('print')}</button></div>`;
@@ -211,7 +210,7 @@ function pdf(){
   if(e.tax){tr(t('subtotal'),money(e.subtotal));tr(t('tax',{p:e.taxPct}),money(e.tax));}
   tr(t('total'),money(e.total),true);if(e.depositPct)tr(t('dueAtSigning',{p:e.depositPct}),money(e.deposit));
   if(e.terms){y+=10;line(t('terms'),{bold:true,size:11});line(e.terms,{size:9});}
-  if(e.status==='accepted'){y+=8;line(t('acceptedBy',{n:e.acceptedName,d:new Date(e.acceptedAt).toLocaleString(loc())}),{size:9});}
+  if(e.status==='accepted'){y+=8;line(t(e.acceptedName?'acceptedBy':'acceptedOn',{n:e.acceptedName,d:new Date(e.acceptedAt).toLocaleString(loc())}),{size:9});}
   doc.save(`${(c.name||'Estimate').replace(/[^a-z0-9]+/gi,'-')}-${e.number}.pdf`);
 }
 (async()=>{

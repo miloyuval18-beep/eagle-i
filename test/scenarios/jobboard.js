@@ -1,7 +1,7 @@
 // Phase 9, the jobs board for the owner and admins: every active job (signed or under construction)
 // with a light. Green: all good. Yellow: needs attention (behind but making it up, a change order
-// waiting 3+ days, a missed daily update, an open issue, no client contact in 7+ days, no PM).
-// Red: urgent (behind and can't make it up, 2+ missed updates, work on an unsigned change order,
+// waiting 3+ days, missed daily updates, an open issue, no client contact in 7+ days, no PM).
+// Red: urgent (behind and can't make it up, work on an unsigned change order,
 // an issue open over a week, an injury, a failed inspection, a client email unanswered over a day,
 // no client contact in 14+ days). Urgent first. Leads and finished jobs aren't on it. The details
 // show the specifics.
