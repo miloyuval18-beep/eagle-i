@@ -67,6 +67,8 @@ a{color:var(--accent)}
 .cred-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
 select{width:auto;cursor:pointer}
 .sm{font-size:16px;color:var(--ink3);margin-top:6px}
+.fold-b{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:2px 10px;min-height:28px;border:1px solid rgba(201,155,69,.55);border-radius:999px;background:transparent;color:#e8c27a;font:inherit;font-size:14px;font-weight:700;cursor:pointer;vertical-align:baseline;white-space:nowrap}
+.fold-b:hover{background:rgba(201,155,69,.14)}
 .section{margin-bottom:22px}
 .sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bdr);flex-wrap:wrap;gap:10px}
 .st{font-size:26px;font-weight:800;color:var(--ink)}
@@ -2061,7 +2063,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   </section>
   <section class="view" id="view-ids">
     <nav class="cr-subnav" id="sn-ids" aria-label="Sections"></nav>
-    <div class="sh"><div><div class="st">ID cards</div><div class="ss">An ID card for everyone who works at a client’s home, our crew and the subs’ people. Before each working day, the client gets the cards of who’s coming and what each one is working on.</div></div></div>
+    <div class="sh"><div><div class="st">ID cards</div><div class="ss">An ID card for everyone who works at a client’s home. It covers our crew and the subs’ people. Before each working day, the client gets the cards of who’s coming and what each one is working on.</div></div></div>
     <div class="vd-mbtns"><button class="btn btn-blue" onclick="idEdit(null)">＋ Add an ID card</button></div>
     <div class="vd-find" id="id-find">
       <label for="id-q" class="vd-find-l">Find someone</label>
@@ -2143,7 +2145,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   </section>
   <section class="view" id="view-growth">
     <nav class="cr-subnav" id="sn-growth" aria-label="Sections"></nav>
-    <div class="sh"><div><div class="st">Marketing &amp; backlog</div><div class="ss">Which channels bring in signed work and what each one costs, and how far out you’re booked, so you know when to spend more on ads and when to ease off.</div></div></div>
+    <div class="sh"><div><div class="st">Marketing &amp; backlog</div><div class="ss">Where your signed work comes from. Which channels bring in signed work and what each one costs, and how far out you’re booked, so you know when to spend more on ads and when to ease off.</div></div></div>
     <div id="mk-backlog"><div class="sm">Loading…</div></div>
     <div class="pl-card-top" style="margin-top:18px"><div class="pl-h" style="margin:0">Where your work comes from</div><select id="mk-months" aria-label="Period" onchange="mkLoad()" style="width:auto"><option value="3">3 months</option><option value="6">6 months</option><option value="12" selected>12 months</option><option value="24">24 months</option></select></div>
     <div class="pl-strip" id="mk-tot" style="margin-top:8px"></div>
@@ -2153,7 +2155,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   </section>
   <section class="view" id="view-emails">
     <nav class="cr-subnav" id="sn-emails" aria-label="Sections"></nav>
-    <div class="sh"><div><div class="st">Email tracking</div><div class="ss">Every email between your team and people outside the company, sorted by job and client, and how often each PM writes to each client.</div></div>
+    <div class="sh"><div><div class="st">Email tracking</div><div class="ss">Every email with people outside the company. Sorted by job and client, and how often each PM writes to each client.</div></div>
       <div><label for="et-days" class="sm" style="margin:0">Period</label> <select id="et-days" onchange="etLoad()"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select></div></div>
     <div class="pl-strip" id="et-strip"></div>
     <div class="cr-subnav" id="et-tabs" role="tablist" style="margin-top:12px"></div>
@@ -2183,7 +2185,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   </section>
   <section class="view" id="view-reports">
     <nav class="cr-subnav" id="sn-reports" aria-label="Sections"></nav>
-    <div class="sh"><div><div class="st">Weekly reports</div><div class="ss">Every Monday morning: what went well, what needs attention, what each person worked on, and what to focus on. Written from your CRM records; every number comes from what was logged.</div></div>
+    <div class="sh"><div><div class="st">Weekly reports</div><div class="ss">A report every Monday morning. What went well, what needs attention, what each person worked on, and what to focus on. Written from your CRM records; every number comes from what was logged.</div></div>
       <button class="btn btn-blue" onclick="rpNow(this)">This week so far</button></div>
     <div id="rp-view"></div>
     <div class="pl-h">Your coaching</div>
@@ -2193,7 +2195,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
     <div class="pl-list" id="rp-list"><div class="pl-empty">Loading…</div></div>
   </section>
   <section class="view" id="view-team">
-    <div class="sh"><div><div class="st">Team</div><div class="ss">Everyone at your company who uses Eagle I CRM, what each person does, and who they report to. People see the schedules of those above and below them.</div></div></div>
+    <div class="sh"><div><div class="st">Team</div><div class="ss">Everyone at your company who uses Eagle I. What each person does, and who they report to. People see the schedules of those above and below them.</div></div></div>
     <div class="vd-mbtns" style="margin:0 0 12px"><button class="btn-xs" id="cr-lookas-btn" hidden onclick="lkOpen()">👁 See as someone else</button><button class="btn-xs" id="cr-activity-btn" hidden onclick="alOpen()">📋 Activity log: who changed what</button><button class="btn-xs" onclick="apLogOpen()">✋ Approval log</button></div>
     <div id="tm-invite"></div>
     <div id="tm-join"></div>
@@ -2208,7 +2210,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
     <div id="st-box"></div>
   </section>
   <section class="view" id="view-company">
-    <div class="sh"><div><div class="st">Company</div><div class="ss">These details go on every automatic email: your name and phone in the signature, and your business address at the bottom (required by law for marketing email, so emails wait until it's filled in).</div></div></div>
+    <div class="sh"><div><div class="st">Company</div><div class="ss">What goes on every automatic email. Your name and phone go in the signature, and your business address at the bottom (required by law for marketing email, so emails wait until it's filled in).</div></div></div>
     <div class="pl-form" style="max-width:640px">
       <div class="full"><label for="co-name">Company name</label><input id="co-name" class="cred-input" autocomplete="organization"></div>
       <div><label for="co-founder">Your name (for the signature)</label><input id="co-founder" class="cred-input" autocomplete="name"></div>
@@ -2281,6 +2283,33 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches('#ux-modal input,#ux-modal select'))CR.dirty=true;});
 window.addEventListener('beforeunload',e=>{const a=document.getElementById('ai-in');if(CR.dirty||CR.vDirty||(a&&a.value.trim().length>=15)){e.preventDefault();e.returnValue='';}});
+// Less to read: a long explanation shows its first sentence and "ⓘ more"; the rest opens in place.
+// Nothing is removed. Skipped: anything with buttons or fields inside, chats, AI text, step-by-step tips.
+const FOLD_SEL='.ss,.sm,.hm-explain,.pl-banner>span',FOLD_SKIP='[data-nofold],.pl-list,details.pl-item,.bin-row,.ap-rev,[data-pm],.ai-msgs,.ai-box,#ai-chat,.ck-chat,.ap-text,.pl-item-d,.fit-brief,.jbd-brief,.gd,.gb-steps,.gb-i,.tk-opt,.cv-r',FOLD_MAX=14;
+function foldOne(el){
+  if(!el||el.nodeType!==1||!el.matches(FOLD_SEL)||el.querySelector('.fold-more')||el.closest(FOLD_SKIP))return;
+  if(el.querySelector('button,input,select,textarea,a,img,svg,details,ol,ul,table,.pl-tag,.sm,.ss'))return;
+  const raw=el.textContent,words=raw.trim().split(/\s+/);if(words.length<=FOLD_MAX+2)return;
+  let cut=-1,ell=false;const re=/[.!?](?=\s)/g;let r;
+  while((r=re.exec(raw))){const n=raw.slice(0,r.index+1).trim().split(/\s+/).length;if(n>FOLD_MAX)break;if(n>=3){cut=r.index+1;break;}}
+  if(cut<0){const p=/[,:;—](?=\s)/g;let y;while((y=p.exec(raw))){const n=raw.slice(0,y.index).trim().split(/\s+/).length;if(n>FOLD_MAX)break;if(n>=5)cut=y.index;}
+    if(cut<0){const w=/\S+/g;let n=0,x;while((x=w.exec(raw))){if(++n===12){cut=x.index+x[0].length;break;}}}ell=true;}
+  if(cut<0||raw.slice(cut).trim().split(/\s+/).length<4)return;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node,acc=0;
+  while((node=tw.nextNode())){if(acc+node.length>=cut)break;acc+=node.length;}
+  if(!node)return;
+  const range=document.createRange();range.setStart(node,cut-acc);range.setEndAfter(el.lastChild);
+  const more=document.createElement('span');more.className='fold-more';more.hidden=true;more.appendChild(range.extractContents());
+  const dots=document.createElement('span');dots.textContent=ell?'…':'';
+  const b=document.createElement('button');b.type='button';b.className='fold-b';b.setAttribute('aria-expanded','false');b.textContent='ⓘ more';
+  b.onclick=(e)=>{e.stopPropagation();const open=more.hidden;more.hidden=!open;dots.hidden=open;b.textContent=open?'less':'ⓘ more';b.setAttribute('aria-expanded',String(open));if(open)more.after(b);else dots.after(b);};
+  el.append(dots,b,more);
+}
+function foldIn(root){if(!root||root.nodeType!==1)return;if(root.matches(FOLD_SEL))foldOne(root);root.querySelectorAll(FOLD_SEL).forEach(foldOne);}
+(()=>{let q=new Set(),t=0;const run=()=>{t=0;const list=[...q];q=new Set();list.forEach(foldIn);};
+  new MutationObserver(ms=>{for(const m of ms){if(m.target.nodeType===1&&!m.target.closest('.fold-more')){const host=m.target.closest(FOLD_SEL);q.add(host||m.target);}m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n);});}if(!t)t=requestAnimationFrame(run);})
+    .observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',()=>foldIn(document.body));})();
 const uxHead=(title,sub)=>`<div class="vd-mh"><div><div class="vd-mt">${title}</div>${sub?`<div class="sm">${sub}</div>`:''}</div><button class="btn-xs" onclick="uxClose()" aria-label="Close">✕</button></div>`;
 let toastTimer=null;
 // "Undo" for 10 seconds after a change; fn puts it back.
@@ -3638,7 +3667,7 @@ async function tmLoad(){
   document.getElementById('tm-sees').innerHTML=`<div class="pl-pb"><div class="pl-item-t">Who sees whose schedule</div>
     <div class="sm" style="margin-top:4px">Calendars, tasks and site visits. You can see the schedule of <b>${seeTxt}</b>.${!manage&&crBelow().length?` You can also put tasks and appointments on the calendars of ${crBelow().map(m=>uxEsc(m.name||m.email)).join(', ').replace(/\.$/,'')}.`:''}</div>
     ${manage?`<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
-      <label class="pl-switch" style="align-items:flex-start"><input type="radio" name="tm-vis" value="chain" ${d.visibility!=='everyone'?'checked':''} onchange="tmVis('chain')"><span><b>Up and down the line</b> (recommended)<br><span class="sm">Each person sees the people they report to and the people who report to them. The owner and admins see everyone.</span></span></label>
+      <label class="pl-switch" style="align-items:flex-start"><input type="radio" name="tm-vis" value="chain" ${d.visibility!=='everyone'?'checked':''} onchange="tmVis('chain')"><span><b>Up and down the line</b> (recommended)<br><span class="sm">Each person sees the people above and below them. The owner and admins see everyone.</span></span></label>
       <label class="pl-switch" style="align-items:flex-start"><input type="radio" name="tm-vis" value="everyone" ${d.visibility==='everyone'?'checked':''} onchange="tmVis('everyone')"><span><b>Everyone sees everyone’s</b><br><span class="sm">Good for a small team that all works together.</span></span></label>
     </div>`:''}</div>`;
   TMN={};d.members.forEach(m=>TMN[m.id]=m.name||m.email);
@@ -3667,7 +3696,7 @@ function tmPermsHtml(m){
     <div class="sm" style="margin:6px 0 4px">Everyone can work projects, notes, tasks, visits, the calendar and job schedules. Tick what else ${uxEsc((m.name||m.email).split(' ')[0])} may do. Changing their role starts these over from the new role’s defaults.</div>
     ${P.map(p=>{const on=!!m.permissions[p.key],mine=crCan(p.key),lock=!on&&!mine;return `<label class="pl-switch tm-perm"${lock?' title="You can’t give this because you don’t have it yourself."':''}><input type="checkbox" ${on?'checked':''} ${lock?'disabled':''} onchange="tmPerm('${m.id}','${p.key}',this)"><span><b>${uxEsc(p.label)}</b><br><span class="sm">${uxEsc(p.help)}</span></span></label>`;}).join('')}
     <div class="pl-h" style="font-size:16px;margin-top:10px">Emails they’re copied on</div>
-    <label class="pl-switch tm-perm"><input type="checkbox" ${m.oversight?'checked':''} onchange="tmOversight('${m.id}',this)"><span><b>Just keep them in the loop</b><br><span class="sm">When ${uxEsc((m.name||m.email).split(' ')[0])} is only copied on an email, there are no reminders to answer it and nothing goes on their calendar. It’s listed on Today and on the project as “no action needed”, and in their 4pm email under “For your information”. Sent to them, or uses their first or last name, and it counts as theirs.</span></span></label>
+    <label class="pl-switch tm-perm"><input type="checkbox" ${m.oversight?'checked':''} onchange="tmOversight('${m.id}',this)"><span><b>Just keep them in the loop</b><br><span class="sm">No reminders for emails they’re only copied on. They’re listed as “no action needed”, and in their 4pm email under “For your information”. Sent to them, or using their name, it counts as theirs.</span></span></label>
     ${m.custom?`<div class="pl-acts"><button class="btn-xs" onclick="tmPermReset('${m.id}')">Back to the ${uxEsc(role.toLowerCase())} defaults</button></div>`:''}</details>`;
 }
 // For people who can't change it: a plain list of what this person can do.
@@ -4102,7 +4131,7 @@ async function tmJoinLoad(){
   el.innerHTML=(j.requests.length?`<div class="pl-h">Asking to join (${j.requests.length})</div><div class="pl-list">${j.requests.map(r=>`<div class="pl-item"><div class="pl-item-t">${uxEsc(r.name)}</div><div class="pl-item-d">${uxEsc(r.email)} · asked ${crWhen(r.created_at)}</div>${r.note?`<div class="pl-item-d">“${uxEsc(r.note)}”</div>`:''}
     <div class="pl-form" style="margin-top:8px"><div><label for="jr-r-${r.id}">Their role</label><select id="jr-r-${r.id}" onchange="document.getElementById('jr-b-${r.id}').innerHTML=tmBossOpts(this.value,'',null)">${tmRoleOpts('member')}</select></div><div><label for="jr-b-${r.id}">Reports to</label><select id="jr-b-${r.id}">${tmBossOpts('member','',null)}</select></div></div>
     <div class="pl-acts"><button class="btn-xs p" onclick="tmDecide('${r.id}',true,this)">Let them in</button><button class="btn-xs" style="color:var(--red)" onclick="tmDecide('${r.id}',false,this)">Say no</button></div><div class="sm">Only let in people you know. If you don’t recognise them, say no.</div></div>`).join('')}</div>`:'')+
-  `<div class="pl-pb"><div class="pl-item-t">Your company code: <span style="letter-spacing:.08em">${uxEsc(j.code)}</span></div><div class="sm" style="margin-top:2px">People who work with you pick “Join my company” when they create an account and type this code. You let each one in here and pick their role. Inviting them by email (below) lets them straight in.</div>
+  `<div class="pl-pb"><div class="pl-item-t">Your company code: <span style="letter-spacing:.08em">${uxEsc(j.code)}</span></div><div class="sm" style="margin-top:2px">Your team joins with this code. They pick “Join my company” when they create an account and type it in. You let each one in here and pick their role. Inviting them by email (below) lets them straight in.</div>
     <div class="pl-acts"><button class="btn-xs" onclick="stCopy()">Copy a sign-up link</button><button class="btn-xs" onclick="tmNewCode()">Make a new code</button></div></div>`;
 }
 async function tmDecide(id,yes,btn){
@@ -5006,7 +5035,7 @@ function jbdRender(){
   const shown=d.jobs.filter(j=>!JBD.filter||j.light===JBD.filter);
   box.innerHTML=`<div class="jbd"><div class="jbd-top"><h2 class="jbd-h">Your jobs <span class="sm" style="font-family:inherit">(${c.total} active)</span></h2>
     <div class="jbd-chips">${c.red?chip('red',`${c.red} urgent`):''}${c.yellow?chip('yellow',`${c.yellow} need attention`):''}${c.green?chip('green',`${c.green} all good`):''}${d.all?'<button class="jbd-chip" onclick="jbdBrief()">📋 This week’s summary</button>':''}</div></div>
-    <p class="hm-explain" style="margin:0 0 10px">${d.all?'Every job that’s running':'The jobs you run'}, with a light: <b style="color:#7fd896">green</b> all good, <b style="color:#f3cf72">yellow</b> needs attention, <b style="color:#ff8f86">red</b> urgent. Tap a job to see why.</p>
+    <p class="hm-explain" style="margin:0 0 10px"><b style="color:#7fd896">Green</b> all good · <b style="color:#f3cf72">yellow</b> needs attention · <b style="color:#ff8f86">red</b> urgent. Tap a job to see why.</p>
     <div class="jbd-list">${shown.map(j=>jbdCard(j)).join('')}</div></div>`;
 }
 // The leadership brief (lib/crmLeadership.js): the same summary Moran and Samantha get on Monday mornings.
@@ -5898,7 +5927,7 @@ async function acOpen(){
     <ol style="padding-left:24px;margin:4px 0 0;font-size:17px">${step(1,'Open <b>Settings</b> → <b>Apps &amp; Connectors</b> → <b>Advanced settings</b>, and turn on <b>Developer mode</b>.')}${step(2,'Back in Apps &amp; Connectors, tap <b>Create</b>.')}${step(3,'Name it <b>Eagle I</b>, paste the address above, and set Authentication to <b>OAuth</b>.')}${step(4,'Tap <b>Create</b>. Sign in to Eagle I and tap <b>Allow</b>.')}</ol>
     <div class="sm">Developer mode is on ChatGPT Plus, Pro, Business and Enterprise. The names of the menus can change a little.</div>
     <div class="pl-h">Then just ask</div>
-    <div class="sm" style="font-size:17px;color:var(--ink)">“What’s left on the Shapiro job?” · “Save this scope to the Weissman kitchen.” · “Add these as tasks on the back porch job.” · “Log a $412 Home Depot receipt on the Rivercrest job.”</div>
+    <div class="sm" data-nofold style="font-size:17px;color:var(--ink)">“What’s left on the Shapiro job?” · “Save this scope to the Weissman kitchen.” · “Add these as tasks on the back porch job.” · “Log a $412 Home Depot receipt on the Rivercrest job.”</div>
     <div class="sm">It works as you, with your permissions. It can see and save what you can in Eagle I, and it can’t email or text your customers or subs.</div>
     <div class="pl-h">Connected</div>
     <div id="ac-list">${acList(d.apps)}</div>
@@ -6723,7 +6752,7 @@ async function puSettings(){
   const el=document.getElementById('pl-pulse');if(!el)return;
   try{const d=await plApi('/api/crm/pulse/settings');const manage=crCan('settings');
     el.innerHTML=`<div class="pl-pb"><div class="pl-card-top"><div class="pl-item-t">“How is it going?” every ${d.everyDays} days</div><span class="pl-pill ${d.on?'on':''}">${d.on?'● On':'Off'}</span></div>
-      <div class="sm">While a job is under construction, the homeowner gets a short email (in their language) asking them to tap 1 to 5, with room for a comment. A 3 or lower lands in Needs you and emails whoever owns the project, while there’s still time to fix it.</div>
+      <div class="sm">Homeowners rate their job from 1 to 5 while it’s being built. They get a short email in their language, with room for a comment. A 3 or lower lands in Needs you and emails whoever owns the project, while there’s still time to fix it.</div>
       <div class="fit-brief" style="margin-top:8px">Hi Maria,
 
 Quick question from your company: how is your kitchen project going so far? Tap a number.
@@ -6915,7 +6944,7 @@ async function cnLoad(dealId){
       ${IDS.list.filter(x=>!crewOnly||x.kind==='crew').map(x=>`<label class="pl-switch" style="font-size:17px;display:flex;margin:4px 0"><input type="checkbox" value="${x.id}" ${ids.includes(x.id)?'checked':''}> ${uxEsc(x.name)} <span class="sm" style="margin:0">· ${uxEsc(x.company)}</span></label>`).join('')||'<div class="sm">No ID cards yet. Add them in Jobs → 🪪 ID cards.</div>'}
       <div class="vd-mbtns"><button class="btn-xs p" onclick="cnSave(this,'${dealId}')">Save</button></div></div></details>`;
     const n=d.next;
-    el.innerHTML=`<div class="sm" style="margin-top:0">Before each working day the client gets the ID cards of who’s coming and what each one is working on. Eagle I works it out from the schedule and the Gantt chart. The same crew as last time goes out on its own; a changed crew waits for the PM’s OK.${d.on?'':' <b>These notices are switched off.</b>'}</div>
+    el.innerHTML=`<div class="sm" style="margin-top:0">The client sees who’s coming before each working day. They get each person’s ID card and what they’re working on. Eagle I works it out from the schedule and the Gantt chart. The same crew as last time goes out on its own; a changed crew waits for the PM’s OK.${d.on?'':' <b>These notices are switched off.</b>'}</div>
       ${n?`<div class="pl-h" style="margin-top:10px">${n.day===new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})?'Today':'Next working day'}: ${jbdDay(n.day)}</div>`+n.work.map(x=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-item-t" style="font-size:17px">${uxEsc(x.what)} <span class="sm" style="margin:0">(${x.source==='gantt'?'Gantt chart':x.source})</span></div>
         ${x.ids.length?x.ids.map(id=>by(id)?chip(by(id)):'').join(''):`<div class="sm" style="color:var(--amber);margin:2px 0">No one on file${x.sub?` (${uxEsc(x.sub)} has no ID cards yet)`:''}.</div>`}${x.key?pick(x.key,x.ids):''}</div>`).join('')
         :'<div class="sm">Nothing on the schedule or the Gantt chart in the next 10 days.</div>'}
@@ -6932,7 +6961,7 @@ async function svLoad(dealId){
     const d=await plApi('/api/crm/deals/'+dealId+'/survey');
     const when=x=>new Date(x).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
     const sc=(n,l)=>`<span class="pl-tag${n<=2?' warn':''}">${l} ${n}/5</span>`;
-    el.innerHTML=`<div class="sm" style="margin-top:0">The client is asked about punctuality, communication and quality of work (1 to 5) and any issues. It counts toward the PM’s record. Low scores or an issue tell Samantha and the PM right away.</div>
+    el.innerHTML=`<div class="sm" style="margin-top:0">The client rates the job from 1 to 5. They’re asked about punctuality, communication, quality of work and any issues. It counts toward the PM’s record. Low scores or an issue tell Samantha and the PM right away.</div>
       <div class="pl-form" style="margin-top:8px"><div class="full"><label for="sv-every">How often this client gets it</label><select id="sv-every" class="cred-input" onchange="svEvery('${dealId}',this)">${d.options.map(o=>`<option value="${o.value}"${o.value===d.every?' selected':''}>${uxEsc(o.label)}</option>`).join('')}</select></div></div>
       <div class="sm">${d.every==='off'?'Surveys are off for this job.':d.nextDue?`Next one: about ${when(d.nextDue)}.`:'It starts once the job is underway.'}${d.average!=null?` Average so far: <b>${d.average} out of 5</b>.`:''}</div>
       ${d.surveys.length?'<div class="pl-list">'+d.surveys.map(s=>`<div class="pl-item" style="padding:8px 10px"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t" style="font-size:16px">Sent ${when(s.sent_at)}${s.sent_by?' by '+uxEsc(s.sent_by):''}</div>
