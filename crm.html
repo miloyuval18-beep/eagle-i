@@ -609,6 +609,94 @@ body.on-ask .sh{display:none}
 .cv-mv input{width:auto}
 .cv-t-visit{--c:#1d4f91}.cv-t-event{--c:#6941c6}.cv-t-inspection{--c:#c4320a}.cv-t-delivery{--c:#b54708}.cv-t-phase{--c:#0f766e}.cv-t-task{--c:#475467}
 .cv-t-money{--c:#067647}.cv-t-selection{--c:#c11574}.cv-t-bid{--c:#3538cd}.cv-t-estimate{--c:#a15c07}.cv-t-email{--c:#5b6577}.cv-t-followup{--c:#155eef}.cv-t-compliance{--c:#b42318}.cv-t-google{--c:#1a73e8}
+
+/* ---------- Calendar, laid out like the design picture (dark, gold, colored items; empty days stay plain) ---------- */
+@media (min-width:1200px){body.on-calendar .wrap{max-width:1536px}}
+.cx{--g:#e2b85e;--g2:#f6dc98;--serif:'Cormorant Garamond',Georgia,serif;color:#f4e9cf}
+.cx .cv-t-visit{--c:#14b8a6}.cx .cv-t-event{--c:#8b5cf6}.cx .cv-t-inspection{--c:#f59e0b}.cx .cv-t-delivery{--c:#f97316}.cx .cv-t-phase{--c:#22c55e}.cx .cv-t-task{--c:#3b82f6}
+.cx .cv-t-money{--c:#eab308}.cx .cv-t-selection{--c:#ec4899}.cx .cv-t-bid{--c:#6366f1}.cx .cv-t-estimate{--c:#d97706}.cx .cv-t-email{--c:#ef4444}.cx .cv-t-followup{--c:#ef4444}.cx .cv-t-compliance{--c:#f43f5e}.cx .cv-t-google{--c:#94a3b8}
+.cx-ic{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cx-hero{position:relative;height:150px;margin:-6px -10px 14px;border-radius:0 0 18px 18px;overflow:hidden;border-bottom:1.5px solid #c99b45;box-shadow:0 6px 24px rgba(232,170,60,.18);
+  background:linear-gradient(90deg,#060504 0%,#060504 28%,rgba(6,5,4,.7) 48%,rgba(6,5,4,.05) 75%),url('/dash/hero.jpg') right 30% / cover no-repeat,#060504}
+.cx-hl{position:absolute;left:3.5%;top:50%;transform:translateY(-50%);padding-left:22px;border-left:3px solid var(--g)}
+.cx-co{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(34px,4vw,56px);line-height:1;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(180deg,#fffaf0,#f6e2b4 50%,#d7ac5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cx-tag{font-family:var(--serif);font-style:italic;font-size:24px;color:#f0c870;margin-top:6px;letter-spacing:.06em}
+.cx-bar{gap:10px;margin-bottom:12px}
+.cx-btn,.cx .cv-seg,.cx-mine,.cx .cv-who,.cx-add{border:1.5px solid #c99b45;border-radius:12px;background:linear-gradient(180deg,#1a150e,#0c0a07);color:#f6e7c4;box-shadow:0 0 12px rgba(232,170,60,.22)}
+.cx-btn{font:inherit;font-size:20px;font-weight:700;min-height:48px;min-width:48px;padding:0 16px;cursor:pointer}
+.cx .cv-nav{gap:10px}
+.cx .cv-label{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:38px;font-weight:700;color:#fff6e2;margin:0 10px}
+.cx .cv-label .cx-lic{width:34px;height:34px;flex-basis:34px;color:var(--g)}
+.cx-mine{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:18px;min-height:48px;padding:0 18px}.cx-mine .cx-ic{width:22px;height:22px;flex-basis:22px;color:var(--g)}
+.cx .cv-who{font-weight:700;font-size:18px;min-height:48px;padding:0 14px;min-width:190px}
+.cx .cv-seg{padding:0;overflow:hidden}
+.cx .cv-seg button{font-size:18px;font-weight:700;min-height:46px;padding:0 22px;color:#f6e7c4}
+.cx .cv-seg button+button{border-left:1px solid rgba(226,184,94,.35)}
+.cx .cv-seg button.on{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);color:#24190a}
+.cx-add{font:inherit;font-weight:800;font-size:18px;min-height:48px;padding:0 20px;cursor:pointer;background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);color:#24190a;border-color:#ffe08a}
+.cx .cv-chips{gap:12px;margin-bottom:14px;padding:4px 2px 6px}
+.cx .cv-chip{gap:10px;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#0c0b0a);color:#fff;font-size:17.5px;font-weight:700;box-shadow:0 0 10px color-mix(in srgb,var(--c) 30%,transparent)}
+.cx .cv-chip .cx-ic{width:20px;height:20px;flex-basis:20px}
+.cx .cv-chip b{font-weight:800;color:#fff;margin-left:4px}
+.cx .cv-chip.off{opacity:.4;text-decoration:line-through}
+.cx .cv-chip.warn{--c:#f2b632;background:color-mix(in srgb,#f2b632 26%,#0c0b0a);color:#ffe7a8}
+.cx .cv-chip.warn.on{background:#f2b632;color:#24190a}
+.cx .cv-g{color:#d9ccb0}
+.cx-main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.cx-side{display:grid;gap:14px}
+.cx-box{border:1.5px solid #c99b45;border-radius:14px;background:linear-gradient(180deg,#15110b,#0b0907);padding:12px 10px;box-shadow:0 0 14px rgba(232,170,60,.2)}
+.cx-box h2{margin:0 4px 8px;font-size:17px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--g);border-bottom:1px solid rgba(226,184,94,.35);padding-bottom:8px}
+.cx-leg{--c:#94a3b8;display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#f4e9cf;font:inherit;text-align:left;padding:6px 4px;border-radius:8px;cursor:pointer}
+.cx-leg:hover{background:rgba(226,184,94,.08)}
+.cx-leg.off{opacity:.4}.cx-leg.off b{text-decoration:line-through}
+.cx-sw{flex:0 0 36px;height:30px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 70%,#000);border:1px solid var(--c);color:#fff}
+.cx-sw .cx-ic{width:18px;height:18px}
+.cx-leg b{display:block;font-size:16px;line-height:1.15}.cx-leg small{display:block;font-size:13.5px;color:#cfc2a6;line-height:1.2}
+.cx-leg em{margin-left:auto;font-style:normal;font-weight:800;font-size:14px;color:var(--g2)}
+.cx-qa{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:#f4e9cf;font:inherit;font-size:16px;font-weight:600;text-align:left;padding:9px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.cx-qa:hover{background:rgba(226,184,94,.08)}
+.cx-qa span{flex:0 0 30px;height:30px;border:1.5px solid var(--g);border-radius:8px;display:grid;place-items:center;color:var(--g2);font-weight:800}
+/* the month */
+.cx .cv-month{border:1.5px solid #c99b45;border-radius:14px;background:rgba(226,184,94,.28);gap:1px;box-shadow:0 0 16px rgba(232,170,60,.22)}
+.cx .cv-dow{background:linear-gradient(180deg,#2a2111,#17120b);color:var(--g2);font-size:18px;font-weight:800;letter-spacing:.08em;text-align:center;padding:10px 4px}
+.cx .cv-day{background:#0d0b09;min-height:124px;padding:6px 6px 8px;gap:4px}
+.cx .cv-day:hover{background:#15110c}
+.cx .cv-day.out{background:#080706}.cx .cv-day.out .cv-dn{color:#6b604c}
+.cx .cv-dn{font-size:19px;font-weight:800;color:var(--g2);padding:0 4px}
+.cx .cv-day.today .cv-dn,.cx .cv-dh.today .n{background:linear-gradient(180deg,#ffe08a,#e0a92a);color:#24190a;border-radius:8px;padding:0 7px}
+.cx .cv-day.sel{box-shadow:inset 0 0 0 2px var(--g)}
+.cx .cv-i{display:flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--c) 80%,#fff);border-left:1px solid color-mix(in srgb,var(--c) 80%,#fff);background:color-mix(in srgb,var(--c) 62%,#0b0a09);color:#fff;border-radius:7px;padding:4px 8px;font-size:15px;text-shadow:0 1px 1px rgba(0,0,0,.4);font-weight:600;min-height:26px}
+.cx .cv-i .cx-ic{width:15px;height:15px;flex-basis:15px}
+.cx .cv-i b{color:#fff;font-weight:800}
+.cx .cv-i.g{border-style:dashed;background:color-mix(in srgb,var(--c) 22%,#0b0a09)}
+.cx .cv-i.alert{box-shadow:0 0 0 1px #f2b632}
+.cx .cv-more{color:var(--g2);font-size:14.5px;font-weight:700;padding:0 4px}
+.cx .cv-day.drop,.cx .cv-wd.drop{background:rgba(226,184,94,.14);outline:2px dashed var(--g)}
+/* week and list */
+.cx .cv-wd{background:#0d0b09;border:1.5px solid rgba(201,155,69,.7);border-radius:12px}
+.cx .cv-dh{color:var(--g2)}.cx .cv-dh .n{color:#fff}
+.cx .cv-wd .cv-none{color:transparent}
+.cx .cv-r{background:linear-gradient(180deg,#15110b,#0b0907);border:1px solid rgba(201,155,69,.55);border-left:5px solid var(--c);color:#f4e9cf}
+.cx .cv-r .ti{color:#fff}.cx .cv-r .sb{color:#cfc2a6}.cx .cv-r .tm{color:var(--c)}
+.cx .cv-ldh .w{color:var(--g2)}.cx .cv-ldh .n{color:#fff}.cx .cv-ld.today .cv-ldh .n{color:var(--g)}
+.cx .cv-none{color:#a89c84}
+.cx .cv-dots i{background:var(--c)}
+/* good to know */
+.cx-tips{display:flex;align-items:center;gap:0;margin-top:16px;border:1.5px solid #c99b45;border-radius:14px;background:linear-gradient(180deg,#15110b,#0b0907);padding:12px 16px;box-shadow:0 0 14px rgba(232,170,60,.2);font-size:15.5px;color:#e9dec4}
+.cx-tips>div{flex:1;padding:0 16px;border-left:1px solid rgba(226,184,94,.4)}
+.cx-tips>.cx-tips-h{flex:0 0 auto;display:flex;align-items:center;gap:10px;border:0;padding-left:0;color:var(--g);font-size:18px;text-transform:uppercase;letter-spacing:.06em}
+.cx-tips-h svg{width:30px;height:30px;fill:none;stroke:var(--g);stroke-width:1.7}
+@media (max-width:1100px){.cx-main{grid-template-columns:1fr}.cx-side{order:2;grid-template-columns:1fr 1fr}.cx-tips{flex-wrap:wrap;gap:8px}.cx-tips>div{flex:1 1 45%}}
+@media (max-width:640px){
+  .cx-hero{height:110px;margin:0 -12px 12px}.cx-hl{left:16px;padding-left:12px}.cx-co{font-size:min(30px,8vw)}.cx-tag{font-size:19px}
+  .cx .cv-label{font-size:28px;order:-1;width:100%;margin:0}.cx .cv-label .cx-lic{width:26px;height:26px;flex-basis:26px}
+  .cx .cv-sp{display:none}.cx .cv-seg{flex:1}.cx .cv-seg button{flex:1;padding:0 8px}.cx-add{flex:1 0 100%}
+  .cx .cv-who,.cx-mine{flex:1 0 100%}
+  .cx .cv-dow{font-size:15px;padding:8px 0}
+  .cx .cv-day{min-height:58px;padding:4px 2px}.cx .cv-dn{font-size:17px}
+  .cx-side{grid-template-columns:1fr}
+  .cx-tips{flex-direction:column;align-items:flex-start}.cx-tips>div{border-left:0;padding:2px 0}
+}
 @media (max-width:640px){
   .cv-label{font-size:18.5px;margin:0 2px;flex:1}
   .cv-sp{display:none}
@@ -1833,19 +1921,23 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
     <div id="pl-intake"><div class="sm">Loading…</div></div>
     </div></details>
   </section>
-  <section class="view" id="view-calendar">
-    <div class="sh"><div><div class="st">Calendar</div><div class="ss">Fills itself from everything in Eagle I: site visits, the job schedule and subs, tasks, deliveries, payments, selections and bids due, follow-ups, and meetings and inspections Eagle I finds in your email.</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-xs" onclick="dyOpen()">Add to my phone</button><button class="btn btn-blue" onclick="cvEdit()">＋ Add</button></div></div>
-    <div class="cv-bar">
-      <div class="cv-nav"><button class="btn-xs" onclick="cvStep(-1)" aria-label="Earlier">‹</button><button class="btn-xs" onclick="cvStep(0)">Today</button><button class="btn-xs" onclick="cvStep(1)" aria-label="Later">›</button></div>
+  <section class="view cx" id="view-calendar">
+    <!-- The calendar, laid out like the design picture: the company on a photo, the month on the right,
+         what each color means and quick buttons on the left. Empty days stay dark and plain. -->
+    <header class="cx-hero"><div class="cx-hl"><h1 class="cx-co" id="cx-co"></h1><div class="cx-tag">Calendar</div></div></header>
+    <div class="cv-bar cx-bar">
+      <div class="cv-nav"><button class="cx-btn" onclick="cvStep(-1)" aria-label="Earlier">‹</button><button class="cx-btn" onclick="cvStep(0)">Today</button><button class="cx-btn" onclick="cvStep(1)" aria-label="Later">›</button></div>
       <div class="cv-label" id="cv-label"></div>
       <div class="cv-sp"></div>
       <span id="cv-whowrap" style="display:contents"></span>
       <div class="cv-seg" id="cv-seg" role="group" aria-label="View"><button data-v="month" onclick="cvSetView('month')">Month</button><button data-v="week" onclick="cvSetView('week')">Week</button><button data-v="list" onclick="cvSetView('list')">List</button></div>
+      <button class="cx-add" onclick="cvEdit()">＋ Add</button>
     </div>
     <div class="cv-chips" id="cv-chips"></div>
     <div class="cv-g" id="cv-google"></div>
-    <div id="cv-body"></div>
+    <div class="cx-main"><aside class="cx-side" id="cx-side" aria-label="What the colors mean, and quick buttons"></aside><div id="cv-body"></div></div>
+    <div class="cx-tips"><div class="cx-tips-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>Good to know</b></div>
+      <div>Tap a day to see everything on it.</div><div>Tap a color on the left to hide or show it.</div><div>Site visits, tasks and the job schedule fill in by themselves.</div><div>On a computer, drag an item to another day to move it.</div></div>
   </section>
   <section class="view" id="view-co"><div id="co-box"><div class="pl-empty">Loading…</div></div></section>
   <section class="view" id="view-jobs">
@@ -2436,7 +2528,7 @@ function crView(v){
   if(typeof aiMount==='function')aiMount(v==='ask');
   document.body.classList.toggle('on-ask',v==='ask');
   document.body.classList.toggle('on-start',v==='start');
-  document.body.classList.toggle('on-home',v==='home');
+  document.body.classList.toggle('on-home',v==='home');document.body.classList.toggle('on-calendar',v==='calendar');
   if(v==='home'){hmLoad();plLoadNeeds();}
   if(v==='needs'){hmLoad();plLoadNeeds();clLoad('cl-box');apLoad();mbToday();lpToday();ckBanner();window.scrollTo(0,0);}
   if(v==='sops')spLoad();
@@ -2678,17 +2770,49 @@ function cvLabel(){
   const same=s.from.slice(0,7)===s.to.slice(0,7);
   return cvNice(s.from,{month:'short',day:'numeric'})+' – '+cvNice(s.to,same?{day:'numeric'}:{month:'short',day:'numeric'});
 }
+// Icons and plain words for each kind of thing, like the design picture's legend.
+const CV_IC={visit:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  event:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/>',
+  inspection:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12.5l2 2 4-4.5"/>',
+  phase:'<path d="M4 17h16M5.5 17a6.5 6.5 0 0 1 13 0M10 10.6V7.5h4v3.1"/><path d="M3 17v2h18v-2"/>',
+  task:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  delivery:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  money:'<ellipse cx="12" cy="7" rx="7" ry="2.8"/><path d="M5 7v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V7M5 12v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/>',
+  selection:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  bid:'<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20zM14 3.5V8h4M9.5 12h6M9.5 15.5h6"/>',
+  estimate:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 7.5h7M8.5 11h2M13.5 11h2M8.5 14.5h2M13.5 14.5h2M8.5 18h2M13.5 18h2"/>',
+  email:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+  followup:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+  compliance:'<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  google:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>'};
+const cvIc=(k,cls='')=>`<svg class="cx-ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${CV_IC[k]||CV_IC.task}</svg>`;
+const CV_LEG={visit:['Site visits','At the homeowner’s'],event:['Meetings','Client, vendor, team'],inspection:['Inspections','City, HOA, project'],phase:['Job schedule','Onsite work, crew, trades'],
+  task:['Tasks','To-dos and deadlines'],delivery:['Deliveries','Materials arriving'],money:['Payments due','Invoices and draws'],selection:['Selections due','Homeowner picks'],bid:['Bids due','Prices from subs'],
+  estimate:['Estimates expiring','Before the price ends'],email:['Automatic emails','Waiting to go out'],followup:['Email follow-ups','Client, vendor, proposals'],compliance:['Insurance & warranties','Subs’ insurance, home care'],google:['Google Calendar','Your own meetings']};
+function cvSide(d){
+  const cnt={};for(const i of d.items)cnt[cvKind(i)]=(cnt[cvKind(i)]||0)+1;
+  // The usual ones always; the rest only when something of that kind is in view (or it's hidden).
+  const core=['event','inspection','visit','phase','task','followup'];
+  const rows=Object.keys(CV_LEG).filter(k=>(k==='inspection'||d.types[k])&&(core.includes(k)||cnt[k]||CV.off.has(k))).map(k=>{const t=k==='inspection'?'event':k,off=CV.off.has(t);
+    return `<button class="cx-leg cv-t-${k}${off?' off':''}" onclick="cvToggle('${t}')" aria-pressed="${!off}" title="${off?'Show':'Hide'} these"><span class="cx-sw">${cvIc(k)}</span><span><b>${CV_LEG[k][0]}</b><small>${CV_LEG[k][1]}</small></span>${cnt[k]?`<em>${cnt[k]}</em>`:''}</button>`;}).join('');
+  const g=d.google||{};
+  const qa=[['＋','Add to the calendar',"cvEdit()"],['📱','Put it on my phone','dyOpen()'],g.canSignIn&&!g.on?['G','Show my Google Calendar','cvGoogle()']:null,
+    ['⚠','Only what needs a look','CV.onlyWarn=!CV.onlyWarn;cvRender()'],['↺','Show every color','CV.off.clear();try{localStorage.setItem(\'cv-off\',\'[]\')}catch(e){};cvRender()']].filter(Boolean);
+  return `<section class="cx-box"><h2>What the colors mean</h2>${rows}</section>
+    <section class="cx-box"><h2>Quick actions</h2>${qa.map(([i,t,go])=>`<button class="cx-qa" onclick="${go}"><span>${i}</span>${t}</button>`).join('')}</section>`;
+}
 function cvChip(i,day){
   const k=cvKind(i);
   const cont=i.allDay&&i.start<day;
   const tm=!i.allDay?`<b>${cvTime(i.start)}</b>`:'';
   const drag=i.edit&&!cvPhone()?` draggable="true" ondragstart="cvDrag(event,'${i.key}')"`:'';
-  return `<button class="cv-i cv-t-${k}${i.done?' done':''}${cvAlert(i)?' alert':''}${i.type==='google'?' g':''}" onclick="event.stopPropagation();cvOpen('${i.key}')"${drag} title="${uxEsc(i.title+(i.sub?' · '+i.sub:''))}">${tm}<span class="t">${cont?'↳ ':''}${uxEsc(i.title)}</span></button>`;
+  return `<button class="cv-i cv-t-${k}${i.done?' done':''}${cvAlert(i)?' alert':''}${i.type==='google'?' g':''}" onclick="event.stopPropagation();cvOpen('${i.key}')"${drag} title="${uxEsc(i.title+(i.sub?' · '+i.sub:''))}">${cvIc(k)}${tm}<span class="t">${cont?'↳ ':''}${uxEsc(i.title)}</span></button>`;
 }
 function cvRender(){
   const d=CV.data;if(!d)return;
   const s=cvSpan();
-  document.getElementById('cv-label').textContent=cvLabel();
+  document.getElementById('cv-label').innerHTML=cvIc('google','cx-lic')+'<span>'+uxEsc(cvLabel())+'</span>';
   document.querySelectorAll('#cv-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===CV.view));
   // who
   const w=document.getElementById('cv-whowrap');
@@ -2696,12 +2820,14 @@ function cvRender(){
   const cvPeople=crCan('see_all')?CR.team.filter(m=>!CR.me||m.id!==CR.me.userId):crSees();
   if(cvPeople.length){
     w.innerHTML=`<select class="cred-input cv-who" aria-label="Whose calendar" onchange="CV.who=this.value;CV.data=null;cvLoad()"><option value="me"${CV.who==='me'?' selected':''}>My calendar</option><option value="all"${CV.who==='all'?' selected':''}>${crCan('see_all')?'Everyone':'Everyone I can see'}</option>${cvPeople.map(m=>`<option value="${m.id}"${CV.who===m.id?' selected':''}>${uxEsc(m.name||m.email)} · ${uxEsc(m.role_label||'')}</option>`).join('')}</select>`;
-  }else w.innerHTML='';
+  }else w.innerHTML='<span class="cx-mine">'+cvIc('google')+'My Calendar</span>';
   // filters, with counts for what's in view
   const cnt={};for(const i of d.items)cnt[i.type]=(cnt[i.type]||0)+1;
   const alerts=d.items.filter(cvAlert).length;
-  const chips=Object.entries(d.types).filter(([t])=>cnt[t]||CV.off.has(t)).map(([t,l])=>`<button class="cv-chip${CV.off.has(t)?' off':''}" onclick="cvToggle('${t}')" aria-pressed="${!CV.off.has(t)}"><i class="cv-t-${t}"></i>${uxEsc(l)} <b style="font-weight:600;color:var(--ink3)">${cnt[t]||0}</b></button>`).join('');
-  document.getElementById('cv-chips').innerHTML=(alerts?`<button class="cv-chip warn${CV.onlyWarn?' on':''}" onclick="CV.onlyWarn=!CV.onlyWarn;cvRender()">⚠ ${alerts} need${alerts===1?'s':''} a look</button>`:'')+chips;
+  const chips=Object.entries(d.types).filter(([t])=>cnt[t]||CV.off.has(t)).map(([t,l])=>`<button class="cv-chip cv-t-${t}${CV.off.has(t)?' off':''}" onclick="cvToggle('${t}')" aria-pressed="${!CV.off.has(t)}">${cvIc(t)}${uxEsc(l)} <b>${cnt[t]||0}</b></button>`).join('');
+  document.getElementById('cv-chips').innerHTML=(alerts?`<button class="cv-chip warn${CV.onlyWarn?' on':''}" onclick="CV.onlyWarn=!CV.onlyWarn;cvRender()">${cvIc('alert')}${alerts} Need${alerts===1?'s':''} a Look</button>`:'')+chips;
+  document.getElementById('cx-side').innerHTML=cvSide(d);
+  {const co=document.getElementById('cx-co');if(co)co.textContent=dbCompany();}
   // Google
   const g=d.google||{},ge=document.getElementById('cv-google');
   ge.innerHTML=d.googleError?`<span style="color:var(--amber)">Google Calendar: ${uxEsc(d.googleError)}</span>${g.canSignIn?' <button class="btn-xs" onclick="cvGoogle()">Switch it on again</button>':''}`
