@@ -145,7 +145,8 @@ router.use('/api/crm', requireAuth, async (req, res, next) => {
     if (req.adminView && req.viewPerson) {
       // "See as Maria": exactly her, with her permissions; read only unless opened with full access.
       if (!me || me.tenant_id !== req.tenantId || me.app === 'marketing' || !(await isPlatformAdmin(req.adminUserId))) return res.status(401).json({ error: { message: 'Not logged in.' } });
-      me = { ...me, disabled_at: null, viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly };
+      // Seeing as a role (not one named person): every project, so nothing is missing from what the role can do.
+      me = { ...me, disabled_at: null, viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly, allProjects: !!req.session.viewRole };
     } else if (req.lookAs) {
       // "See as" by the company's own owner or admin: still theirs to look at, in their company.
       const by = await team.getUser(req.lookBy);
@@ -156,12 +157,12 @@ router.use('/api/crm', requireAuth, async (req, res, next) => {
         if (!me || me.tenant_id !== req.tenantId || !canLookAt(by, me.role)) { await stopLooking(req); return res.status(403).json({ error: { message: 'You can’t see the CRM as that person.' } }); }
         me = { ...me, disabled_at: null, viewOnly: true };
       } else {
-        me = { ...by, role: team.ROLES.includes(req.lookRole) && canLookAt(by, req.lookRole) ? req.lookRole : 'member', permissions: null, viewOnly: true };
+        me = { ...by, role: team.ROLES.includes(req.lookRole) && canLookAt(by, req.lookRole) ? req.lookRole : 'member', permissions: null, viewOnly: true, allProjects: true };
       }
     } else if (req.adminView) {
       if (!me || !(await isPlatformAdmin(req.adminUserId))) return res.status(401).json({ error: { message: 'Not logged in.' } });
       // "See as": the role they picked (owner unless they picked another), with that role's usual permissions.
-      me = { ...me, tenant_id: req.tenantId, role: team.ROLES.includes(req.viewRole) ? req.viewRole : 'owner', permissions: null, app: 'crm', disabled_at: null, name: 'Eagle I admin', viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly };
+      me = { ...me, tenant_id: req.tenantId, role: team.ROLES.includes(req.viewRole) ? req.viewRole : 'owner', permissions: null, app: 'crm', disabled_at: null, name: 'Eagle I admin', viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly, allProjects: true };
     }
     // A removed team member's old session stops working at once, and a marketing login never opens the CRM.
     if (!me || me.tenant_id !== req.tenantId || me.app === 'marketing') return res.status(401).json({ error: { message: 'Not logged in.' } });

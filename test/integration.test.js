@@ -2772,6 +2772,14 @@ describe('the Eagle I admin: every CRM company, view only', () => {
     const sup = await (await a.get('/api/crm/me')).json();
     assert.equal(sup.role, 'superintendent'); assert.equal(sup.perms.money, false); assert.equal(sup.canManage, false); assert.match(sup.roleLabel, /as superintendent \(view only\)/);
     assert.equal((await a.get('/api/crm/invoices')).status, 403, 'a superintendent doesn’t see money');
+    // The project manager role shows every job; that PM as a person shows only their own.
+    const pia = (await pool.query(`INSERT INTO users (tenant_id, email, password_hash, name, role, app) VALUES ($1, $2, 'x', 'Pia Planner', 'project_manager', 'crm') RETURNING id`, [co.tenantId, uniqueEmail('pia')])).rows[0];
+    assert.equal((await a.post('/api/admin/view-as/role', { role: 'project_manager' })).status, 200);
+    assert.ok((await (await a.get('/api/crm/pipeline')).json()).deals.some(d => d.id === deal.id), 'the role sees every project');
+    assert.equal((await a.get(`/api/crm/deals/${deal.id}`)).status, 200);
+    assert.equal((await a.post('/api/admin/view-as/role', { role: 'user:' + pia.id })).status, 200);
+    assert.ok(!(await (await a.get('/api/crm/pipeline')).json()).deals.some(d => d.id === deal.id), 'the person sees only theirs');
+    await pool.query(`UPDATE users SET disabled_at = now() WHERE id = $1`, [pia.id]); // out of the way of the people below
     await a.post('/api/admin/view-as/role', { role: 'owner' });
     // See as a person on the team: exactly what they see, always view only.
     const sam = (await pool.query(`INSERT INTO users (tenant_id, email, password_hash, name, role, app) VALUES ($1, $2, 'x', 'Sam Seller', 'sales', 'crm') RETURNING id`, [co.tenantId, uniqueEmail('sam')])).rows[0];
