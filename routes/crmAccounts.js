@@ -113,8 +113,9 @@ router.post('/api/crm-auth/signup', lim('signup', 10, FIFTEEN), wrap('Couldn’t
 const redirectUri = (req) => process.env.GOOGLE_CRM_REDIRECT_URI || `${baseUrlOf(req)}/api/crm/google/oauth/callback`;
 router.post('/api/crm-auth/google/start', lim('google', 30, FIFTEEN), wrap('Couldn’t start Google sign-in', async (req, res) => {
   const b = req.body || {};
-  if (b.type !== 'signin' && !b.acceptedTerms) return res.status(400).json({ error: { message: 'Tick the box to agree to the Terms of Service and Privacy Policy.' } });
-  res.json({ url: await acc.googleStart({ type: b.type, companyName: b.companyName, code: b.code, businessName: b.businessName, trade: b.trade, phone: b.phone, redirectUri: redirectUri(req) }) });
+  // Accepting an invitation agrees to the terms the same way the password form does.
+  if (b.type !== 'signin' && b.type !== 'invite' && !b.acceptedTerms) return res.status(400).json({ error: { message: 'Tick the box to agree to the Terms of Service and Privacy Policy.' } });
+  res.json({ url: await acc.googleStart({ type: b.type, companyName: b.companyName, code: b.type === 'invite' ? b.token : b.code, businessName: b.businessName, trade: b.trade, phone: b.phone, redirectUri: redirectUri(req) }) });
 }));
 // Mounted ahead of the CRM's sign-in check (routes/crm.js): a sign-up has no session yet.
 async function googleCallback(req, res, next) {

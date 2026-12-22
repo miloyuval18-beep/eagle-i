@@ -35,6 +35,13 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,78,121,.12)}
 .forgot{display:inline-block;margin-top:10px;font-size:17px}
 .foot{font-size:16px;color:var(--ink3);text-align:center;margin-top:18px}
 .foot a{color:var(--ink2)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:13px;border:1.5px solid var(--bdr2);border-radius:8px;background:var(--card);color:var(--ink);font-family:var(--f);font-size:18.5px;font-weight:800;cursor:pointer}
+.gbtn:hover{background:var(--soft);border-color:var(--accent)}
+.gbtn:disabled{opacity:.5;cursor:not-allowed}
+.gbtn svg{width:22px;height:22px;flex:0 0 auto}
+.ghint{font-size:16.5px;color:var(--ink3);margin-top:10px;text-align:center}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0 0;color:var(--ink3);font-size:16px}
+.or:before,.or:after{content:'';flex:1;border-top:1px solid var(--bdr)}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="/eaglei-theme.css">
@@ -45,6 +52,12 @@ input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,78,121,.12)}
 <main class="card">
   <div class="brand">Eagle I <span>CRM</span></div>
   <div class="tag" id="tag">Loading your invitation…</div>
+  <div id="g-join" hidden>
+    <button type="button" class="gbtn" id="g-btn" onclick="google()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
+    <div class="ghint" id="g-hint"></div>
+    <div class="err" id="g-err" role="alert"></div>
+    <div class="or" id="g-or">or make a password</div>
+  </div>
   <form id="form-join" onsubmit="join(event)" hidden>
     <label for="j-email">Email</label><input id="j-email" type="email" disabled>
     <label for="j-name">Your name</label><input id="j-name" autocomplete="name" required>
@@ -65,9 +78,27 @@ const token=new URLSearchParams(location.search).get('token')||'';
     tag.textContent='You’ve been invited to join '+d.companyName+'.';
     document.getElementById('j-email').value=d.email;
     if(d.name)document.getElementById('j-name').value=d.name;
-    document.getElementById('form-join').hidden=false;
+    document.getElementById('g-join').hidden=false;
+    if(d.googleOnly){
+      // This company joins only with Google, which also connects the work email.
+      document.getElementById('g-or').hidden=true;
+      document.getElementById('g-hint').textContent='Pick '+d.email+'. '+d.companyName+' uses Google to sign in, and it also connects your work email, so your emails with clients and subs land on the right job.';
+    }else{
+      document.getElementById('g-hint').textContent='Pick '+d.email+'.';
+      document.getElementById('form-join').hidden=false;
+    }
   }catch(e){tag.textContent=e.message;}
 })();
+async function google(){
+  const b=document.getElementById('g-btn'),err=document.getElementById('g-err');
+  b.disabled=true;err.textContent='';
+  try{
+    const r=await fetch('/api/crm-auth/google/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'invite',token})});
+    const d=await r.json();
+    if(!r.ok)throw new Error((d.error&&d.error.message)||'Something went wrong. Please try again.');
+    location.href=d.url;
+  }catch(x){err.textContent=x.message;b.disabled=false;}
+}
 async function join(e){
   e.preventDefault();const b=document.getElementById('j-btn'),err=document.getElementById('j-err');
   b.disabled=true;err.textContent='';

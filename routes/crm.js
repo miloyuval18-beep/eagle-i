@@ -98,7 +98,7 @@ router.get('/api/crm/join', async (req, res) => {
   try {
     const info = await team.inviteInfo(String(req.query.token || ''));
     if (!info) return res.status(404).json({ error: { message: 'This invitation link is invalid, already used, or has expired. Ask for a new one.' } });
-    res.json({ email: info.email, name: info.name, companyName: info.company_name });
+    res.json({ email: info.email, name: info.name, companyName: info.company_name, googleOnly: !!info.google_only });
   } catch (err) { fail(res, err, 'Failed to load the invitation'); }
 });
 
