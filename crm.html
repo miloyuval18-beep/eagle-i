@@ -1271,7 +1271,8 @@ body:not(.pm) .pm-only{display:none!important}
 body.pm .cr-tab[data-view=pipeline]{display:none}
 /* PMs see only what they need: their jobs, what's waiting for their OK, their tasks and email. No Money tab, no
    tools grid, no second daily check-in (the daily update is theirs), no setup list or FYI emails. */
-body.pm .cr-tab[data-view=estimates],body.pm #ck-banner,body.pm #hm-tools-h,body.pm #hm-tools-p,body.pm #hm-box,body.pm #hm-rest,body.pm #cl-box,body.pm #lp-today{display:none!important}
+body.pm .cr-tab[data-view=estimates],body.pm #ck-banner,body.pm #cl-box,body.pm #lp-today{display:none!important}
+.nd-back{margin:4px 0 10px;font-size:17px;min-height:44px;padding:8px 16px}
 body.pm .cr-tab[data-view=home]{order:1}body.pm .cr-tab[data-view=jobs]{order:2}body.pm .cr-tab[data-view=calendar]{order:3}body.pm .cr-tab[data-view=ask]{order:4}body.pm .cr-tab[data-view=estimates]{order:5}
 /* The Ask page: a chat app (ChatGPT / Claude style), for everyone. */
 html body .ask-host{max-width:none}
@@ -1425,6 +1426,124 @@ body.on-home .ai-fab{display:none}
 .db-stt b{display:flex;align-items:center;gap:8px;font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;font-weight:700;color:#f6ecd4}
 .db-stt b .db-i{width:26px;height:26px;flex-basis:26px}
 .db-vb{display:flex;align-items:center;gap:22px;padding:18px 22px}
+/* ---------- Home: the dashboard, laid out like the design picture ---------- */
+@media (min-width:1200px){body.on-home .wrap{max-width:1536px}}
+body.on-home #view-home>.sh{display:none}
+.dx{--g:#e2b85e;--g2:#f6dc98;--gl:rgba(236,184,84,.55);--serif:'Cormorant Garamond',Georgia,serif;position:relative;display:grid;gap:22px;margin:-6px 0 18px;color:#f4e9cf}
+.dx button,.dx label{font:inherit;color:inherit;text-align:left;cursor:pointer;white-space:normal;-webkit-tap-highlight-color:transparent}
+.dx-i{width:52px;height:52px;flex:0 0 52px;fill:none;stroke:var(--g);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(236,184,84,.45))}
+.dx-chev{width:26px;height:26px;flex:0 0 26px;fill:none;stroke:var(--g2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-left:auto;filter:drop-shadow(0 0 4px rgba(236,184,84,.5))}
+/* gold frame with a soft glow, like the picture */
+.dx-t,.dx-p,.dx-g,.dx-box,.dx-up{position:relative;border:1.6px solid #c99b45;border-radius:16px;background:linear-gradient(180deg,#1a150e 0%,#0c0a07 100%);
+  box-shadow:0 0 0 1px rgba(255,214,130,.08) inset,0 0 18px rgba(232,170,60,.32),0 0 3px rgba(255,210,120,.6);transition:transform .12s,box-shadow .12s}
+.dx-t:hover,.dx-p:hover,.dx-g:hover,.dx-st:hover,.dx-upz:hover .dx-upb{box-shadow:0 0 0 1px rgba(255,214,130,.18) inset,0 0 26px rgba(240,180,70,.55),0 0 4px rgba(255,220,140,.8)}
+.dx-t:active,.dx-p:active,.dx-g:active{transform:scale(.985)}
+.dx :focus-visible{outline:3px solid #ffe3a0;outline-offset:3px}
+/* the photo and the company's name */
+.dx-hero{position:relative;height:300px;margin:0 -10px -128px;border-radius:0 0 18px 18px;overflow:hidden;
+  background:linear-gradient(90deg,#060504 0%,#060504 30%,rgba(6,5,4,.75) 46%,rgba(6,5,4,.1) 66%,rgba(6,5,4,0) 100%),linear-gradient(0deg,#060504 0%,rgba(6,5,4,0) 42%),url('/dash/hero.jpg') right 12% / auto 118% no-repeat,#060504}
+.dx-hero:after{content:'';position:absolute;left:3%;right:42%;bottom:132px;height:2px;background:linear-gradient(90deg,rgba(255,200,100,0),#f2c56c 30%,#ffe2a0 50%,#f2c56c 70%,rgba(255,200,100,0));box-shadow:0 0 12px 2px rgba(245,190,90,.6)}
+.dx-hl{position:absolute;left:4.4%;top:44px;padding-left:38px;border-left:3px solid var(--g);box-shadow:-8px 0 14px -10px rgba(240,190,90,.9)}
+.dx-co{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.005em;background:linear-gradient(180deg,#fffaf0 0%,#f6e2b4 50%,#d7ac5c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(240,195,110,.35))}
+.dx-role{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(22px,2.4vw,36px);color:#f0c870;margin-top:8px;text-shadow:0 0 14px rgba(240,190,90,.45)}
+/* row 1: four tiles, Ask Eagle I in the middle */
+.dx-r1{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr 230px 1fr 1fr;gap:18px;align-items:center}
+.dx-t{display:flex;align-items:center;gap:12px;min-height:112px;padding:14px 10px 14px 16px}.dx-t>.dx-i,.dx-t .dx-ib{width:46px;height:46px;flex:0 0 46px}.dx-t .dx-ib .dx-i{width:46px;height:46px}
+.dx-tt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.dx-tt b{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.05;color:#f7ead0;letter-spacing:.005em}
+.dx-sub{font-size:15.5px;color:#e6dac0;line-height:1.3}
+.dx-pill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-style:normal;font-weight:700;font-size:16px;line-height:1;padding:7px 16px;border-radius:999px;background:rgba(226,184,94,.16);border:1px solid rgba(226,184,94,.55);color:#ffe7ae}
+.dx-pill.bad{background:linear-gradient(180deg,#e0302a,#b3161a);border-color:#ff7b6e;color:#fff;box-shadow:0 0 10px rgba(255,60,50,.45)}
+.dx-pill.ok{background:linear-gradient(180deg,#2fae4e,#13782e);border-color:#7ee49a;color:#fff;box-shadow:0 0 10px rgba(60,220,110,.4)}
+.dx-dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;font-weight:900;font-size:15px}
+.dx-pill.ok .dx-dot{color:#13782e}.dx-pill.bad .dx-dot{color:#c3161a}
+.dx-red{background:linear-gradient(180deg,#6b1414 0%,#3c0a0a 60%,#2a0707 100%);border-color:#d9a246}
+.dx-ib{position:relative;flex:0 0 52px}
+.dx-bell{position:absolute;right:-12px;top:-14px;width:30px;height:30px;border-radius:50%;background:#d8261f;display:grid;place-items:center;box-shadow:0 0 10px rgba(255,60,50,.7);border:1.5px solid #ff9b8f}
+.dx-bell .dx-i{width:18px;height:18px;flex:0 0 18px;stroke:#fff;filter:none;stroke-width:2.2}
+/* Ask Eagle I: the glowing ring */
+.dx-ask{position:relative;justify-self:center;width:240px;height:240px;margin:-64px 0 -64px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center!important;z-index:3}
+.dx-ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#1c140a 0%,#0d0a06 58%,rgba(13,10,6,.95) 66%,rgba(13,10,6,0) 70%);
+  box-shadow:0 0 0 3px #f0c060,0 0 0 7px rgba(240,192,96,.22),0 0 28px 6px rgba(245,180,60,.75),0 0 70px 14px rgba(240,160,40,.35),inset 0 0 34px rgba(250,190,80,.45)}
+.dx-ring:after{content:'';position:absolute;inset:14px;border-radius:50%;border:1.5px solid rgba(250,205,120,.6);box-shadow:0 0 12px rgba(250,200,110,.5)}
+.dx-ask:hover .dx-ring{box-shadow:0 0 0 3px #ffd77c,0 0 0 8px rgba(255,210,120,.3),0 0 36px 10px rgba(255,190,70,.9),0 0 80px 18px rgba(240,160,40,.45),inset 0 0 40px rgba(255,200,90,.55)}
+.dx-mic{position:relative;width:62px;height:62px;fill:none;stroke:#f6c95f;stroke-width:1.7;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(250,190,70,.9))}
+.dx-mic rect{fill:rgba(246,201,95,.25)}
+.dx-ask b{position:relative;font-family:var(--serif);font-weight:600;font-size:30px;color:#fff3da;margin-top:4px;text-shadow:0 0 10px rgba(255,210,130,.45)}
+.dx-ask>span:not(.dx-ring):not(.dx-wave){position:relative;font-size:14.5px;color:#f1e4c6;margin-top:2px}
+.dx-wave{position:absolute;top:88px;height:44px;width:46px;display:flex;align-items:center;gap:2px}
+.dx-wave.l{left:30px}.dx-wave.r{right:30px;flex-direction:row-reverse}
+.dx-wave i{flex:1;height:var(--h);background:linear-gradient(180deg,#ffe29a,#d99a30);border-radius:2px;opacity:.9;box-shadow:0 0 4px rgba(250,190,70,.7)}
+/* row 2: the photo tools */
+.dx-r2{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:18px}
+.dx-p{display:flex;flex-direction:column;padding:0;overflow:hidden;min-height:178px}
+.dx-pi{display:block;height:100px;background-size:cover;background-position:center 40%;position:relative}
+.dx-pi:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(14,11,7,.95) 100%)}
+.dx-pb{display:flex;align-items:center;gap:10px;padding:10px 10px 14px 14px;flex:1;margin-top:-4px}
+.dx-pb .dx-i{width:40px;height:40px;flex:0 0 40px}
+.dx-pb b{flex:1;min-width:0;font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.05;color:#f7ead0}
+/* row 3 */
+.dx-r3{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.9fr) minmax(0,.98fr);gap:18px;align-items:stretch}
+.dx-g{display:flex;align-items:stretch;padding:0;overflow:hidden;min-height:206px}
+.dx-gi{flex:0 0 40%;background-size:cover;background-position:center;position:relative}
+.dx-gi:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,10,7,0) 55%,#100d09 100%)}
+.dx-gt{display:flex;align-items:flex-start;gap:12px;padding:30px 4px 24px 6px;flex:1;min-width:0}.dx-gt>span{flex:1;min-width:0}
+.dx-gt .dx-big{width:50px;height:50px;flex:0 0 50px;stroke-width:1.8}
+.dx-gt b{display:block;font-family:var(--serif);font-weight:600;font-size:29px;line-height:1.1;color:#f7ead0}
+.dx-gt .dx-sub{display:block;margin-top:10px;font-size:16px}
+.dx-g>.dx-chev{align-self:flex-end;margin:0 16px 22px 0}
+.dx-box{padding:14px 16px}
+.dx-prio h2{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-family:var(--serif);font-weight:600;font-size:30px;color:#f7ead0}
+.dx-prio h2 .dx-i{width:36px;height:36px;flex:0 0 36px}
+.dx-pr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin-top:8px;padding:5px 10px 5px 14px;border-radius:12px;border:1.4px solid rgba(226,184,94,.6);background:linear-gradient(180deg,#17120c,#0d0a07);box-shadow:0 0 8px rgba(232,170,60,.18)}
+.dx-pr .dx-i{width:30px;height:30px;flex:0 0 30px;stroke:#f2c24e}
+.dx-pr b{font-family:var(--serif);font-weight:600;font-size:21px;color:#f7ead0;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dx-pr em{margin-left:auto;font-style:normal;font-weight:800;font-size:17px;min-width:32px;height:32px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:linear-gradient(180deg,#ffd76a,#e0a92a);color:#2a1d05;box-shadow:0 0 8px rgba(250,200,80,.6)}
+.dx-pr .dx-chev{margin-left:6px;width:22px;height:22px;flex-basis:22px}
+.dx-pr.bad{background:linear-gradient(180deg,#7a1414,#470b0b);border-color:#ff6a5c;box-shadow:0 0 10px rgba(255,70,60,.4)}
+.dx-pr.bad .dx-i{stroke:#ff6a5c}
+.dx-pr.bad em{background:linear-gradient(180deg,#ff3b33,#c4141a);color:#fff;box-shadow:0 0 10px rgba(255,60,50,.7)}
+.dx-sts{display:grid;gap:14px}
+.dx-st{display:flex;align-items:center;gap:14px;padding:10px 40px 10px 10px;width:100%;min-height:96px}
+.dx-sti{flex:0 0 120px;align-self:stretch;min-height:76px;border-radius:10px;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.dx-stt{display:flex;flex-direction:column;gap:9px;min-width:0}
+.dx-stt b{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:27px;color:#f7ead0;line-height:1.05}
+.dx-stt b .dx-i{width:34px;height:34px;flex:0 0 34px}
+.dx-info{position:absolute;right:12px;top:10px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--g);color:var(--g2);font:italic 700 14px/21px Georgia,serif;text-align:center}
+/* bottom: business card or vendor list */
+.dx-up{padding:0}
+.dx-upz{display:flex;align-items:center;gap:30px;padding:18px 26px 18px 18px;border-radius:16px}
+.dx-upz.over{background:rgba(226,184,94,.1)}
+.dx-card{flex:0 0 250px;height:118px;background-size:cover;background-position:center;border-radius:10px;-webkit-mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%)}
+.dx-upt{flex:1;min-width:0;border-left:2px solid rgba(226,184,94,.75);padding-left:30px}
+.dx-upt b{display:block;font-family:var(--serif);font-weight:700;font-size:36px;line-height:1.1;color:#f8ecd2}
+.dx-upt span{display:block;font-size:19px;color:#e9dec4;margin-top:6px;max-width:640px}
+.dx-upb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:290px;padding:20px 30px;border-radius:14px;background:linear-gradient(180deg,#ffe08a 0%,#f2c24e 45%,#d99c22 100%);color:#24190a;font-weight:700;font-size:26px;box-shadow:0 0 18px rgba(245,190,70,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+.dx-upb svg{width:32px;height:32px;fill:none;stroke:#24190a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dx-up .dz-list{padding:0 18px}.dx-up .dz-list:not(:empty){padding-bottom:16px}
+/* middle-size screens */
+@media (max-width:1320px){.dx-tt b{font-size:23px}.dx-pr b{font-size:19px}.dx-gt b{font-size:25px}.dx-pb b{font-size:22px}.dx-t{gap:12px;padding-left:16px}.dx-i{width:44px;height:44px;flex-basis:44px}.dx-r1{grid-template-columns:1fr 1fr 220px 1fr 1fr}.dx-ask{width:220px;height:220px}.dx-wave{top:80px;width:40px}.dx-wave.l{left:26px}.dx-wave.r{right:26px}}
+@media (max-width:1100px){
+  .dx-hero{margin-bottom:-60px;height:250px}.dx-hero:after{display:none}
+  .dx-r1{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-ask{grid-column:1/-1;grid-row:1;margin:0 auto}
+  .dx-r2{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-r2 .dx-p:last-child:nth-child(odd){grid-column:1/-1}
+  .dx-r3{grid-template-columns:1fr}
+  .dx-upz{flex-wrap:wrap}.dx-upb{min-width:0;width:100%}
+}
+/* phones */
+@media (max-width:640px){
+  .dx{gap:16px}
+  .dx-hero{height:200px;margin:0 -12px -40px;background:linear-gradient(90deg,rgba(6,5,4,.92) 0%,rgba(6,5,4,.55) 60%,rgba(6,5,4,.2) 100%),linear-gradient(0deg,#060504 0%,rgba(6,5,4,0) 50%),url('/dash/hero.jpg') 72% center / cover no-repeat}
+  .dx-hl{left:18px;right:14px;top:26px;padding-left:14px}.dx-co{font-size:min(40px,10vw);line-height:1.05}.dx-role{font-size:21px}
+  .dx-ask{width:200px;height:200px}.dx-mic{width:48px;height:48px}.dx-ask b{font-size:25px}.dx-wave{top:72px;width:30px;height:34px}.dx-wave.l{left:20px}.dx-wave.r{right:20px}
+  .dx-r1{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.dx-r2{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-t,.dx-p,.dx-box{min-width:0}.dx-t{flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:14px}.dx-t>.dx-chev{position:absolute;right:10px;top:14px}
+  .dx-tt b{font-size:22px;overflow-wrap:anywhere}.dx-tt b br{display:none}.dx-pb b br{display:none}.dx-i{width:40px;height:40px;flex-basis:40px}
+  .dx-r2{gap:12px}.dx-p{min-height:0}.dx-pi{height:80px}.dx-pb{padding:8px 10px 12px 12px;gap:8px}.dx-pb .dx-i{width:34px;height:34px;flex-basis:34px}.dx-pb b{font-size:20px}.dx-pb .dx-chev{display:none}
+  .dx-g{min-height:0}.dx-gi{flex-basis:34%}.dx-gt{padding:16px 4px 16px 4px}.dx-gt .dx-big{width:38px;height:38px;flex-basis:38px}.dx-gt b{font-size:24px}
+  .dx-pr b{font-size:19px}.dx-prio h2{font-size:26px}
+  .dx-sti{flex-basis:84px}.dx-stt b{font-size:23px}.dx-pill{white-space:nowrap;font-size:15px;padding:6px 12px}
+  .dx-upz{flex-direction:column;align-items:stretch;gap:14px;padding:16px}.dx-card{flex:0 0 auto;width:100%;height:110px}.dx-upt{border-left:0;padding-left:0;text-align:center}.dx-upt b{font-size:28px}.dx-upt span{font-size:17px}.dx-upb{font-size:22px;padding:16px}
+}
 .dz{padding:18px 20px;margin-top:16px}
 .ap{border:1.5px solid rgba(232,201,131,.7);border-radius:18px;padding:14px 16px;margin:0 0 14px;background:linear-gradient(180deg,rgba(212,175,97,.09),rgba(212,175,97,.02));box-shadow:0 0 26px -12px rgba(212,175,97,.7)}
 .ap-item .ap-text{white-space:pre-wrap;font-size:17px;line-height:1.5;margin-top:6px;color:var(--ink2,#cfc5ae);overflow-wrap:anywhere}
@@ -1653,13 +1772,14 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   </section>
   <section class="view" id="view-checkin"><div id="ck-box"><div class="pl-empty">Loading…</div></div></section>
   <section class="view" id="view-home">
-    <div class="sh"><div><div class="st" id="hm-hi">Welcome</div><div class="ss" id="hm-sub">Everything that matters today, in one place.</div></div></div>
-    <div id="hm-hero"></div>
-    <!-- The jobs: the first thing on the page (the overhaul is what Eagle I is for) -->
-    <div id="jbd-box"></div>
-    <!-- Today: what needs a person, first thing on the page -->
+    <div class="sh"><div><div class="st" id="hm-hi">Welcome</div><div class="ss" id="hm-sub"></div></div></div>
+    <!-- Home is only the dashboard. Jobs' lights are on Jobs; Today is My Priorities. -->
+    <div id="hm-box"><div class="pl-empty">Loading…</div></div>
+  </section>
+  <section class="view" id="view-needs">
+    <button type="button" class="btn-xs nd-back" onclick="crView('home')">‹ Back to Home</button>
+    <div class="sh"><div><div class="st">My Priorities</div><div class="ss" id="nd-sub">What needs you, most important first.</div></div></div>
     <div id="hm-today">
-    <h2 class="hm-today-h">Today</h2>
     <p class="hm-explain">What needs you today, most important first. When you finish one, tap <b>✓ Done</b> and it goes away. Not now? Tap <b>Later</b> and it comes back tomorrow.</p>
     <div id="ap-box"></div>
     <div id="ck-banner"></div>
@@ -1676,9 +1796,6 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
     <div class="pl-list" id="td-tasks"></div>
     <div id="cl-box"></div>
     </div>
-    <h2 class="hm-today-h" id="hm-tools-h" hidden>Tools</h2>
-    <p class="hm-explain" id="hm-tools-p" hidden>Shortcuts to everything else. You don’t need these every day; tap one when you do.</p>
-    <div id="hm-box"><div class="pl-empty">Loading…</div></div>
     <div id="hm-rest"></div>
   </section>
   <section class="view" id="view-sops">
@@ -1734,6 +1851,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   <section class="view" id="view-jobs">
     <nav class="cr-subnav" id="sn-jobs" aria-label="Sections"></nav>
     <div class="sh"><div><div class="st">Jobs</div><div class="ss">Every signed job: where it stands, what's next, and what's waiting on the homeowner. A signed contract gets its schedule laid out on its own.</div></div></div>
+    <div id="jbd-box"></div>
     <div id="jb-subbar"></div>
     <div class="pl-list" id="jb-list"><div class="pl-empty">Loading…</div></div>
     <div class="pl-h">Subs &amp; vendors</div>
@@ -2015,7 +2133,7 @@ async function crRefreshMe(force){
   const sig=(m)=>JSON.stringify([m.role,m.perms]);
   if(sig(me)===sig(CR.me))return;
   const was=CR.me.roleLabel;CR.me={...CR.me,...me};crApplyMe();
-  if(CR.view==='estimates'&&!crCan('money')&&!crCan('estimates'))crView('needs');else crView(CR.view);
+  if(CR.view==='estimates'&&!crCan('money')&&!crCan('estimates'))crView('home');else crView(CR.view);
   showNotif('Your access was updated',was!==me.roleLabel?'You’re now '+(/^[aeiou]/i.test(me.roleLabel)?'an ':'a ')+me.roleLabel.toLowerCase()+'.':'The owner or an admin changed what you can do.');
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)crRefreshMe();});
@@ -2062,6 +2180,7 @@ const CR_GUIDES={
     ['Add your own','“＋ Add” is for anything else, like an inspection or a meeting. “Add to my phone” puts this calendar on your phone’s own calendar.'],
     ['Other people’s calendars','Use the menu next to the views to see someone else’s calendar: the people you report to, and the people who report to you.','#cv-whowrap',()=>crCanManage()||crSees().length>0]]},
   jobs:{icon:'🛠',steps:[
+    ['Your jobs, with a light','Every job that’s running: green all good, yellow needs attention, red urgent. Tap a job to see why: the schedule, daily updates, change orders, issues and the client.','#jbd-box .jbd',()=>!!document.querySelector('#jbd-box .jbd')],
     ['Your jobs underway','Every signed job, where it stands, and what’s next.','#jb-list'],
     ['Open a job','Tap a job for its schedule, daily logs and photos, change orders, selections and purchase orders.'],
     ['Your subs and suppliers','Below the jobs is your list of subs and suppliers. Tap “🔗 Their page” to send a sub their private page with their dates and plans.'],
@@ -2143,18 +2262,22 @@ const CR_GUIDES={
   mycal:{icon:'📱',steps:[['Your calendar on your phone','Add Eagle I to your phone’s calendar so your visits and job dates are there. The link is private to you: don’t share it.']]},
   activity:{icon:'📋',steps:[['Who changed what','Every change to the team, deletes, imports and settings, newest first. Pick a person to see only theirs.']]},
   home:{icon:'🏠',steps:[
-    ['Your jobs come first','Every job that’s running, with a light: green all good, yellow needs attention, red urgent. Tap a job to see why: the schedule, daily updates, change orders, issues and the client.','#jbd-box .jbd',()=>!!document.querySelector('#jbd-box .jbd')],
-    ['Then today','Under “Today” is what needs you, most important first. Work down the list; when it’s empty, you’re done for the day.','#hm-today'],
+    ['Your dashboard','Everything starts here. Each box opens what it says. Your jobs with their lights are on Jobs; the list of what needs you is under My Priorities.','.dx'],
+    ['Ask Eagle I','Tap the gold circle to ask anything or talk out loud: “What’s late on Stogner?”, “Write the update for the Thomas job.”','.dx-ask'],
+    ['My Priorities','How many things need you: urgent, needs attention, and follow-ups. Tap a line to open your list and work down it.','.dx-prio'],
+    ['Today on the job','Green means today’s job photos or site report are in. Red means they aren’t yet. Tap to add them.','.dx-sts'],
+    ['Tools for one project','Send plans for quotes, take quantities off a plan, a scope of work, a design picture or a site visit report. Each one asks which project first.','.dx-r2'],
+    ['Upload a business card or vendor list','Tap “Upload Here” or drag a file onto the box. A business card or a list of subs goes into your sub list. Any other file works too: a receipt, plans, a permit or a contract goes into the right project.','.dx-up'],
+    ['Everything else','The bar at the bottom has Customers, Calendar, Jobs, Ask and Money. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
+    ['Everything else','The bar at the bottom has Jobs, Calendar, Ask and Money. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
+  needs:{icon:'📋',steps:[
+    ['My Priorities','What needs you, most important first. When you finish one, tap ✓ Done and it goes away. Not now? Tap Later and it comes back tomorrow.','#hm-today'],
     ['Waiting for your approval','Eagle I does the work for you: emails to customers, subs and vendors, and more. Nothing goes out until you approve it. Tap ✓ Approve, ✎ Edit to change it first, or ✕ Reject. If you don’t answer, you get a reminder, then your backup is told. Every decision is in the Approval log.','#ap-box .ap',()=>!!document.querySelector('#ap-box .ap')],
     ['Needs you','What Eagle I flagged for you. The gold button opens it. Tap ✓ Done when it’s taken care of, or Later to see it again tomorrow. Tapped by mistake? Undo. If the same thing comes up more than once, it’s shown once.','#pl-needs'],
     ['Your email','📬 Email has three tabs: emails waiting for your answer, people who haven’t answered you (Eagle I can write the follow-up), and ones that aren’t late yet. Tap a tab to see its list.'],
     ['Maybe needs you','Emails Eagle I wasn’t sure about. It doesn’t flag them or send reminders. Tap “Yes, it needs me” and it moves to Needs you, or “No, nothing needed” and it’s cleared.','#mb-today .mb-item',()=>!!document.querySelector('#mb-today .mb-item')],
     ['Your tasks','Type a task in the box and tap Add. Tap ✓ Done when it’s finished, or Remove if it’s not needed. Either way it leaves the list; Undo brings it back.','#td-new'],
-    ['Tools','Below Today are shortcuts: your leads, projects, Ask Eagle I, draws, orders, quotes and more. Each one opens what it says. Tools for one project ask which project first.','#hm-box'],
-    ['Drop any file','Drag a file onto the “Drop any file here” box, or tap “Choose a file”. Eagle I works out what it is, puts it in the right project and fills in what it says: a receipt’s cost, a permit’s number and dates, a sub’s insurance date, new vendors from a business card. Wrong? Tap “Wrong? Change it”, or Undo.','#dz-zone'],
-    ['Reminders and updates','Further down: the next few days (site visits, tasks, job phases, orders, permits), and what happened lately on your projects.'],
-    ['Everything else','The bar at the bottom has Customers, Calendar, Jobs, Ask and Money. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
-    ['Everything else','The bar at the bottom has Jobs, Calendar, Ask and Money. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
+    ['Reminders and updates','At the bottom: the next few days (site visits, tasks, job phases, orders, permits), and what happened lately on your projects.','#hm-rest']]},
   sops:{icon:'📋',steps:[
     ['How every job is done','An SOP is a step-by-step guide to doing a job the same way every time. Pick a kind of work, or Company SOPs for rules that apply to every job.'],
     ['Ask for any SOP','Inside a kind of work, say in plain words what it should cover, pick what kind it is (a full project, one trade’s scope for a vendor, a crew checklist…) and tap “✦ Write the SOP”. It takes about a minute.'],
@@ -2294,11 +2417,10 @@ function crSubnav(v){
 }
 // Screens that live inside another tab: Today is part of Home, SOPs part of Jobs, and the
 // three reports screens share one place in the Account menu.
-const CR_TAB_OF={sops:'jobs',ids:'jobs',refs:'reports',growth:'reports',emails:'reports'};
+const CR_TAB_OF={needs:'home',sops:'jobs',ids:'jobs',refs:'reports',growth:'reports',emails:'reports'};
 function crView(v){
-  // Today is the middle of Home now: old links and buttons still land there.
-  let toToday=false;if(v==='needs'){v='home';toToday=true;}
-  if(v==='approvals'){v='home';AP.scroll=true;}
+  // My Priorities (Today) is its own screen, opened from Home's My Priorities box.
+  if(v==='approvals'){v='needs';AP.scroll=true;}
   // Screens that only the owner and admins can change: anyone else lands on Home instead of a form that can't save.
   {const need={company:'settings',auto:'settings',setup:'settings',billing:'billing',reports:'reports'}[v];if(need&&CR.me&&!crCan(need)){showNotif('That’s for the owner and admins','Ask them if something there needs changing.');v='home';}}
   if(CR.vDirty&&CR.vDirty!==v&&CR.view===CR.vDirty&&!confirm('You typed something on this screen that isn’t saved yet. Leave without saving?'))return;
@@ -2315,7 +2437,8 @@ function crView(v){
   document.body.classList.toggle('on-ask',v==='ask');
   document.body.classList.toggle('on-start',v==='start');
   document.body.classList.toggle('on-home',v==='home');
-  if(v==='home'){CR.toToday=toToday;hmLoad();plLoadNeeds();clLoad('cl-box');apLoad();mbToday();lpToday();ckBanner();}
+  if(v==='home'){hmLoad();plLoadNeeds();}
+  if(v==='needs'){hmLoad();plLoadNeeds();clLoad('cl-box');apLoad();mbToday();lpToday();ckBanner();window.scrollTo(0,0);}
   if(v==='sops')spLoad();
   if(v==='ids')idLoad();
   if(v==='pipeline')plLoad();
@@ -2327,7 +2450,7 @@ function crView(v){
   crSetupBanner();
   if(v==='estimates')esLoad();
   if(v==='reports')rpLoad();
-  if(v==='jobs')jbList();
+  if(v==='jobs'){jbList();jbdLoad();}
   if(v==='co')cpLoad();
   if(v==='checkin')ckLoad();
   if(v==='refs')rfLoad();
@@ -3623,7 +3746,7 @@ async function stFinish(skipped){
   try{await plApi('/api/crm/setup/done',{body:{}});}catch(e){showNotif('Could not save',e.message);return;}
   CR.me.needsSetup=false;stSetStep(0);
   showNotif(skipped?'Setup skipped':'You’re all set',skipped?'Come back to it any time from Account → How Eagle I works → Guided setup.':'Ask Eagle I anything, or open Home to see what needs you.');
-  crView(stOwner()?'needs':'ask');
+  crView(stOwner()?'home':'ask');
 }
 // After an emailed invitation the step refreshes to list them; a link to pass on by hand stays on screen to copy.
 async function stInvite(btn){await tmInvite(btn);const m=document.getElementById('tm-msg');if(m&&/^Invitation sent/.test(m.textContent))setTimeout(()=>stLoad(),1500);}
@@ -4591,7 +4714,6 @@ async function jbdOpen(id){
 }
 async function hmLoad(){
   const box=document.getElementById('hm-box');if(!box)return;
-  jbdLoad();
   const first=String((CR.me&&CR.me.name)||'').split(/\s+/)[0];
   const h=+new Date().toLocaleString('en-US',{timeZone:'America/Chicago',hour:'numeric',hour12:false});
   document.getElementById('hm-hi').textContent=`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${first?', '+first:''}`;
@@ -4622,10 +4744,6 @@ async function hmLoad(){
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;
   // Top: the dashboard. Middle (in the page): Today, what needs a person. Bottom: what's coming and what happened.
   box.innerHTML=dbHtml(d);
-  // The greeting goes on top, then Today; the tool tiles come after, under "Tools".
-  const hero=box.querySelector('[data-hero]'),hh=document.getElementById('hm-hero');
-  if(hero&&hh){hh.innerHTML='<section class="db"></section>';hh.firstChild.appendChild(hero);}
-  ['hm-tools-h','hm-tools-p'].forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=false;});
   dzLoad();
   const rest=document.getElementById('hm-rest');
   if(rest)rest.innerHTML=`<div class="hm-grid" style="margin-top:18px">
@@ -4633,8 +4751,7 @@ async function hmLoad(){
       <div>${card('Updates','note',ups.join(''),'Nothing new in the last few days. Updates from your projects, check-ins, customers’ emails and payments show here.')}</div>
     </div>
 `;
-  // Came from a "Today" link or a number at the top: straight to that part, once the page has its size.
-  if(CR.toToday){CR.toToday=false;requestAnimationFrame(()=>{const t=document.getElementById('hm-today');if(t)t.scrollIntoView({block:'start'});});}
+  const ns=document.getElementById('nd-sub');if(ns)ns.textContent=document.getElementById('hm-sub').textContent;
 }
 /* ---------- the dashboard (top of Home) ----------
    The company and the person's dashboard; each tile opens the real thing: Customers, Jobs,
@@ -4663,34 +4780,48 @@ function dbCompany(){
   return (picked&&picked.name)||(open.length===1&&open[0].name)||(CR.me&&CR.me.companyName)||'Eagle I';
 }
 function dbHtml(d){
+  // Home is only this dashboard, laid out like the design picture: the company and the person's
+  // dashboard on the photo, a row of five (Ask Eagle I in the middle), five photo tools, the schedule,
+  // priorities and today's photos and report, then the business-card / vendor-list upload.
   const c=d.counts,x=d.dash||{},p=d.priorities||{urgent:0,attention:0,follow:0},r=d.reminders;
-  const role=(CR.me&&CR.me.roleLabel)||'Your';
-  const tile=(icon,t,sub,go,cls='')=>`<button class="db-t ${cls}" onclick="${go}">${dbI(icon)}<span class="db-tt"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</span><span class="db-chev" aria-hidden="true">›</span></button>`;
-  const photo=(img,icon,t,go,show=true)=>show?`<button class="db-p" onclick="${go}"><span class="db-pi" style="--img:url('/dash/${img}.jpg')"></span><span class="db-pb">${dbI(icon)}<b>${t}</b><span class="db-chev" aria-hidden="true">›</span></span></button>`:'';
+  const role=String((CR.me&&CR.me.roleLabel)||'My').replace(/\b\w/g,s=>s.toUpperCase());
   const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
-  // Row 1
-  const lead=crPm()?tile('cal','My Calendar',`${pl(r.visits.length,'visit')} this week`,"crView('calendar')")
-    :tile('leads','Check My Leads',c.newLeads?`${c.newLeads} new this week`:`${pl(c.selling,'customer')} being sold`,"crView('pipeline')");
-  const draw=x.draw?tile('coins','Draw Request Due Soon',`<em class="db-pill ${x.draw.days<=5?'bad':''}">${x.draw.days<0?`${-x.draw.days} day${x.draw.days===-1?'':'s'} late`:x.draw.days===0?'Due today':`Due in ${x.draw.days} day${x.draw.days===1?'':'s'}`}</em><small>${uxEsc(x.draw.title)} · ${uxEsc(x.draw.deal)}</small>`,`jbOpen('${x.draw.dealId}')`,x.draw.days<=5?'hot':'')
-    :crCan('money')?tile('coins','Draw Requests','None due in the next 2 weeks',"crView('estimates')")
-    :tile('cal','This Week',`${pl(r.visits.length,'site visit')}, ${pl(r.phases.length,'phase')} starting`,"crView('calendar')");
-  const orders=tile('bell','Schedule Material Alerts',x.orders?`<em class="db-pill">${pl(x.orders,'order')} to send</em>`:'Get told when to order',x.ordersNext?`jbOpen('${x.ordersNext.dealId}')`:"crView('jobs')");
-  const ask=`<button class="db-ask" onclick="crView('ask')" aria-label="Ask Eagle I, your AI project assistant"><span class="db-ring" aria-hidden="true"></span><span class="db-wave" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="--h:${[30,55,40,70,48,85,60,85,48,70,40,55,30,22][i]}%"></i>`).join('')}</span><svg class="db-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg><b>Ask Eagle I</b><span>Your AI Project Assistant</span></button>`;
-  // Row 3
-  const gantt=`<button class="db-g" onclick="dbSchedule()"><span class="db-gi" style="--img:url('/dash/gantt.jpg')"></span><span class="db-gt">${dbI('check')}<b>Is the Schedule On Track?</b><span>Every job’s schedule status and next steps.</span></span><span class="db-chev" aria-hidden="true">›</span></button>`;
-  const pr=(cls,icon,t,n)=>`<button class="db-pr ${cls}" onclick="crView('needs')">${dbI(icon)}<b>${t}</b><em>${n}</em><span class="db-chev" aria-hidden="true">›</span></button>`;
-  const prio=`<section class="db-box db-prio"><h2>${dbI('cal')}My Priorities</h2>${pr('bad','alert','Needs My Attention: Urgent',p.urgent)}${pr('','alert','Needs Attention',p.attention)}${pr('ok','check','Follow Up',p.follow)}</section>`;
-  const st=(img,icon,t,ok,okT,noT,go)=>`<button class="db-box db-st" onclick="${go}"><span class="db-sti" style="--img:url('/dash/${img}.jpg')"></span><span class="db-stt"><b>${dbI(icon)}${t}</b><em class="db-pill ${ok?'ok':'bad'}">${ok?'✓ '+okT:'! '+noT}</em></span></button>`;
-  const status=`<div class="db-sts">${st('photos','cam','Job Site Photos',x.photosToday>0,x.photosToday>1?x.photosToday+' uploaded today':'Uploaded today','None yet today',x.photosToday?`jbOpen('${x.photosDeal}')`:"dbPick('photo')")}
-    ${st('report','report','Site Report',x.reportedToday,x.checkedIn?'Checked in today':'Reported today','Not reported today',"ckOpen('mine')")}</div>`;
+  const chev='<svg class="dx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  const ic=(k,cls='')=>`<svg class="dx-i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${DB_I[k]||DB_I.check}</svg>`;
+  const tile=(icon,t,sub,go,cls='')=>`<button class="dx-t ${cls}" onclick="${go}">${ic(icon)}<span class="dx-tt"><b>${t.replace(/<br>/g,' <br>')}</b>${sub?`<span class="dx-sub">${sub}</span>`:''}</span>${chev}</button>`;
+  // Row 1 (a few change with the person's job)
+  const lead=crPm()?tile('cal','My<br>Calendar',`${pl(r.visits.length,'visit')} this week`,"crView('calendar')")
+    :tile('leads','Check<br>My Leads',c.newLeads?`${c.newLeads} new this week`:'',"crView('pipeline')");
+  const due=x.draw?(x.draw.days<0?`${-x.draw.days} Day${x.draw.days===-1?'':'s'} Late`:x.draw.days===0?'Due Today':`Due in ${x.draw.days} Day${x.draw.days===1?'':'s'}`):'';
+  const draw=x.draw?`<button class="dx-t dx-red" onclick="${x.draw.dealId?`jbOpen('${x.draw.dealId}')`:"crView('estimates')"}"><span class="dx-ib">${ic('coins')}<span class="dx-bell">${ic('bell')}</span></span><span class="dx-tt"><b>Draw Request <br>Due Soon</b><em class="dx-pill bad">${due}</em></span>${chev}</button>`
+    :crCan('money')?tile('coins','Draw<br>Requests','None due in 2 weeks',"crView('estimates')")
+    :tile('cal','This<br>Week',`${pl(r.visits.length,'visit')}, ${pl(r.phases.length,'phase')} starting`,"crView('calendar')");
+  const orders=tile('bell','Schedule<br>Material Alerts',x.orders?`<em class="dx-pill">${pl(x.orders,'order')} to send</em>`:'Get notified when to order',x.ordersNext?`jbOpen('${x.ordersNext.dealId}')`:"crView('jobs')");
+  const wave=(side)=>`<span class="dx-wave ${side}" aria-hidden="true">${[18,34,52,30,70,44,86,58,40,64,28,46,20,12].map(h=>`<i style="--h:${h}%"></i>`).join('')}</span>`;
+  const ask=`<button class="dx-ask" onclick="crView('ask')" aria-label="Ask Eagle I, your AI project assistant"><span class="dx-ring" aria-hidden="true"></span>${wave('l')}${wave('r')}<svg class="dx-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><b>Ask Eagle I</b><span>Your AI Project Assistant</span></button>`;
+  // Row 2: the photo tools
   const est=crCan('estimates');
-  return `<section class="db">
-    <header class="db-hero" data-hero><div class="db-hl"><h1 class="db-co">${uxEsc(dbCompany())}</h1><div class="db-role">${uxEsc(role)}</div>
-      <div class="db-hi">${uxEsc(document.getElementById('hm-hi').textContent)}. ${uxEsc(document.getElementById('hm-sub').textContent)}</div></div></header>
-    ${dzHtml()}
-    <div class="db-r3">${gantt}${prio}${status}</div>
-    <div class="db-r1">${draw}${tile('layers','Active Projects',`${pl(c.jobs,'job')} underway`,"crView('jobs')")}${ask}${orders}${lead}</div>
-    <div class="db-r2">${photo('quotes','cloud','Send Plans for Quotes',"dbPick('quotes')",est&&crCan('subs'))}${photo('takeoff','clip','Upload Plans for Takeoff',"dbPick('takeoff')",est)}${photo('scope','clip','Upload Scope of Work',"crView('sops')")}${photo('design','bed','Design My Space',"dbPick('design')")}${photo('visit','pin','Create Site Visit Report',"dbPick('visit')")}</div>
+  const photo=(img,icon,t,go,show=true)=>show?`<button class="dx-p" onclick="${go}"><span class="dx-pi" style="background-image:url('/dash/${img}.jpg')"></span><span class="dx-pb">${ic(icon)}<b>${t.replace(/<br>/g,' <br>')}</b>${chev}</span></button>`:'';
+  const row2=[photo('quotes','cloud','Send Plans<br>for Quotes',"dbPick('quotes')",est&&crCan('subs')),photo('takeoff','clip','Upload Plans<br>for Takeoff',"dbPick('takeoff')",est),
+    photo('scope','clip','Upload<br>Scope of Work',"crView('sops')"),photo('design','bed','Design<br>My Space',"dbPick('design')"),photo('visit','pin','Create<br>Site Visit Report',"dbPick('visit')")].filter(Boolean);
+  // Row 3
+  const gantt=`<button class="dx-g" onclick="dbSchedule()"><span class="dx-gi" style="background-image:url('/dash/gantt.jpg')"></span><span class="dx-gt">${ic('check','dx-big')}<span><b>Is the Gantt Chart On Track?</b><span class="dx-sub">Get a project schedule status and next steps.</span></span></span>${chev}</button>`;
+  const pr=(cls,icon,t,n)=>`<button class="dx-pr ${cls}" onclick="crView('needs')">${ic(icon)}<b>${t}</b><em>${n}</em>${chev}</button>`;
+  const prio=`<section class="dx-box dx-prio"><h2>${ic('cal')}My Priorities</h2>${pr('bad','alert','Needs My Attention – Urgent',p.urgent)}${pr('','alert','Needs Attention',p.attention)}${pr('ok','check','Follow Up',p.follow)}</section>`;
+  const st=(img,icon,t,ok,okT,noT,go,info)=>`<button class="dx-box dx-st" onclick="${go}"><span class="dx-sti" style="background-image:url('/dash/${img}.jpg')"></span><span class="dx-stt"><b>${ic(icon)}${t}</b><em class="dx-pill ${ok?'ok':'bad'}"><span class="dx-dot">${ok?'✓':'!'}</span>${ok?okT:noT}</em></span><span class="dx-info" title="${info}" aria-hidden="true">i</span></button>`;
+  const status=`<div class="dx-sts">${st('photos','cam','Job Site Photos',x.photosToday>0,x.photosToday>1?x.photosToday+' Uploaded Today':'Uploaded Today','None Yet Today',x.photosToday?`jbOpen('${x.photosDeal}')`:"dbPick('photo')",'Photos taken on your jobs today')}
+    ${st('report','report','Site Report',x.reportedToday,x.checkedIn?'Checked In Today':'Reported Today','Not Reported Today',"ckOpen('mine')",'Your daily report for today')}</div>`;
+  // Bottom: business cards and vendor lists (any other file works too; Eagle I puts it where it goes)
+  const up=`<section class="dx-up" aria-label="Upload a business card or vendor list"><label class="dx-upz" id="dz-zone" tabindex="0" ondragover="dzOver(event,true)" ondragenter="dzOver(event,true)" ondragleave="dzOver(event,false)" ondrop="dzDrop(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}">
+    <span class="dx-card" style="background-image:url('/dash/card.jpg')" aria-hidden="true"></span><span class="dx-upt"><b>Upload Business Card or Vendor List</b><span>Add a photo of a business card or upload a complete vendor list to build and manage your trade partner network.</span></span>
+    <span class="dx-upb"><svg viewBox="0 0 24 24" aria-hidden="true">${DB_I.cloud}</svg>Upload Here</span><input type="file" multiple hidden onchange="dzPick(this)"></label>
+    <div class="dz-list" id="dz-list" aria-live="polite"></div></section>`;
+  return `<section class="dx">
+    <header class="dx-hero"><div class="dx-hl"><h1 class="dx-co">${uxEsc(dbCompany())}</h1><div class="dx-role">${uxEsc(role)} Dashboard</div></div></header>
+    <div class="dx-r1">${lead}${tile('layers','Active<br>Projects',c.jobs?`${pl(c.jobs,'job')} underway`:'','crView(\'jobs\')')}${ask}${draw}${orders}</div>
+    <div class="dx-r2" style="--n:${row2.length}">${row2.join('')}</div>
+    <div class="dx-r3">${gantt}${prio}${status}</div>
+    ${up}
   </section>`;
 }
 // The schedule check: Eagle I goes through every job (or the Jobs screen, if the AI isn't on).
