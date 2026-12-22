@@ -20,17 +20,18 @@ const hide = (req, x) => team.can(req.crmUser, 'money') ? x : team.hideMoney(x);
 // there: they see the company's Team, Projects and Problems, and nothing is made for them.
 const ADMIN = 'The Eagle I admin doesn’t have a check-in of their own here.';
 router.get('/api/crm/checkins/today', requireAuth, wrap('Failed to load your check-in', async (req, res) => {
-  if (req.adminView || req.lookAs) return res.json({ checkin: null, ai: !!process.env.ANTHROPIC_API_KEY, canSeeTeam: ci.canSeeTeam(req.crmUser) });
+  // Opening today's check-in makes it, so only with full access as a person (never while just looking).
+  if (req.lookAs || (req.adminView && (!req.viewPerson || req.viewOnly))) return res.json({ checkin: null, ai: !!process.env.ANTHROPIC_API_KEY, canSeeTeam: ci.canSeeTeam(req.crmUser) });
   res.json({ ...(await ci.view(req.userId)), canSeeTeam: ci.canSeeTeam(req.crmUser) });
 }));
 router.post('/api/crm/checkins/today/message', requireAuth, wrap('Eagle I couldn’t answer', async (req, res) => {
-  if (req.adminView || req.lookAs) return res.status(403).json({ error: { message: ADMIN } });
+  if ((req.adminView && !req.viewPerson) || req.lookAs) return res.status(403).json({ error: { message: ADMIN } });
   const b = req.body || {};
   res.json(await ci.message(req.userId, b.text, { voice: !!b.voice }));
 }));
 // "I'm done" (or the form, when the AI isn't on).
 router.post('/api/crm/checkins/today/finish', requireAuth, wrap('Failed to save your check-in', async (req, res) => {
-  if (req.adminView || req.lookAs) return res.status(403).json({ error: { message: ADMIN } });
+  if ((req.adminView && !req.viewPerson) || req.lookAs) return res.status(403).json({ error: { message: ADMIN } });
   const b = req.body || {};
   res.json({ checkin: await ci.finish(req.userId, { form: b.form || null }) });
 }));

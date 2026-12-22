@@ -63,7 +63,8 @@ router.get('/api/crm/me', requireAuth, async (req, res) => {
       if (req.viewPerson) {
         const p = (await query(`SELECT id, email, name, phone, role, permissions, oversight, ai_mode FROM users WHERE id = $1 AND tenant_id = $2`, [req.userId, req.tenantId])).rows[0];
         if (!p) return res.status(401).json({ error: { message: 'Not logged in.' } });
-        return res.json({ ...seeAll, userId: p.id, email: p.email, name: p.name, phone: p.phone, role: p.role, seeAs: 'user:' + p.id, seeAsName: p.name || p.email, roleLabel: `${p.name || p.email}, ${team.roleLabel(p.role).toLowerCase()} (seen by the Eagle I admin, view only)`, canManage: team.isManager(p.role), perms: team.permsOf(p), oversight: team.oversightOf(p), aiMode: p.ai_mode || null, viewOnly: true, adminEdit: false });
+        const rolePick = req.session.viewRole && req.session.viewRole === p.role;
+        return res.json({ ...seeAll, userId: p.id, email: p.email, name: p.name, phone: p.phone, role: p.role, seeAs: rolePick ? p.role : 'user:' + p.id, seeAsName: rolePick ? `${team.roleLabel(p.role)} (${p.name || p.email})` : p.name || p.email, roleLabel: `${p.name || p.email}, ${team.roleLabel(p.role).toLowerCase()} (Eagle I admin, ${req.viewOnly ? 'view only' : 'full access'})`, canManage: team.isManager(p.role), perms: team.permsOf(p), oversight: team.oversightOf(p), aiMode: p.ai_mode || null, viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly });
       }
       const role = team.ROLES.includes(req.viewRole) ? req.viewRole : 'owner';
       return res.json({ ...seeAll, userId: req.userId, email: 'Eagle I admin', name: 'Eagle I admin', role, seeAs: role, roleLabel: `Eagle I admin as ${team.roleLabel(role).toLowerCase()} (${req.viewOnly ? 'view only' : 'full access'})`, canManage: team.isManager(role), perms: team.permsOf({ role }), oversight: false,
@@ -142,9 +143,9 @@ router.use('/api/crm', requireAuth, async (req, res, next) => {
     let me = await team.getUser(req.userId);
     // The Eagle I admin in a company (routes/admin.js): as its owner would, read only unless opened with full access (auth.js).
     if (req.adminView && req.viewPerson) {
-      // "See as Maria": exactly her, read only.
-      if (!me || me.tenant_id !== req.tenantId || !(await isPlatformAdmin(req.adminUserId))) return res.status(401).json({ error: { message: 'Not logged in.' } });
-      me = { ...me, disabled_at: null, viewOnly: true, adminEdit: false };
+      // "See as Maria": exactly her, with her permissions; read only unless opened with full access.
+      if (!me || me.tenant_id !== req.tenantId || me.app === 'marketing' || !(await isPlatformAdmin(req.adminUserId))) return res.status(401).json({ error: { message: 'Not logged in.' } });
+      me = { ...me, disabled_at: null, viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly };
     } else if (req.lookAs) {
       // "See as" by the company's own owner or admin: still theirs to look at, in their company.
       const by = await team.getUser(req.lookBy);
@@ -250,7 +251,7 @@ router.get('/api/crm/admin/homeowner-pages/:id', async (req, res) => {
 router.get('/api/crm/setup-check', async (req, res) => {
   try {
     // The Eagle I admin looking in isn't reminded of the company's setup.
-    if (req.adminView || req.lookAs) return res.json({ items: [] });
+    if ((req.adminView || req.lookAs) && !req.viewPerson) return res.json({ items: [] });
     res.json({ items: await require('../lib/crmSetupCheck').check(req.crmUser) });
   } catch (err) { fail(res, err, 'Failed to check the setup'); }
 });
@@ -407,7 +408,7 @@ router.post('/api/crm/deals', requireAuth, async (req, res) => {
       userId: req.userId, ownerUserId: b.ownerUserId || null, subsidiaryId: b.subsidiaryId || null, projectType: b.projectType || null
     });
     // Its project manager: the one picked, or a project manager adding their own project.
-    const pm = b.pmUserId || (req.crmUser && req.crmUser.role === 'project_manager' && !req.adminView ? req.userId : null);
+    const pm = b.pmUserId || (req.crmUser && req.crmUser.role === 'project_manager' && (!req.adminView || req.viewPerson) ? req.userId : null);
     if (pm) await crm.updateDeal({ tenantId: req.tenantId, dealId: deal.id, patch: { pmUserId: pm }, baseUrl: baseUrlOf(req), userId: req.userId });
     sendDueNow(deal.id);
     res.json({ ok: true, deal: await crm.getDeal(req.tenantId, deal.id) });

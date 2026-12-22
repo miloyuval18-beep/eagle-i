@@ -299,6 +299,10 @@ app.get('/crm/c/:slug', async (req, res) => {
     if (req.session && req.session.userId && ((await query('SELECT is_admin FROM users WHERE id = $1', [req.session.userId])).rows[0] || {}).is_admin) {
       if (req.session.viewAs !== p.tenantId) {
         req.session.viewAs = p.tenantId; req.session.viewMode = 'view';
+        // Seen as the company's owner (the real person), never someone left over from another company.
+        req.session.viewRole = 'owner';
+        const o = (await query(`SELECT id FROM users WHERE tenant_id = $1 AND role = 'owner' AND disabled_at IS NULL AND app <> 'marketing' ORDER BY COALESCE(checkin_excluded, false), (name IS NULL), created_at LIMIT 1`, [p.tenantId])).rows[0];
+        if (o) req.session.viewUser = o.id; else delete req.session.viewUser;
         await require('./lib/crmAudit').log({ tenantId: p.tenantId, actor: null, action: 'settings', detail: 'The Eagle I admin looked at the CRM (view only)' }).catch(() => {});
       }
       return res.redirect('/crm/app#co/' + slug);

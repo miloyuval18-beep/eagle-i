@@ -2779,7 +2779,11 @@ describe('the Eagle I admin: every CRM company, view only', () => {
     assert.ok((await pool.query(`SELECT detail FROM crm_audit WHERE tenant_id = $1`, [co.tenantId])).rows.some(l => /as Sam Seller sees it/.test(l.detail)));
     assert.notEqual((await a.get('/api/admin/crm')).status, 403, 'still the admin on the admin page');
     await a.post('/api/admin/view-as/role', { role: 'owner' });
-    assert.equal((await (await a.get('/api/crm/me')).json()).name, 'Eagle I admin', 'back to a role');
+    const back = await (await a.get('/api/crm/me')).json();
+    const ownerId = (await pool.query(`SELECT id FROM users WHERE tenant_id = $1 AND role = 'owner'`, [co.tenantId])).rows[0].id;
+    assert.equal(back.seeAs, 'owner', 'back to a role'); assert.equal(back.userId, ownerId, 'a role is seen as its real person: the owner sees exactly this');
+    assert.equal(back.viewOnly, true, 'view only stays view only after switching');
+    assert.equal((await a.post('/api/crm/deals', { name: 'Still Not' })).status, 403);
     // See as a homeowner: the project's real homeowner page, where nothing can be sent in view only.
     const hp = await (await a.get('/api/crm/admin/homeowner-pages')).json();
     assert.equal(hp.projects[0].id, deal.id); assert.equal(hp.projects[0].homeowner, 'Pat Doe');
@@ -2802,17 +2806,24 @@ describe('the Eagle I admin: every CRM company, view only', () => {
     assert.equal((await (await o.get(`/api/crm/deals/${deal.id}`)).json()).deal.title, 'Doe kitchen and bath', 'the owner sees the change');
     assert.equal((await a.get('/api/crm/google/oauth/start')).status, 403);
     assert.ok((await pool.query(`SELECT detail FROM crm_audit WHERE tenant_id = $1`, [co.tenantId])).rows.some(l => /opened the CRM with full access/.test(l.detail)));
-    // Daily check-in: the company's Team and Problems, but no check-in of the admin's own.
+    // Daily check-in, as a role nobody has: the company's Team and Problems, but no check-in of the admin's own.
+    await a.post('/api/admin/view-as/role', { role: 'admin' });
+    assert.equal((await (await a.get('/api/crm/me')).json()).adminEdit, true, 'full access stays on when switching');
     const ck = await (await a.get('/api/crm/checkins/today')).json();
     assert.equal(ck.checkin, null); assert.equal(ck.canSeeTeam, true);
     assert.equal((await a.post('/api/crm/checkins/today/message', { text: 'hi' })).status, 403);
     assert.equal((await a.post('/api/crm/checkins/today/finish', { form: { did: 'x' } })).status, 403);
     assert.equal((await a.get('/api/crm/checkins/team')).status, 200);
     assert.equal((await pool.query(`SELECT 1 FROM crm_checkins c JOIN users u ON u.id = c.user_id WHERE LOWER(u.email) = $1`, [aEmail.toLowerCase()])).rows.length, 0, 'nothing made for the admin');
-    // Seeing as a person from full access goes back to view only.
-    assert.equal((await (await a.post('/api/admin/view-as/role', { role: 'user:' + sam.id })).json()).mode, 'view');
-    assert.equal((await a.post('/api/crm/deals', { name: 'Not As Sam Either' })).status, 403);
-    assert.equal((await a.post(`/api/crm-public/portal/${tok}/messages`, { message: 'no' })).status, 403);
+    // Seeing as a person with full access: still full access, and changes are made as them.
+    assert.equal((await (await a.post('/api/admin/view-as/role', { role: 'user:' + sam.id })).json()).mode, 'edit');
+    const meSam = await (await a.get('/api/crm/me')).json();
+    assert.equal(meSam.userId, sam.id); assert.equal(meSam.adminEdit, true); assert.equal(meSam.perms.money, false);
+    const t1 = await a.post('/api/crm/tasks', { title: 'Call the tile supplier' });
+    assert.equal(t1.status, 200, 'a change as Sam');
+    assert.ok((await pool.query(`SELECT 1 FROM crm_tasks WHERE tenant_id = $1 AND title = 'Call the tile supplier' AND created_by = $2`, [co.tenantId, sam.id])).rows.length, 'made as Sam');
+    assert.equal((await a.get('/api/crm/invoices')).status, 403, 'still only what Sam may do');
+    assert.ok((await pool.query(`SELECT detail FROM crm_audit WHERE tenant_id = $1`, [co.tenantId])).rows.some(l => /as Sam Seller with full access/.test(l.detail)));
     // Someone else can't turn it on.
     assert.equal((await o.post('/api/admin/view-as', { tenantId: co.tenantId, mode: 'edit' })).status, 403);
     // Stopping.

@@ -79,6 +79,12 @@ router.get('/api/admin/crm', requireAuth, requireAdmin, async (req, res) => {
     res.json({ companies: rows, viewing: req.session.viewAs || null, mode: req.session.viewMode || null });
   } catch (err) { res.status(500).json({ error: { message: 'Failed to load the CRM companies: ' + err.message } }); }
 });
+// A role is seen as the company's real person in it, so "Owner" shows exactly what the owner sees
+// (their tasks, email, priorities). A named person first, logins left out of check-ins last.
+async function personFor(tenantId, role) {
+  return ((await query(`SELECT id, name, email FROM users WHERE tenant_id = $1 AND role = $2 AND disabled_at IS NULL AND app <> 'marketing'
+    ORDER BY COALESCE(checkin_excluded, false), (name IS NULL), created_at LIMIT 1`, [tenantId, role])).rows[0]) || null;
+}
 router.post('/api/admin/view-as', requireAuth, requireAdmin, async (req, res) => {
   try {
     const t = (await query(`SELECT id, company_name FROM tenants WHERE id::text = $1 AND 'crm' = ANY(products)`, [String((req.body || {}).tenantId || '')])).rows[0];
@@ -86,7 +92,9 @@ router.post('/api/admin/view-as', requireAuth, requireAdmin, async (req, res) =>
     const edit = (req.body || {}).mode === 'edit';
     req.session.viewAs = t.id;
     req.session.viewMode = edit ? 'edit' : 'view';
-    delete req.session.viewRole; delete req.session.viewUser;
+    req.session.viewRole = 'owner';
+    const owner = await personFor(t.id, 'owner');
+    if (owner) req.session.viewUser = owner.id; else delete req.session.viewUser;
     await new Promise((ok) => req.session.save(() => ok()));
     const me = (await query('SELECT email FROM users WHERE id = $1', [req.userId])).rows[0] || {};
     await require('../lib/crmAudit').log({ tenantId: t.id, actor: null, action: 'settings', detail: edit ? `The Eagle I admin (${me.email || 'Eagle I'}) opened the CRM with full access to make changes` : `The Eagle I admin (${me.email || 'Eagle I'}) looked at the CRM (view only)` }).catch(() => {});
@@ -102,15 +110,19 @@ router.post('/api/admin/view-as/role', requireAuth, requireAdmin, async (req, re
   if (m) {
     const p = (await query(`SELECT id, name, email FROM users WHERE id = $1 AND tenant_id = $2 AND disabled_at IS NULL AND app <> 'marketing'`, [m[1], req.session.viewAs])).rows[0];
     if (!p) return res.status(404).json({ error: { message: 'That person isn’t on this company’s team.' } });
-    req.session.viewUser = p.id; req.session.viewMode = 'view';
+    // Full access or view only stays as the company was opened.
+    req.session.viewUser = p.id; delete req.session.viewRole;
     await new Promise((ok) => req.session.save(() => ok()));
-    await require('../lib/crmAudit').log({ tenantId: req.session.viewAs, actor: null, action: 'settings', detail: `The Eagle I admin looked at the CRM as ${p.name || p.email} sees it (view only)` }).catch(() => {});
-    return res.json({ ok: true, role, mode: 'view' });
+    const edit = req.session.viewMode === 'edit';
+    await require('../lib/crmAudit').log({ tenantId: req.session.viewAs, actor: null, action: 'settings', detail: edit ? `The Eagle I admin opened the CRM as ${p.name || p.email} with full access (changes are made as them)` : `The Eagle I admin looked at the CRM as ${p.name || p.email} sees it (view only)` }).catch(() => {});
+    return res.json({ ok: true, role, mode: edit ? 'edit' : 'view' });
   }
   if (!require('../lib/crmTeam').ROLES.includes(role)) return res.status(400).json({ error: { message: 'Pick a role.' } });
-  req.session.viewRole = role; delete req.session.viewUser;
+  req.session.viewRole = role;
+  const p = await personFor(req.session.viewAs, role);
+  if (p) req.session.viewUser = p.id; else delete req.session.viewUser;
   await new Promise((ok) => req.session.save(() => ok()));
-  res.json({ ok: true, role });
+  res.json({ ok: true, role, mode: req.session.viewMode === 'edit' ? 'edit' : 'view' });
 });
 // The natural voice's use this month (lib/tts.js): it stops at the cap, under Google's free allowance.
 router.get('/api/admin/voice-usage', requireAuth, requireAdmin, async (req, res) => {
