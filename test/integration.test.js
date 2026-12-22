@@ -1872,6 +1872,15 @@ describe('CRM team', () => {
     assert.equal((await sales.post('/api/crm/VENDORS', { name: 'Nope Framing' })).status, 403);
     assert.equal((await sales.post(`/API/crm/deals/${deal.id}/INVOICES/`, { title: 'Deposit', amount: 100 })).status, 403);
     assert.equal((await sales.get('/api/crm/CashFlow')).status, 403);
+    assert.equal((await sales.get('/api/crm/financials')).status, 403, 'Financials need “See money”');
+    // The owner's Financials: a running job's contract, what's billed and paid, and the totals.
+    const { deal: job } = await (await o.post('/api/crm/deals', { name: 'Fin Client', title: 'Fin Job', value: '100000', stage: 'production' })).json();
+    const inv = (await (await o.post(`/api/crm/deals/${job.id}/invoices`, { title: 'Deposit', amount: 25000 })).json()).invoice;
+    await o.post(`/api/crm/invoices/${inv.id}/paid`, { via: 'check' });
+    const fin = await (await o.get('/api/crm/financials')).json();
+    const fj = fin.jobs.find(j => j.id === job.id);
+    assert.equal(fj.contract, 100000); assert.equal(fj.paid, 25000); assert.equal(fj.paidPct, 25); assert.equal(fj.status, 'In Progress');
+    assert.ok(fin.totals.paid >= 25000 && 'pendingDraws' in fin.totals && 'overdue' in fin.totals);
     assert.equal((await sales.post(`/api/crm/deals/${deal.id}/invoices`, { title: 'Deposit', amount: 100 })).status, 403);
 
     // The owner adjusts the checklist: no estimates, but money.

@@ -610,6 +610,96 @@ body.on-ask .sh{display:none}
 .cv-t-visit{--c:#1d4f91}.cv-t-event{--c:#6941c6}.cv-t-inspection{--c:#c4320a}.cv-t-delivery{--c:#b54708}.cv-t-phase{--c:#0f766e}.cv-t-task{--c:#475467}
 .cv-t-money{--c:#067647}.cv-t-selection{--c:#c11574}.cv-t-bid{--c:#3538cd}.cv-t-estimate{--c:#a15c07}.cv-t-email{--c:#5b6577}.cv-t-followup{--c:#155eef}.cv-t-compliance{--c:#b42318}.cv-t-google{--c:#1a73e8}
 
+/* ---------- Financials, laid out like the design picture ---------- */
+@media (min-width:1200px){body.on-estimates .wrap{max-width:1536px}}
+.fx{--g:#e2b85e;--g2:#f6dc98;--serif:'Cormorant Garamond',Georgia,serif;color:#f4e9cf}
+.fx button{font:inherit;color:inherit;cursor:pointer}
+.fx-i{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fx-wrap{display:grid;grid-template-columns:262px minmax(0,1fr);gap:16px;align-items:start}
+.fx-nav{position:sticky;top:12px;display:grid;gap:6px}
+.fx-vh{font-weight:800;font-size:15px;color:#e9dec4;margin:2px 4px 2px}
+.fx-vb{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(201,155,69,.7);background:linear-gradient(180deg,#17120c,#0c0a07);font-weight:700;font-size:16px;text-align:left}
+.fx-vb.on{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);color:#24190a;border-color:#ffe08a;box-shadow:0 0 14px rgba(245,190,70,.45)}
+#fx-views{display:grid;gap:8px;margin-bottom:10px}
+#fx-secs{display:grid;gap:2px}
+.fx-nb{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid transparent;background:none;font-size:16px;white-space:nowrap;font-weight:600;text-align:left;color:#efe3c6}
+.fx-nb .fx-i{color:var(--g)}
+.fx-nb:hover{background:rgba(226,184,94,.08)}
+.fx-nb.on{border-color:#c99b45;background:linear-gradient(180deg,#2a2111,#17120b);box-shadow:0 0 12px rgba(232,170,60,.25)}
+.fx-nb em{margin-left:auto;font-style:normal;background:#d8261f;color:#fff;font-weight:800;font-size:14px;min-width:26px;height:26px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+.fx-main{border:1.5px solid #c99b45;border-radius:16px;padding:14px;background:linear-gradient(180deg,#110e09,#090806);box-shadow:0 0 18px rgba(232,170,60,.22);min-width:0}
+.fx-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:120px;padding:18px 24px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(201,155,69,.5);
+  background:linear-gradient(90deg,#070605 0%,#070605 38%,rgba(7,6,5,.55) 62%,rgba(7,6,5,.35) 100%),url('/stock/house-dusk.jpg') right center / cover no-repeat}
+.fx-hero h1{margin:0;font-family:var(--serif);font-size:clamp(34px,3.4vw,50px);font-weight:700;color:#fff8e8;line-height:1}
+.fx-hero p{margin:8px 0 0;font-size:17px;color:#e9dec4}
+.fx-co{font-family:var(--serif);font-weight:700;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#fff6e2;text-shadow:0 2px 10px rgba(0,0,0,.8);text-align:right}
+.fx-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.fx-k{--c:#e2b85e;position:relative;display:flex;align-items:flex-start;gap:12px;padding:14px 12px;border-radius:14px;border:1.5px solid var(--c);text-align:left;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 28%,#0c0a07),color-mix(in srgb,var(--c) 10%,#0a0806));box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.fx-k>.fx-i{width:34px;height:34px;flex-basis:34px;color:var(--c);margin-top:2px}
+.fx-k b{display:block;font-size:15px;font-weight:700;color:#f4e9cf;line-height:1.2}
+.fx-k strong{display:block;font-size:26px;font-weight:800;color:#fff;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fx-k small{display:block;font-size:14px;color:#e2d5b8;margin-top:2px}
+.fx-k.gold{--c:#e9b949}.fx-k.red{--c:#e5484d}.fx-k.blue{--c:#3aa0ff}.fx-k.purple{--c:#9b6bff}.fx-k.amber{--c:#d9a441}.fx-k.green{--c:#2fbf5b}
+.fx-bang{position:absolute;right:10px;bottom:10px;width:24px;height:24px;border-radius:50%;background:#d8261f;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;font-size:15px}
+.fx-tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.fx-tabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 18px;border-radius:12px;border:1.5px solid rgba(201,155,69,.7);background:linear-gradient(180deg,#17120c,#0c0a07);font-weight:700;font-size:16.5px;color:#f4e9cf;white-space:nowrap}
+.fx-tabs button.on{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);color:#24190a;border-color:#ffe08a;box-shadow:0 0 14px rgba(245,190,70,.45)}
+.fx-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fx-search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1.5px solid rgba(201,155,69,.6);border-radius:10px;background:#0d0b08;padding:0 12px;min-height:48px}
+.fx-search svg{width:20px;height:20px;fill:none;stroke:#cdbf9f;stroke-width:2}
+.fx-search input{flex:1;border:0;background:none;color:#fff;font:inherit;font-size:17px;outline:0;min-width:0}
+.fx-sel{min-height:48px;border:1.5px solid rgba(201,155,69,.6);border-radius:10px;background:#0d0b08;color:#f4e9cf;font:inherit;font-size:16.5px;font-weight:600;padding:0 12px}
+.fx-exp{cursor:pointer}
+.fx-tbl{border:1.5px solid #c99b45;border-radius:12px;overflow:auto;background:#0b0907}
+.fx-tbl table{width:100%;border-collapse:collapse;min-width:1060px;font-variant-numeric:tabular-nums}
+.fx-tbl th{background:linear-gradient(180deg,#2a2111,#17120b);color:#f6e7c4;font-size:15px;font-weight:800;padding:12px 8px;text-align:center;border-right:1px solid rgba(201,155,69,.3);line-height:1.2}
+.fx-tbl th small{font-weight:600;color:#d9ccb0}
+.fx-tbl td{padding:10px 8px;text-align:center;border-top:1px solid rgba(201,155,69,.28);border-right:1px solid rgba(201,155,69,.18);font-size:16.5px;color:#fff;vertical-align:middle}
+.fx-tbl td b{display:block;font-weight:700}
+.fx-tbl td small{display:block;color:#cfc2a6;font-size:14px;margin-top:2px}.fx-tbl td small.bad{color:#ff8f86}
+.fx-tbl .l{text-align:left}
+.fx-tbl tbody tr{cursor:pointer}.fx-tbl tbody tr:hover td{background:rgba(226,184,94,.06)}
+.fx-tbl tfoot td{background:#14100a;border-top:1.5px solid rgba(201,155,69,.6);color:var(--g2)}
+.fx-n{color:#e9dec4!important;font-weight:700}
+.fx-proj{display:flex;align-items:center;gap:12px;min-width:250px}
+.fx-ph{flex:0 0 64px;height:46px;border-radius:7px;background-size:cover;background-position:center;border:1px solid rgba(201,155,69,.6)}
+.fx-proj b{font-size:16.5px}.fx-proj small{font-size:14px}
+.fx-pill{display:inline-block;min-width:118px;padding:5px 10px;border-radius:8px;line-height:1.15}
+.fx-pill b{font-size:16.5px}
+.fx-pill.gold{background:linear-gradient(180deg,#ffe08a,#e9b949);color:#24190a}.fx-pill.gold small{color:#3d2d0c}
+.fx-pill.soft{border:1.5px solid rgba(233,185,73,.7);background:rgba(233,185,73,.12)}
+.fx-pill.red{background:linear-gradient(180deg,#8f1d1d,#5a1010);border:1px solid #e5484d}.fx-pill.red small{color:#ffd0cc}
+.fx-dash{color:#a89c84}
+.fx-st{display:inline-block;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;border:1px solid}
+.fx-st.go{background:#0f4d24;border-color:#2fbf5b;color:#c8f7d6}.fx-st.pre{background:#2c2c2c;border-color:#8a8a8a;color:#e6e6e6}.fx-st.done{background:#1f2f4d;border-color:#3aa0ff;color:#d4e8ff}
+.fx-acts{display:inline-flex;gap:6px}
+.fx-acts button{width:40px;height:40px;border-radius:9px;border:1px solid rgba(201,155,69,.55);background:#100d09;color:var(--g2);display:grid;place-items:center}
+.fx-sec .pl-h{color:var(--g2)}
+.fx-qa{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px;border:1.5px solid #c99b45;border-radius:16px;background:linear-gradient(180deg,#15110b,#0b0907);box-shadow:0 0 14px rgba(232,170,60,.2);overflow-x:auto;scrollbar-width:none}
+.fx-qh{flex:0 0 auto;padding:12px 18px;border-radius:12px;background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);color:#24190a;font-family:var(--serif);font-size:22px}
+.fx-qa button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(201,155,69,.7);background:linear-gradient(180deg,#17120c,#0c0a07);font-weight:700;font-size:16.5px;white-space:nowrap}
+.fx-qa button .fx-i{color:var(--g)}
+@media (max-width:1300px){.fx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1000px){.fx-wrap{grid-template-columns:1fr}.fx-nav{position:static}#fx-secs{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.fx-nb{flex:0 0 auto;border-color:rgba(201,155,69,.45)}#fx-views{grid-template-columns:1fr 1fr}#fx-views .fx-vh{grid-column:1/-1}}
+@media (max-width:640px){
+  .fx-main{padding:10px;border-radius:14px;margin:0 -4px}
+  .fx-hero{min-height:0;padding:14px;flex-direction:column;align-items:flex-start;gap:6px}.fx-hero h1{font-size:32px}.fx-hero p{font-size:16px}.fx-co{font-size:18px;text-align:left}
+  .fx-kpis{grid-template-columns:1fr 1fr;gap:8px}.fx-k{padding:10px;gap:8px}.fx-k>.fx-i{width:26px;height:26px;flex-basis:26px}.fx-k strong{font-size:21px}.fx-k b{font-size:14.5px}
+  .fx-tabs button{min-height:46px;font-size:16px;padding:0 14px}
+  .fx-sel{flex:1 1 45%}
+  /* the table becomes one card per job */
+  .fx-tbl{border:0;background:none;overflow:visible}.fx-tbl table{min-width:0}.fx-tbl thead,.fx-tbl tfoot{display:none}
+  .fx-tbl tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1.5px solid rgba(201,155,69,.7);border-radius:12px;padding:12px;margin-bottom:10px;background:#0d0b08}
+  .fx-tbl td{border:0;padding:0;text-align:left;font-size:16px}
+  .fx-tbl td.fx-n{display:none}
+  .fx-tbl td.l{grid-column:1/-1}
+  .fx-tbl td:nth-child(3)::before{content:'Contract'}.fx-tbl td:nth-child(4)::before{content:'Billed'}.fx-tbl td:nth-child(5)::before{content:'Paid'}.fx-tbl td:nth-child(6)::before{content:'Next draw'}.fx-tbl td:nth-child(7)::before{content:'Spent'}.fx-tbl td:nth-child(8)::before{content:'On order'}
+  .fx-tbl td::before{display:block;font-size:13.5px;color:#cfc2a6;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .fx-tbl td:nth-child(9),.fx-tbl td:nth-child(10){align-self:center}
+  .fx-pill{min-width:0}
+  .fx-qa{flex-wrap:wrap}.fx-qh{flex:1 0 100%;text-align:center}.fx-qa button{flex:1 1 45%;white-space:normal;text-align:left;justify-content:flex-start}
+}
 /* ---------- Calendar, laid out like the design picture (dark, gold, colored items; empty days stay plain) ---------- */
 @media (min-width:1200px){body.on-calendar .wrap{max-width:1536px}}
 .cx{--g:#e2b85e;--g2:#f6dc98;--serif:'Cormorant Garamond',Georgia,serif;color:#f4e9cf}
@@ -1837,7 +1927,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
     <button class="cr-tab" data-view="pipeline" onclick="crView('pipeline')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Customers</button>
     <button class="cr-tab" data-view="calendar" onclick="crView('calendar')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>Calendar</button>
     <button class="cr-tab" data-view="ask" onclick="crView('ask')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5 5.1 1.9-5.1 1.9L12 17.4l-1.9-5.1L5 10.4l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Ask</button>
-    <button class="cr-tab" data-view="estimates" onclick="crView('estimates')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg>Money</button>
+    <button class="cr-tab" data-view="estimates" onclick="crView('estimates')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg>Financials</button>
   </nav>
 </header>
 <main class="wrap" id="cr-main">
@@ -1985,24 +2075,41 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
     <div class="pl-list" id="id-list" style="margin-top:8px"><div class="pl-empty">Loading…</div></div>
     <div class="vd-mbtns"><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="id-all" onchange="idLoad()"> Show people who no longer work with us</label></div>
   </section>
-  <section class="view" id="view-estimates">
-    <div class="sh"><div><div class="st">Money</div><div class="ss">Estimates, invoices and prices. To start one, open the customer’s project and tap “Construction estimate” or “Design agreement”. When the homeowner accepts it online, the project moves ahead on its own.</div></div></div>
-    <div class="pl-list" id="es-list"><div class="pl-empty">Loading…</div></div>
-    <div id="es-money">
-    <div class="pl-h">Cash flow, next 8 weeks</div>
-    <div id="cf-box"><div class="sm">Loading…</div></div>
-    <div id="iv-box"><div class="pl-h">Invoices</div>
-    <div class="pl-strip" id="iv-strip" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
-    <div class="pl-list" id="iv-list"></div></div>
-    <div class="pl-h">Job costing</div>
-    <div class="pl-list" id="jc-all"></div>
-    </div>
-    <div id="ex-box"></div>
-    <div class="pl-h">Cost catalog</div>
-    <div class="ss" style="margin-bottom:10px">Your own items with cost and markup, ready to drop into any estimate. Homeowners only ever see prices.</div>
-    <div id="cat-form"></div>
-    <div class="pl-list" id="cat-list"><div class="pl-empty">Loading…</div></div>
-    <div class="pl-h">Products for selections</div>
+  <section class="view fx" id="view-estimates">
+    <!-- Financials, laid out like the design picture: the jobs' money in one table with the totals on top,
+         the other money screens on the left, quick buttons at the bottom. -->
+    <div class="fx-wrap">
+      <aside class="fx-nav" aria-label="Financials sections">
+        <div id="fx-views"></div>
+        <nav id="fx-secs"></nav>
+      </aside>
+      <div class="fx-main">
+        <header class="fx-hero"><div><h1>Financials &amp; Draws</h1><p>Project payments, draws, open invoices and every job’s money, in one place.</p></div><div class="fx-co" id="fx-co"></div></header>
+        <div class="fx-kpis" id="fx-kpis"></div>
+        <div class="fx-tabs" id="fx-tabs" role="tablist"></div>
+        <div class="fx-sec" data-s="jobs">
+          <div class="fx-filters">
+            <label class="fx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="fx-q" type="search" placeholder="Search a project, client or address…" oninput="fxTable()"></label>
+            <select id="fx-st" class="fx-sel" onchange="fxStatus()" aria-label="Which jobs"><option value="">All running jobs</option><option value="production">In progress</option><option value="signed">Pre-construction</option><option value="done">Include complete</option></select>
+            <select id="fx-pm" class="fx-sel" onchange="fxTable()" aria-label="Project manager"></select>
+            <button class="fx-sel fx-exp" onclick="fxExport()">⬇ Export</button>
+          </div>
+          <div class="fx-tbl" id="fx-tbl"><div class="pl-empty">Loading…</div></div>
+        </div>
+        <div class="fx-sec" data-s="invoices">
+          <div id="es-money">
+          <div id="iv-box"><div class="pl-h">Client invoices</div>
+          <div class="pl-strip" id="iv-strip" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+          <div class="pl-list" id="iv-list"></div></div>
+          </div>
+        </div>
+        <div class="fx-sec" data-s="cash"><div class="pl-h">Cash flow, next 8 weeks</div><div id="cf-box"><div class="sm">Loading…</div></div></div>
+        <div class="fx-sec" data-s="costing"><div class="pl-h">Budgets vs. actuals</div><div class="ss" style="margin-bottom:10px">Each job’s contract, what it should cost, what’s spent and the margin.</div><div class="pl-list" id="jc-all"></div></div>
+        <div class="fx-sec" data-s="estimates"><div class="pl-h">Estimates</div><div class="ss" style="margin-bottom:10px">To start one, open the customer’s project and tap “Construction estimate” or “Design agreement”. When the homeowner accepts it online, the project moves ahead on its own.</div><div class="pl-list" id="es-list"><div class="pl-empty">Loading…</div></div></div>
+        <div class="fx-sec" data-s="catalog"><div class="pl-h">Cost catalog</div>
+          <div class="ss" style="margin-bottom:10px">Your own items with cost and markup, ready to drop into any estimate. Homeowners only ever see prices.</div>
+          <div id="cat-form"></div><div class="pl-list" id="cat-list"><div class="pl-empty">Loading…</div></div></div>
+        <div class="fx-sec" data-s="products"><div class="pl-h">Products for selections</div>
     <div class="ss" style="margin-bottom:10px">The tile, fixtures and finishes you like to offer, with a photo and the homeowner’s price. When you set up a selection on a job, Eagle I suggests three from here; the homeowner sees the photos in their portal.</div>
     <details class="pl-pb" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800">＋ Add a product</summary>
       <div class="pl-form" style="margin-top:8px">
@@ -2018,7 +2125,11 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
       <div class="vd-mbtns"><button class="btn btn-blue" onclick="prAdd(this)">Add product</button></div><div class="sm" id="pr-msg"></div>
       <datalist id="pr-cats"><option>Floor tile</option><option>Wall tile</option><option>Backsplash tile</option><option>Countertops</option><option>Cabinet hardware</option><option>Plumbing fixtures</option><option>Lighting</option><option>Flooring</option><option>Paint</option><option>Appliances</option></datalist>
     </details>
-    <div id="pr-list"><div class="pl-empty">Loading…</div></div>
+    <div id="pr-list"><div class="pl-empty">Loading…</div></div></div>
+        <div class="fx-sec" data-s="export"><div class="pl-h">Reports &amp; exports</div><div id="ex-box"></div><div class="vd-mbtns"><button class="btn-xs p" onclick="crView('reports')">Open Reports</button></div></div>
+      </div>
+    </div>
+    <div class="fx-qa" id="fx-qa"></div>
   </section>
   <section class="view" id="view-billing">
     <div class="sh"><div><div class="st">Plan &amp; billing</div><div class="ss">Every plan has every feature. They differ by how many people sign in and how much the assistant is used each month.</div></div></div>
@@ -2360,8 +2471,8 @@ const CR_GUIDES={
     ['Today on the job','Green means today’s job photos or site report are in. Red means they aren’t yet. Tap to add them.','.dx-sts'],
     ['Tools for one project','Send plans for quotes, take quantities off a plan, a scope of work, a design picture or a site visit report. Each one asks which project first.','.dx-r2'],
     ['Upload a business card or vendor list','Tap “Upload Here” or drag a file onto the box. A business card or a list of subs goes into your sub list. Any other file works too: a receipt, plans, a permit or a contract goes into the right project.','.dx-up'],
-    ['Everything else','The bar at the bottom has Customers, Calendar, Jobs, Ask and Money. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
-    ['Everything else','The bar at the bottom has Jobs, Calendar, Ask and Money. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
+    ['Everything else','The bar at the bottom has Customers, Calendar, Jobs, Ask and Financials. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
+    ['Everything else','The bar at the bottom has Jobs, Calendar, Ask and Financials. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
   needs:{icon:'📋',steps:[
     ['My Priorities','What needs you, most important first. When you finish one, tap ✓ Done and it goes away. Not now? Tap Later and it comes back tomorrow.','#hm-today'],
     ['Waiting for your approval','Eagle I does the work for you: emails to customers, subs and vendors, and more. Nothing goes out until you approve it. Tap ✓ Approve, ✎ Edit to change it first, or ✕ Reject. If you don’t answer, you get a reminder, then your backup is told. Every decision is in the Approval log.','#ap-box .ap',()=>!!document.querySelector('#ap-box .ap')],
@@ -2442,7 +2553,7 @@ function gdRender(){
   setTimeout(()=>{const ok=document.getElementById('gd-ok');if(ok)ok.focus({preventScroll:true});},50);
 }
 // Every guide in one place (Account → How Eagle I works), to read again any time.
-const GB_SCREENS=[['home','Home (and Today)'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Jobs, subs & vendors'],['estimates','Money'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automatic emails'],['company','Company details'],['setup','Import & setup'],['reports','Weekly reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
+const GB_SCREENS=[['home','Home (and Today)'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Jobs, subs & vendors'],['estimates','Financials'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automatic emails'],['company','Company details'],['setup','Import & setup'],['reports','Weekly reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
 const GB_WINDOWS=[['deal','A customer','Tap any card in Customers'],['newdeal','Adding a customer','Customers → ＋ Add a project'],['estimate','An estimate','On a project → ＋ Construction estimate'],['price','Pricing a project from plans','On a project → 💰 Price this project'],['takeoff','Takeoff from plans','On a project → 📐 Takeoff from plans'],['design','Showing the new design','On a project → 🎨 Show them the new design'],['job','A job','Jobs → tap a job, or “Open the job” on a project'],['sub','A sub’s private page','Jobs → tap a sub or vendor'],['vendorlist','Adding many vendors from a file','Jobs → 📄 Upload a PDF or Excel sheet'],['sop','One SOP','Jobs → SOPs → open any SOP'],['caladd','Adding to the calendar','Calendar → ＋ Add'],['mycal','Your calendar on your phone','Account → My calendar & morning email'],['loop','Emails you’re copied on','On Home, and on a project or a job → For your information'],['driveprojects','Projects found in your Drive','Company details → Google Drive'],['lookas','See as someone else','Account → Team → 👁 See as someone else'],['search','Search','🔍 at the top'],['bin','Recycle bin','Account → 🗑 Recycle bin'],['activity','Who changed what','Account → Team → 📋 Activity log'],
   ['calday','One day on the calendar','Calendar → tap a day'],['calitem','One thing on the calendar','Calendar → tap anything on it'],['nudge','A payment reminder','Home → Needs you → an overdue invoice'],
   ['followup','Following up on an email','Home → Needs you → no reply yet'],['ckday','One check-in','Daily check-in → an earlier day, or Team'],['handover','Handing over someone’s work','Team → a person → Hand over their work'],
@@ -2528,7 +2639,7 @@ function crView(v){
   if(typeof aiMount==='function')aiMount(v==='ask');
   document.body.classList.toggle('on-ask',v==='ask');
   document.body.classList.toggle('on-start',v==='start');
-  document.body.classList.toggle('on-home',v==='home');document.body.classList.toggle('on-calendar',v==='calendar');
+  document.body.classList.toggle('on-home',v==='home');document.body.classList.toggle('on-calendar',v==='calendar');document.body.classList.toggle('on-estimates',v==='estimates');
   if(v==='home'){hmLoad();plLoadNeeds();}
   if(v==='needs'){hmLoad();plLoadNeeds();clLoad('cl-box');apLoad();mbToday();lpToday();ckBanner();window.scrollTo(0,0);}
   if(v==='sops')spLoad();
@@ -2540,7 +2651,7 @@ function crView(v){
   if(v==='team')tmLoad();
   if(v==='start')stLoad();
   crSetupBanner();
-  if(v==='estimates')esLoad();
+  if(v==='estimates'){esLoad();fxLoad();}
   if(v==='reports')rpLoad();
   if(v==='jobs'){jbList();jbdLoad();}
   if(v==='co')cpLoad();
@@ -3214,6 +3325,106 @@ function esRow(e){
   const seen=e.status==='sent'?(e.first_viewed_at?` · opened ${e.view_count}×`:' · not opened yet'):'';
   return `<button class="pl-card" onclick="esOpen('${e.id}')"><div class="pl-card-top"><div class="pl-card-title">#${e.number} ${uxEsc(e.title)}</div><div class="pl-card-val">${esMoney(e.total)}</div></div>
     <div class="pl-card-sub">${uxEsc(ES.kinds[e.kind]||e.kind)} · ${uxEsc(e.contact_name)}${seen}</div><div class="pl-tags">${st}</div></button>`;
+}
+/* ---------- Financials (the old Money screen): lib/crmFinancials.js ---------- */
+const FX={data:null,sec:'jobs',mode:'jobs',mine:false,done:false};
+const fxM=v=>v==null?'—':'$'+Math.round(Number(v)).toLocaleString('en-US');
+const FX_I={layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',bill:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M14.5 8.5c-.4-.9-1.4-1.3-2.5-1.3-1.4 0-2.5.7-2.5 1.8 0 2.5 5 1.3 5 3.8 0 1.1-1.1 1.9-2.5 1.9-1.2 0-2.2-.5-2.6-1.4M12 6v1.2M12 14.2v1.3"/>',
+  inv:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 11h5M10 14.5h5M10 18h3"/>',pen:'<path d="m4 20 4-1 11-11-3-3L5 16z"/><path d="m14 6 3 3"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/>',truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  chart:'<path d="M4 20h16M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',home:'<path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/>',grid:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/>',
+  tag:'<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.4"/>',box:'<path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
+  down:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',swap:'<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>',user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+  calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18.5h2M14 18.5h2"/>'};
+const fxI=(k,c='')=>`<svg class="fx-i ${c}" viewBox="0 0 24 24" aria-hidden="true">${FX_I[k]||FX_I.check}</svg>`;
+const FX_SECS=[['jobs','Financial overview','home'],['draws','Draws & payments','layers'],['invoices','Client invoices','inv'],['cos','Change orders','pen'],['orders','Open purchase orders','truck'],
+  ['costing','Budgets vs. actuals','chart'],['cash','Cash flow forecast','clock'],['estimates','Estimates','calc'],['catalog','Cost catalog','tag'],['products','Products for selections','box'],['export','Reports & exports','down']];
+async function fxLoad(){
+  const money=crCan('money');
+  document.getElementById('fx-co').textContent=dbCompany();
+  if(!money){FX.sec='estimates';fxShow();return;}
+  try{FX.data=await plApi('/api/crm/financials'+(FX.done?'?done=1':''));}catch(e){document.getElementById('fx-tbl').innerHTML='<div class="pl-empty">Could not load: '+uxEsc(e.message)+'</div>';return;}
+  fxShow();
+}
+function fxGo(sec){
+  // The table's own views (all jobs, draws, change orders, orders) share one table, filtered.
+  if(['jobs','draws','cos','orders'].includes(sec)){FX.mode=sec;FX.sec='jobs';}else FX.sec=sec;
+  fxShow();document.querySelector('.fx-main').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function fxShow(){
+  const money=crCan('money'),d=FX.data,t=d&&d.totals;
+  const active=FX.sec==='jobs'?FX.mode:FX.sec;
+  // the left side
+  const secs=FX_SECS.filter(([k])=>money||['estimates','catalog','products'].includes(k));
+  const badge={draws:t&&t.pendingDraws.count,invoices:t&&t.openInvoices.count,cos:t&&t.changeOrders.count,orders:t&&t.onOrder.count};
+  document.getElementById('fx-secs').innerHTML=secs.map(([k,l,ic])=>`<button class="fx-nb${active===k?' on':''}" onclick="fxGo('${k}')">${fxI(ic)}<span>${l}</span>${badge[k]?`<em>${badge[k]}</em>`:''}</button>`).join('');
+  document.getElementById('fx-views').innerHTML=money&&crCan('see_all')?`<div class="fx-vh">My view</div><button class="fx-vb${FX.mine?' on':''}" onclick="FX.mine=true;fxShow()">${fxI('user')}Project manager view</button><button class="fx-vb${!FX.mine?' on':''}" onclick="FX.mine=false;fxShow()">${fxI('grid')}Administration view</button>`:'';
+  // the boxes on top
+  const k=(cls,ic,label,v,sub,go,alert)=>`<button class="fx-k ${cls}" onclick="fxGo('${go}')">${fxI(ic)}<span><b>${label}</b><strong>${fxM(v)}</strong><small>${sub}</small></span>${alert?'<i class="fx-bang">!</i>':''}</button>`;
+  const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  document.getElementById('fx-kpis').innerHTML=money&&t?[
+    k('gold','layers','Pending draws',t.pendingDraws.amount,pl(t.pendingDraws.count,'draw'),'draws'),
+    k('red','truck','On order (not paid)',t.onOrder.amount,pl(t.onOrder.count,'purchase order'),'orders'),
+    k('blue','inv','Client invoices (open)',t.openInvoices.amount,pl(t.openInvoices.count,'invoice'),'invoices'),
+    k('purple','pen','Change orders (waiting)',t.changeOrders.amount,pl(t.changeOrders.count,'change order'),'cos'),
+    k('amber','clock','Orders due (7 days)',t.due7.amount,pl(t.due7.count,'order'),'orders',t.due7.count>0),
+    k('green','check','Owed to you (overdue)',t.overdue.amount,pl(t.overdue.count,'invoice'),'invoices',t.overdue.count>0)].join(''):'';
+  // the tabs
+  const tabs=[['jobs','Project financials','home'],['draws','Pending draws','layers'],['orders','On order','truck'],['invoices','Invoices','inv'],['cos','Change orders','pen'],['cash','Cash flow','chart']];
+  document.getElementById('fx-tabs').innerHTML=money?tabs.map(([k,l,ic])=>`<button role="tab" aria-selected="${active===k}" class="${active===k?'on':''}" onclick="fxGo('${k}')">${fxI(ic)}${l}</button>`).join(''):'';
+  document.querySelectorAll('#view-estimates .fx-sec').forEach(e=>e.hidden=e.dataset.s!==FX.sec);
+  // PM filter
+  if(d){const pms=[...new Map(d.jobs.filter(j=>j.pmUserId).map(j=>[j.pmUserId,j.pm])).entries()];const pe=document.getElementById('fx-pm'),cur=pe.value;
+    pe.innerHTML='<option value="">All PMs</option>'+pms.map(([id,n])=>`<option value="${id}"${id===cur?' selected':''}>${uxEsc(n||'PM')}</option>`).join('')+'<option value="none">No PM yet</option>';}
+  // quick buttons
+  const q=(ic,l,go)=>`<button onclick="${go}">${fxI(ic)}${l}</button>`;
+  document.getElementById('fx-qa').innerHTML=money?`<b class="fx-qh">Quick actions</b>${q('layers','Create draw',"fxPick('draw')")}${crCan('invoices')?q('inv','Create invoice',"fxPick('invoice')"):''}${q('card','Record payment',"fxGo('invoices')")}${q('bill','Add bill / expense',"fxPick('cost')")}${crCan('estimates')?q('swap','Enter change order',"fxPick('co')"):''}${q('chart','Financial report',"crView('reports')")}`:'';
+  if(FX.sec==='jobs')fxTable();
+}
+function fxStatus(){const v=document.getElementById('fx-st').value;const want=v==='done';if(want!==FX.done){FX.done=want;fxLoad();}else fxTable();}
+function fxRows(){
+  const d=FX.data;if(!d)return[];
+  const q=(document.getElementById('fx-q').value||'').trim().toLowerCase(),st=document.getElementById('fx-st').value,pm=document.getElementById('fx-pm').value;
+  return d.jobs.filter(j=>(!q||[j.title,j.client,j.address,j.pm].some(x=>String(x||'').toLowerCase().includes(q)))
+    &&(!st||st==='done'||j.stage===st)&&(!pm||(pm==='none'?!j.pmUserId:j.pmUserId===pm))&&(!FX.mine||j.pmUserId===(CR.me&&CR.me.userId))
+    &&(FX.mode!=='draws'||(j.draw&&j.draw.state!=='next'))&&(FX.mode!=='cos'||j.coWaitingN>0)&&(FX.mode!=='orders'||j.onOrderN>0));
+}
+const FX_PH=['house-dusk','house-forest','great-room','kitchen-marble','living-wood','kitchen-white','salon'];
+function fxTable(){
+  const el=document.getElementById('fx-tbl');if(!FX.data){return;}
+  const rows=fxRows();
+  const empty={jobs:'No running jobs match.',draws:'No draws waiting right now. A draw shows here when it’s asked for: first it waits for the PM’s OK, then for the client to pay.',cos:'No change orders waiting for the client.',orders:'No purchase orders out right now.'}[FX.mode];
+  if(!rows.length){el.innerHTML=`<div class="pl-empty">${empty}</div>`;return;}
+  const pc=v=>v==null?'':`<small>${v}%</small>`;
+  const dr=j=>!j.draw?'<span class="fx-dash">—</span>':`<span class="fx-pill ${j.draw.state==='next'?'soft':'gold'}"><b>${j.draw.amount==null?'Amount not set':fxM(j.draw.amount)}</b><small>Draw #${j.draw.number} · ${j.draw.state==='waiting'?'PM to OK':j.draw.state==='sent'?'Sent':'Next'}</small></span>`;
+  const sp=j=>j.onOrderN?`<span class="fx-pill red"><b>${fxM(j.onOrder)}</b><small>${j.onOrderN} on order</small></span>`:'<span class="fx-dash">$0</span>';
+  const stc={'In Progress':'go','Pre-Construction':'pre','Complete':'done'};
+  el.innerHTML=`<table><thead><tr><th>#</th><th class="l">Project / address<br><small>Client / PM</small></th><th>Contract value</th><th>Billed to date</th><th>Paid to date</th><th>Next draw</th><th>Spent to date</th><th>On order</th><th>Status</th><th>Open</th></tr></thead><tbody>
+    ${rows.map((j,n)=>`<tr onclick="jbOpen('${j.id}')"><td class="fx-n">#${n+1}</td>
+      <td class="l"><div class="fx-proj"><span class="fx-ph" style="background-image:url('${j.photo||'/stock/'+FX_PH[n%FX_PH.length]+'.jpg'}')"></span><span><b>${uxEsc(j.address?j.address.split(',')[0]:j.title)}</b><small>${uxEsc([j.address?j.title:j.client,j.pm?'PM: '+j.pm:'No PM yet'].filter(Boolean).join(' · '))}</small></span></div></td>
+      <td><b>${fxM(j.contract)}</b></td><td><b>${fxM(j.billed)}</b>${pc(j.billedPct)}</td><td><b>${fxM(j.paid)}</b>${pc(j.paidPct)}</td>
+      <td>${dr(j)}</td><td><b>${fxM(j.spent)}</b>${j.spentPct!=null?`<small${j.spentPct>100?' class="bad"':''}>${j.spentPct}% of budget</small>`:''}</td><td>${sp(j)}</td>
+      <td><span class="fx-st ${stc[j.status]||''}">${j.status}</span></td>
+      <td><span class="fx-acts"><button onclick="event.stopPropagation();jbOpen('${j.id}')" aria-label="Open the job">${fxI('eye')}</button><button onclick="event.stopPropagation();plOpenDeal('${j.id}')" aria-label="Open the project">${fxI('pen')}</button></span></td></tr>`).join('')}
+    </tbody><tfoot><tr><td></td><td class="l"><b>Total (${rows.length} job${rows.length===1?'':'s'})</b></td><td><b>${fxM(rows.reduce((t,j)=>t+j.contract,0))}</b></td><td><b>${fxM(rows.reduce((t,j)=>t+j.billed,0))}</b></td><td><b>${fxM(rows.reduce((t,j)=>t+j.paid,0))}</b></td><td></td><td><b>${fxM(rows.reduce((t,j)=>t+j.spent,0))}</b></td><td></td><td></td><td></td></tr></tfoot></table>`;
+}
+function fxExport(){
+  const rows=fxRows(),c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const csv=[['Project','Address','Client','PM','Status','Contract','Billed','Paid','Next draw','Spent','On order'].map(c).join(',')]
+    .concat(rows.map(j=>[j.title,j.address,j.client,j.pm,j.status,j.contract,j.billed,j.paid,j.draw?j.draw.amount:'',j.spent,j.onOrder].map(c).join(','))).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='financials.csv';a.click();
+}
+// A quick button: pick the job, then it opens at the right part.
+function fxPick(what){
+  const d=FX.data;const jobs=(d&&d.jobs)||[];
+  const title={draw:'Create a draw',invoice:'Create an invoice',cost:'Add a bill or expense',co:'Enter a change order'}[what];
+  uxOpen(uxHead(title,'Which job is it for?')+`<div class="pl-list">${jobs.map(j=>`<button class="pl-card" onclick="fxPicked('${what}','${j.id}')"><div class="pl-card-title">${uxEsc(j.title)}</div><div class="pl-card-sub">${uxEsc([j.client,j.pm?'PM: '+j.pm:''].filter(Boolean).join(' · '))}</div></button>`).join('')||'<div class="pl-empty">No running jobs.</div>'}</div>`);
+}
+async function fxPicked(what,id){
+  const target={draw:'dw-box',invoice:'pld-inv',cost:'jc-box',co:'co-title'}[what];
+  if(what==='invoice')await plOpenDeal(id);else await jbOpen(id);
+  for(let n=0;n<20;n++){const e=document.getElementById(target);if(e&&e.offsetParent){const det=e.closest('details');if(det)det.open=true;e.scrollIntoView({block:'start',behavior:'smooth'});break;}await new Promise(r=>setTimeout(r,200));}
 }
 async function esLoad(){
   try{
@@ -4864,7 +5075,7 @@ async function hmLoad(){
   // Jump to: every other tab
   // Jump to: the other screens (the tabs, plus what's in the Account menu)
   const J=[['pipeline','Customers',crPm()?'Every customer on your projects':'Everyone you’re selling to','/portfolio/levish-properties.jpg',true],['calendar','Calendar','Visits, phases, deliveries','/portfolio/group-blueprint.jpg',true],
-    ['jobs','Jobs','Schedules, subs and files','/crm-art/setup-vendors.jpg',true],['estimates','Money','Estimates and invoices','/portfolio/levi-homes.jpg',crCan('money')||crCan('estimates')],
+    ['jobs','Jobs','Schedules, subs and files','/crm-art/setup-vendors.jpg',true],['estimates','Financials','Draws, invoices and estimates','/portfolio/levi-homes.jpg',crCan('money')||crCan('estimates')],
     ['sops','SOPs','How every job is done','/portfolio/group-blueprint.jpg',true],['checkin','Check-ins','What everyone did today','/crm-art/setup-projects.jpg',true],
     [crCan('reports')?'reports':'refs','Reports','Weekly reports, referrals, marketing','/crm-art/tip-house.jpg',!crPm()],['ask','Ask Eagle I','Ask anything, or talk','/crm-art/setup-emails.jpg',true]];
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;

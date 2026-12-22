@@ -118,7 +118,7 @@ router.post('/api/crm/join', async (req, res) => {
 // beyond working deals. Company-wide settings are checked on each route instead.
 const WRITE = /^(POST|PATCH|PUT|DELETE)$/;
 const PERM_ROUTES = [
-  ['money', /^GET$/, /^\/api\/crm\/(invoices|payments|cashflow|costing)$|^\/api\/crm\/deals\/[^/]+\/(costs|draws)$/],
+  ['money', /^GET$/, /^\/api\/crm\/(invoices|payments|cashflow|costing|financials)$|^\/api\/crm\/deals\/[^/]+\/(costs|draws)$/],
   ['money', WRITE, /^\/api\/crm\/deals\/[^/]+\/(costs|receipts)$|^\/api\/crm\/costs\//],
   ['invoices', WRITE, /^\/api\/crm\/deals\/[^/]+\/(invoices|draws)(\/.*)?$|^\/api\/crm\/invoices\/[^/]+\/(send|paid)$|^\/api\/crm\/draws\/(?!settings$)[^/]+(\/invoice)?$/],
   ['estimates', WRITE, /^\/api\/crm\/deals\/[^/]+\/(estimates|change-orders)$|^\/api\/crm\/estimates\/[^/]+(\/.*)?$|^\/api\/crm\/change-orders\/|^\/api\/crm\/change-catches\/|^\/api\/crm\/takeoffs\/[^/]+\/to-estimate$|^\/api\/crm\/deals\/[^/]+\/pricing$|^\/api\/crm\/pricing\//],

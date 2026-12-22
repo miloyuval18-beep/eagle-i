@@ -22,6 +22,11 @@ async function ownDeal(req, res) {
   return true;
 }
 
+// Financials: every job's money and the totals (lib/crmFinancials.js); a PM sees only their jobs.
+router.get('/api/crm/financials', requireAuth, wrap('Failed to load the financials', async (req, res) => {
+  const sc = req.projectScope;
+  res.json(await require('../lib/crmFinancials').overview(req.tenantId, { hidden: sc ? (id) => sc.hidden(String(id).toLowerCase()) : null, includeDone: req.query.done === '1' }));
+}));
 router.get('/api/crm/costing', requireAuth, wrap('Failed to load job costing', async (req, res) => res.json({ jobs: await costs.overview(req.tenantId) })));
 
 router.get('/api/crm/deals/:id/costs', requireAuth, wrap('Failed to load costs', async (req, res) => {
