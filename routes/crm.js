@@ -47,7 +47,7 @@ router.get('/api/crm/me', requireAuth, async (req, res) => {
       if (req.viewPerson) {
         const p = await team.getUser(req.userId);
         if (!p || p.tenant_id !== req.tenantId || p.disabled_at || (by.role !== 'owner' && p.role === 'owner')) { await stopLooking(req); return res.status(403).json({ error: { message: 'You can’t see the CRM as that person.' } }); }
-        return res.json({ ...base, userId: p.id, email: p.email, name: p.name, phone: p.phone, role: p.role, seeAs: 'user:' + p.id, seeAsName: p.name || p.email, roleLabel: team.roleLabel(p.role), canManage: team.isManager(p.role), perms: team.permsOf(p), oversight: team.oversightOf(p), aiMode: p.ai_mode || null });
+        return res.json({ ...base, userId: p.id, email: p.email, name: p.name, phone: p.phone, role: p.role, seeAs: 'user:' + p.id, seeAsName: p.name || p.email, roleLabel: team.roleLabel(p.role), canManage: team.isManager(p.role), perms: team.permsOf(p), oversight: team.oversightOf(p), aiMode: p.ai_mode || null, homeMeeting: !!p.home_meeting });
       }
       const role = team.ROLES.includes(req.lookRole) && (by.role === 'owner' || req.lookRole !== 'owner') ? req.lookRole : 'member';
       return res.json({ ...base, userId: by.id, email: by.email, name: by.name, phone: by.phone, role, seeAs: role, seeAsName: `a ${team.roleLabel(role).toLowerCase()}`, roleLabel: team.roleLabel(role), canManage: team.isManager(role), perms: team.permsOf({ role }), oversight: false, aiMode: by.ai_mode || null });
@@ -61,23 +61,23 @@ router.get('/api/crm/me', requireAuth, async (req, res) => {
         .map(p => ({ id: p.id, name: p.name || p.email, roleLabel: team.roleLabel(p.role) }));
       const seeAll = { roles: team.ROLES.map(r => ({ role: r, label: team.roleLabel(r) })), people, companyName: t.company_name, needsSetup: false, tips: { seen: [], off: true }, products: t.products || [], hasCrm: true, hasMarketing: false };
       if (req.viewPerson) {
-        const p = (await query(`SELECT id, email, name, phone, role, permissions, oversight, ai_mode FROM users WHERE id = $1 AND tenant_id = $2`, [req.userId, req.tenantId])).rows[0];
+        const p = (await query(`SELECT id, email, name, phone, role, permissions, oversight, ai_mode, home_meeting FROM users WHERE id = $1 AND tenant_id = $2`, [req.userId, req.tenantId])).rows[0];
         if (!p) return res.status(401).json({ error: { message: 'Not logged in.' } });
         const rolePick = req.session.viewRole && req.session.viewRole === p.role;
-        return res.json({ ...seeAll, userId: p.id, email: p.email, name: p.name, phone: p.phone, role: p.role, seeAs: rolePick ? p.role : 'user:' + p.id, seeAsName: rolePick ? `${team.roleLabel(p.role)} (${p.name || p.email})` : p.name || p.email, roleLabel: `${p.name || p.email}, ${team.roleLabel(p.role).toLowerCase()} (Eagle I admin, ${req.viewOnly ? 'view only' : 'full access'})`, canManage: team.isManager(p.role), perms: team.permsOf(p), oversight: team.oversightOf(p), aiMode: p.ai_mode || null, viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly });
+        return res.json({ ...seeAll, userId: p.id, email: p.email, name: p.name, phone: p.phone, role: p.role, seeAs: rolePick ? p.role : 'user:' + p.id, seeAsName: rolePick ? `${team.roleLabel(p.role)} (${p.name || p.email})` : p.name || p.email, roleLabel: `${p.name || p.email}, ${team.roleLabel(p.role).toLowerCase()} (Eagle I admin, ${req.viewOnly ? 'view only' : 'full access'})`, canManage: team.isManager(p.role), perms: team.permsOf(p), oversight: team.oversightOf(p), aiMode: p.ai_mode || null, homeMeeting: !!p.home_meeting, viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly });
       }
       const role = team.ROLES.includes(req.viewRole) ? req.viewRole : 'owner';
       return res.json({ ...seeAll, userId: req.userId, email: 'Eagle I admin', name: 'Eagle I admin', role, seeAs: role, roleLabel: `Eagle I admin as ${team.roleLabel(role).toLowerCase()} (${req.viewOnly ? 'view only' : 'full access'})`, canManage: team.isManager(role), perms: team.permsOf({ role }), oversight: false,
         viewOnly: !!req.viewOnly, adminEdit: !req.viewOnly });
     }
     const r = (await query(
-      `SELECT u.id, u.email, u.name, u.phone, u.role, u.app, u.permissions, u.oversight, u.ai_mode, u.disabled_at, u.tips, u.setup_done_at, t.company_name, t.products, t.setup_done_at AS company_setup_done FROM users u JOIN tenants t ON t.id = u.tenant_id WHERE u.id = $1`, [req.userId])).rows[0];
+      `SELECT u.id, u.email, u.name, u.phone, u.role, u.app, u.permissions, u.oversight, u.ai_mode, u.home_meeting, u.disabled_at, u.tips, u.setup_done_at, t.company_name, t.products, t.setup_done_at AS company_setup_done FROM users u JOIN tenants t ON t.id = u.tenant_id WHERE u.id = $1`, [req.userId])).rows[0];
     if (!r || r.app === 'marketing') return res.status(401).json({ error: { message: 'Not logged in.' } });
     if (r.disabled_at) return res.status(401).json({ error: { message: 'Your account has been turned off. Ask the owner or an admin.', code: 'disabled' } });
     // Back from looking at a homeowner's page: the homeowner pages work as usual again.
     if (req.session.lookPortal) { delete req.session.lookPortal; await new Promise((ok) => req.session.save(() => ok())); }
     res.json({
-      userId: r.id, email: r.email, name: r.name, phone: r.phone, role: r.role, roleLabel: team.roleLabel(r.role), canManage: team.isManager(r.role), perms: team.permsOf(r), oversight: team.oversightOf(r), aiMode: r.ai_mode || null, companyName: r.company_name,
+      userId: r.id, email: r.email, name: r.name, phone: r.phone, role: r.role, roleLabel: team.roleLabel(r.role), canManage: team.isManager(r.role), perms: team.permsOf(r), oversight: team.oversightOf(r), aiMode: r.ai_mode || null, homeMeeting: !!r.home_meeting, companyName: r.company_name,
       // Guided setup (crm.html #setup): the company's for its owner, a shorter one for everyone else.
       needsSetup: r.role === 'owner' ? !r.company_setup_done : !r.setup_done_at,
       tips: require('../lib/crmTips').clean(r.tips),

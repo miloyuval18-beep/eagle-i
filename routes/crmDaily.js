@@ -31,6 +31,12 @@ router.patch('/api/crm/me/ai-mode', requireAuth, wrap('Failed to save', async (r
   await query('UPDATE users SET ai_mode = $2 WHERE id = $1', [req.userId, mode]);
   res.json({ mode });
 }));
+// The big meeting button on my Home screen: on or off.
+router.patch('/api/crm/me/home-meeting', requireAuth, wrap('Failed to save', async (req, res) => {
+  const on = !!(req.body || {}).on;
+  await query('UPDATE users SET home_meeting = $2 WHERE id = $1', [req.userId, on]);
+  res.json({ on });
+}));
 // Emails I'm only copied on keep me in the loop (lib/crmEmailWatch.js).
 router.patch('/api/crm/me/oversight', requireAuth, wrap('Failed to save', async (req, res) => res.json(await team.setOversight({ tenantId: req.tenantId, actor: req.crmUser, userId: req.userId, on: !!(req.body || {}).on }))));
 // Everything I was copied on this week (Today).
