@@ -1947,6 +1947,13 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .mt-bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid rgba(226,184,94,.25);background:rgba(0,0,0,.45)}
 .mt-help{margin:8px 18px;padding:12px 14px;border-radius:12px;background:#3a2a12;border:1px solid #e2b85e;color:#fff6e2;font-size:16px;line-height:1.4}.mt-help b{display:block;font-size:17px;margin-bottom:3px}.mt-help .sm{margin-top:6px;color:#e8d6ad;font-size:15px}
 .mt-type{display:flex;gap:8px;padding:0 18px 14px;background:rgba(0,0,0,.45)}.mt-type input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(226,184,94,.45);background:#1b1a17;color:#fff6e2;font-size:17px;padding:0 14px}.mt-type button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#e2b85e;color:#1c1a16;font-weight:700;font-size:16px}
+.mt-agenda{padding:10px 18px;border-bottom:1px solid rgba(226,184,94,.25);background:rgba(0,0,0,.3)}.mt-agenda[hidden]{display:none}
+.mt-agenda .ah{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#d4af61;font-weight:700;margin-bottom:6px}
+.mt-agenda ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.mt-agenda li button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(226,184,94,.4);background:#1b1a17;color:#fff6e2;font:inherit;font-size:16px;white-space:nowrap;cursor:pointer}
+.mt-agenda li.now button{background:#d4af61;color:#1a1407;border-color:#d4af61;font-weight:700}
+.mt-agenda li.done button{color:#bfae86;border-color:rgba(191,174,134,.3)}.mt-agenda li.skipped button{color:#8d8470;text-decoration:line-through}
+.mt-notes .ag,.mt-notes .saved{list-style:none;padding:0}.mt-notes .ag li{margin:4px 0}.mt-notes .saved li{display:flex;align-items:center;gap:10px;margin:6px 0}
 .mt-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px;background:rgba(0,0,0,.45)}.mt-chips:empty{display:none}
 .mt-chips button{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid rgba(226,184,94,.55);background:#1b1a17;color:#fff6e2;font:inherit;font-size:17px;cursor:pointer}
 .mt-chips button:hover,.mt-chips button:focus-visible{border-color:#f2d690;background:#2a2519}
@@ -8307,7 +8314,7 @@ async function tkHeard(said){
    so another voice service can take over later without changing this. */
 const MT={gen:0,over:false,titles:{},kinds:{},ans:null,lock:null,on:false,v:null,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:0,clock:null,ending:false,endAfter:false,muted:false};
 const MT_END=/^(okay |ok |alright |so )?(let'?s wrap( it| this)? up|wrap (it |this )?up|end (the |this )?meeting|that'?s (all|it|everything) for (today|now)|we'?re done( for (today|now))?|finish (the |this )?meeting|let'?s end (it|here|the meeting)|terminemos|terminar la reuni[oó]n)\b/i;
-const MT_LOOK=new Set(['search_crm','get_deal','list_deals','team_members','team_activity','needs_you','upcoming','calendar','money','list_vendors','search_emails','read_email','sub_prices','job_margins','win_rates','lead_sources','next_move','job_outlook','check_estimate','win_loss','coaching','read_file','list_bids','list_permits','pricing_status','weekly_report','drive_search','drive_read']);
+const MT_LOOK=new Set(['save_meeting_notes','search_crm','get_deal','list_deals','team_members','team_activity','needs_you','upcoming','calendar','money','list_vendors','search_emails','read_email','sub_prices','job_margins','win_rates','lead_sources','next_move','job_outlook','check_estimate','win_loss','coaching','read_file','list_bids','list_permits','pricing_status','weekly_report','drive_search','drive_read']);
 // The meeting buttons on Ask: a real meeting, and a practice one that behaves exactly the same
 // but keeps and sends nothing. Seeing the CRM as someone else: only practice, as them.
 function mtCards(h){
@@ -8437,6 +8444,7 @@ function mtBuild(){
   const d=document.createElement('div');d.id='mt';d.className='mt';d.setAttribute('role','dialog');d.setAttribute('aria-label','Meeting with Eagle I');
   d.innerHTML=`<div class="mt-top"><div class="mt-t"><b id="mt-title">Meeting with Eagle I</b><span id="mt-clock">Just started</span></div><button id="mt-mute" onclick="mtMute()">🎙 Mute</button><button class="mt-end" onclick="mtEnd()">End meeting</button></div>
     <div class="mt-prac mt-strip">🎓 Practice meeting: works exactly like a real one, but nothing is saved or sent</div>
+    <div class="mt-agenda" id="mt-agenda" hidden></div>
     <div class="mt-tabs"><button class="on" data-c="work" onclick="mtTab('work')">On screen</button><button data-c="talk" onclick="mtTab('talk')">Conversation</button></div>
     <div class="mt-main" id="mt-main"><section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"></div></section>
     <section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section></div>
@@ -8458,7 +8466,7 @@ async function mtStart(practice){
   if(document.querySelector('.tk-choose'))uxClose();TALK.asked=true;
   if(document.getElementById('ai-panel').classList.contains('open')&&!document.getElementById('ai-panel').classList.contains('inline'))aiClose();
   mtBuild();
-  MT.gen++;clearTimeout(MT.quietT);Object.assign(MT,{heardAny:false,practice,ov:{},over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
+  MT.gen++;clearTimeout(MT.quietT);mtAgenda(null);Object.assign(MT,{agenda:null,notesSaved:null,heardAny:false,practice,ov:{},over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
   const m=document.getElementById('mt');m.classList.add('on');m.classList.toggle('practice',practice);document.getElementById('mt-title').textContent=practice?'Practice meeting':'Meeting with Eagle I';document.body.style.overflow='hidden';
   document.getElementById('mt-main').innerHTML=`<section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"><div class="mt-empty">Everything we do together shows up here as it happens: the project we're on, numbers changing, drafts, and emails waiting for your OK.</div></div></section><section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section>`;
   document.querySelector('#mt .mt-tabs').style.display='';mtTab('work');mtHelp(null);document.querySelector('#mt .mt-type').hidden=false;
@@ -8482,6 +8490,21 @@ async function mtStart(practice){
 }
 function mtClock(){const el=document.getElementById('mt-clock');if(!el||!MT.on)return;const n=Math.round((Date.now()-MT.t0)/60000);el.textContent=n<1?'Just started':n+' min';}
 function mtSet(cls,text){const o=document.getElementById('mt-orb'),s=document.getElementById('mt-st');if(o)o.className='mt-orb '+cls;if(s)s.textContent=text;}
+// The agenda they gave at the top: where we are, what's done; tap one to go to it.
+function mtAgenda(items){
+  const el=document.getElementById('mt-agenda');if(!el)return;
+  MT.agenda=items&&items.length?items:null;if(!MT.agenda){el.hidden=true;el.innerHTML='';return;}
+  const live=MT.agenda.filter(i=>i.status!=='skipped'),done=live.filter(i=>i.status==='done').length;
+  const ic={done:'✓',now:'▶',todo:'○',skipped:'–'};
+  el.innerHTML=`<div class="ah">Today’s plan · ${done} of ${live.length} done</div><ol>${MT.agenda.map((i,n)=>`<li class="${i.status}"><button type="button" onclick="mtAgendaGo(${n})"${i.status==='now'?' aria-current="step"':''}><span aria-hidden="true">${ic[i.status]||'○'}</span>${uxEsc(i.title)}</button></li>`).join('')}</ol>`;
+  el.hidden=false;
+  const now=el.querySelector('li.now');if(now)now.scrollIntoView({block:'nearest',inline:'center'});
+}
+function mtAgendaGo(n){
+  const i=MT.agenda&&MT.agenda[n];if(!i||!MT.on||MT.over||MT.ending||i.status==='now')return;
+  if(MT.v&&MT.v.speaking)MT.v.hush();
+  mtHeard(i.status==='done'?`Let’s go back to ${i.title}.`:`Let’s go to ${i.title}.`);
+}
 // Big buttons for the things said most, so a meeting runs on taps too.
 function mtChips(){
   const el=document.getElementById('mt-chips');if(!el)return;
@@ -8598,6 +8621,9 @@ function mtFeed(){const f=document.getElementById('mt-feed');if(!f)return null;c
 const mtLines=(rows)=>(rows||[]).map(([k,v])=>`<div class="ln"><b>${uxEsc(k.charAt(0).toUpperCase()+k.slice(1))}:</b> ${uxEsc(v)}</div>`).join('');
 function mtEvent(ev){
   if(ev.type==='say'){mtMsg('a',ev.text);mtSay(ev.text);return;}
+  if(ev.type==='agenda'){mtAgenda(ev.items);return;}
+  if(ev.type==='notes'){MT.notesSaved=ev.saved||[];return;}
+  if(ev.type==='step'&&ev.tool==='meeting_agenda')return;
   if(ev.type==='step'){
     const f=mtFeed();if(!f)return;const look=MT_LOOK.has(ev.tool);
     const el=document.createElement('div');el.className='mt-step run'+(look?' look':'');
@@ -8669,6 +8695,7 @@ function mtEnd(){
 }
 function mtNotes(summary){
   clearInterval(MT.clock);clearTimeout(MT.quietT);document.querySelector('#mt .mt-type').hidden=true;mtHelp(null);MT.over=true;mtWake(false);
+  {const ag=document.getElementById('mt-agenda'),tp=document.getElementById('mt-tip');if(ag)ag.hidden=true;if(tp)tp.hidden=true;}
   const mins=Math.max(1,Math.round((Date.now()-MT.t0)/60000));
   const waiting=Object.entries(MT.waiting);
   const done=[...new Set(MT.done.map(d=>typeof d==='string'?d:d.label+(d.deal&&MT.titles[d.deal]?': '+MT.titles[d.deal]:'')+(d.ch?' ('+d.ch+')':'')))];
@@ -8678,6 +8705,8 @@ function mtNotes(summary){
   document.getElementById('mt-main').innerHTML=`<section class="mt-col on" style="position:static;display:block"><div class="mt-notes">
     <div class="mt-h">${MT.practice?'Practice meeting':'Meeting'} notes · ${mins} min</div><h2>Here’s what we did</h2>
     ${summary?`<div class="sum">${uxEsc(summary)}</div>`:''}
+    ${MT.agenda?`<div class="mt-h" style="margin-top:18px">Today’s plan</div><ul class="ag">${MT.agenda.map(i=>`<li>${i.status==='done'?'✓':i.status==='skipped'?'–':'○'} ${uxEsc(i.title)}${i.status==='done'||i.status==='skipped'?'':' <span class="sm">(not reached)</span>'}</li>`).join('')}</ul>`:''}
+    ${(MT.notesSaved||[]).length?`<div class="mt-h" style="margin-top:18px">${MT.practice?'Notes that would be saved (practice)':'Notes saved to each project'}</div><ul class="saved">${MT.notesSaved.map(d=>`<li>📝 ${uxEsc(d.title)}${MT.practice?'':` <button class="btn-xs" onclick="mtClose();plOpenDeal('${d.id}')">Open</button>`}</li>`).join('')}</ul>`:''}
     ${done.length?`<div class="mt-h" style="margin-top:18px">Done</div><ul>${done.map(t=>`<li>✓ ${uxEsc(t)}</li>`).join('')}</ul>`:''}
     ${waiting.length?`<div class="mt-h" style="margin-top:18px">Waiting for your OK</div>${waiting.map(([id])=>aiCard({id,status:'pending',summary:AI.cards[id]||{}})).join('')}`:''}
     <div class="vd-mbtns" style="margin-top:22px"><button class="btn btn-blue" onclick="mtOpenChat()">Open this meeting in Ask Eagle I</button><button class="btn-xs" onclick="mtClose()">Close</button></div>

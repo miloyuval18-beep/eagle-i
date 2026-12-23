@@ -141,6 +141,36 @@ const use = (name, input, text = '', id = 'tu_' + Math.random().toString(36).sli
     delete voice.ENGINES.testvoice; delete process.env.VOICE_ENGINE;
     await assert.rejects(voice.session(ctx), /needs no session/);
 
+    // 9. The agenda and the notes onto each project: meeting-only tools; the screen is told;
+    //    someone who sees only their projects gets no one else's on the agenda or in notes.
+    script = [say('Hi')];
+    await A.runTurn(ctx, { threadId: (await A.createThread(ctx)).id, text: 'hi' });
+    assert.ok(!seen[seen.length - 1].tools.includes('meeting_agenda') && !seen[seen.length - 1].tools.includes('save_meeting_notes'), 'not in a plain chat');
+    const th9 = await A.createThread(ctx), ev9 = [];
+    script = [use('meeting_agenda', { items: [{ title: 'Ruiz kitchen', status: 'now', deal_id: deal.id }, { title: 'Patel bath', status: 'whatever', deal_id: other.id }, { title: '  ', status: 'todo' }] }), say('Ruiz first.')];
+    await A.runTurn(ctx, { threadId: th9.id, text: 'Today I want to go over Ruiz then Patel', meeting: true, onEvent: (e) => ev9.push(e) });
+    assert.match(seen[seen.length - 1].system, /meeting_agenda/);
+    const ag = ev9.find(e => e.type === 'agenda');
+    assert.deepEqual(ag.items, [{ title: 'Ruiz kitchen', status: 'now', deal: deal.id }, { title: 'Patel bath', status: 'todo', deal: other.id }]);
+    script = [use('save_meeting_notes', { notes: [{ deal_id: deal.id, note: 'Price set to 82,500.' }, { deal_id: other.id, note: 'Leak is fixed.' }, { deal_id: 'nope', note: 'x' }] }), say('We set Ruiz and checked Patel.')];
+    await A.runTurn(ctx, { threadId: th9.id, text: '(The meeting is ending.)', meeting: true, onEvent: (e) => ev9.push(e) });
+    const nt = ev9.find(e => e.type === 'notes');
+    assert.deepEqual(nt.saved.map(x => x.title).sort(), ['Patel bath', 'Ruiz kitchen and bath']);
+    const notes9 = (await query(`SELECT deal_id, body FROM crm_activities WHERE tenant_id = $1 AND kind = 'note' AND body LIKE '🤝 From the meeting%'`, [t])).rows;
+    assert.equal(notes9.length, 2); assert.ok(notes9.some(n => n.deal_id === deal.id && /82,500/.test(n.body)));
+    const hist9 = (await query(`SELECT content FROM crm_ai_messages WHERE thread_id = $1 AND role = 'user' ORDER BY id DESC LIMIT 1`, [th9.id])).rows[0];
+    assert.doesNotMatch(JSON.stringify(hist9.content), /_saved/, 'the screen-only list stays out of the conversation');
+    const th9j = await A.createThread(jctx), ev9j = [];
+    script = [use('meeting_agenda', { items: [{ title: 'Ruiz', status: 'now', deal_id: deal.id }, { title: 'Patel', status: 'todo', deal_id: other.id }] }), use('save_meeting_notes', { notes: [{ deal_id: deal.id, note: 'Josh note.' }, { deal_id: other.id, note: 'Should not land.' }] }), say('ok')];
+    await A.runTurn(jctx, { threadId: th9j.id, text: 'go over Ruiz and Patel', meeting: true, onEvent: (e) => ev9j.push(e) });
+    assert.equal(ev9j.find(e => e.type === 'agenda').items[1].deal, null, 'someone else’s project: no link');
+    assert.deepEqual(ev9j.find(e => e.type === 'notes').saved.map(x => x.id), [deal.id]);
+    assert.equal((await query(`SELECT 1 FROM crm_activities WHERE deal_id = $1 AND body LIKE '%Should not land%'`, [other.id])).rows.length, 0);
+    const pth9 = await A.createThread(ctx, 'Practice meeting', 'practice');
+    script = [use('save_meeting_notes', { notes: [{ deal_id: deal.id, note: 'Practice note only.' }] }), say('ok')];
+    await A.runTurn(ctx, { threadId: pth9.id, text: '(The meeting is ending.)', meeting: true });
+    assert.equal((await query(`SELECT 1 FROM crm_activities WHERE body LIKE '%Practice note only%'`)).rows.length, 0, 'practice keeps no notes');
+
     console.log('MEETING SCENARIO PASSED');
   } finally { ai.setClient(null); await query('DELETE FROM tenants WHERE id = $1', [t]); await pool.end(); }
 })().catch(e => { console.error('MEETING SCENARIO FAILED', e); process.exit(1); });
