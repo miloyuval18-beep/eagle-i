@@ -101,7 +101,7 @@ fetch('/api/crm-public/sub/'+token).then(r=>r.json().then(d=>{if(!r.ok)throw new
   if(a==='yes')answer(true,document.getElementById('yes'));
   else if(a==='no'){const n=document.getElementById('note');n.placeholder='What would work instead?';n.focus();}
   else if(d.status==='confirmed'){document.getElementById('tag').textContent=`Hi ${d.vendor}, you’ve confirmed. Change your answer below if plans change.`;}
-})).catch(e=>{document.getElementById('tag').textContent=e.message||'This link is no longer active.';});
+})).catch(e=>{document.getElementById('co').hidden=true;document.getElementById('tag').textContent=(e.message||'This link is no longer active.')+' Questions? Call the builder who sent you the email.';});
 </script>
 </body>
 </html>

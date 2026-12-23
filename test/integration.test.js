@@ -1879,7 +1879,7 @@ describe('CRM team', () => {
     await o.post(`/api/crm/invoices/${inv.id}/paid`, { via: 'check' });
     const fin = await (await o.get('/api/crm/financials')).json();
     const fj = fin.jobs.find(j => j.id === job.id);
-    assert.equal(fj.contract, 100000); assert.equal(fj.paid, 25000); assert.equal(fj.paidPct, 25); assert.equal(fj.status, 'In Progress');
+    assert.equal(fj.contract, 100000); assert.equal(fj.paid, 25000); assert.equal(fj.paidPct, 25); assert.equal(fj.status, 'In production');
     assert.ok(fin.totals.paid >= 25000 && 'pendingDraws' in fin.totals && 'overdue' in fin.totals);
     assert.equal((await sales.post(`/api/crm/deals/${deal.id}/invoices`, { title: 'Deposit', amount: 100 })).status, 403);
 
@@ -2268,6 +2268,10 @@ describe('CRM running the job', () => {
     assert.equal(inv.applied, true);
     const after = (await (await o.get(`/api/crm/deals/${deal.id}`)).json()).deal;
     assert.equal(Number(after.value), 81200);
+    // Financials counts a signed-and-invoiced change order once (it is already in the job's value).
+    assert.equal((await o.patch(`/api/crm/deals/${deal.id}`, { stage: 'production' })).status, 200);
+    const finCo = (await (await o.get('/api/crm/financials')).json()).jobs.find(j => j.id === deal.id);
+    assert.equal(finCo.contract, 81200, 'not 82400');
 
     // Selection over allowance: a change order is drafted for the difference.
     const { selection } = await (await o.post(`/api/crm/deals/${deal.id}/selections`, { category: 'Backsplash tile', allowance: 2000, options: [{ name: 'Subway white', price: 1500 }, { name: 'Zellige', price: 2600 }] })).json();

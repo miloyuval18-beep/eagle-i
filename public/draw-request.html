@@ -65,7 +65,7 @@ function balance(){const el=$('bal');if(el&&R.contract)el.textContent=money(Math
 function show(r){
   R=r;
   $('job').textContent=r.job;
-  $('sub').textContent=`${r.client||'Client'} · Draw request #${r.number}`;
+  $('sub').textContent=r.client||'Client';
   $('pdf').href='/api/crm-public/drq/'+T+'/pdf';
   const done=r.status!=='pending';
   $('body').innerHTML=`

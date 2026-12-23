@@ -127,6 +127,9 @@ input[type=text].nm{width:100%;border:1.5px solid var(--bdr2);border-radius:8px;
 (()=>{const f=window.fetch.bind(window);window.fetch=(u,o={})=>{try{if(String(u).startsWith('/api/crm-public')&&typeof L!=='undefined'&&L==='es')o={...o,headers:{...(o.headers||{}),'X-Lang':'es'}};}catch(e){}return f(u,o);};})();
 
 const token=location.pathname.split('/').pop();
+// Names Eagle I gives documents, in the homeowner's language.
+function docName(n){n=String(n||'');if(L!=='es')return n;
+  return n.replace(/^Signed change order #/i,'Orden de cambio firmada #').replace(/^Change order #/i,'Orden de cambio #').replace(/^Draw request #/i,'Solicitud de pago #').replace(/^Invoice #/i,'Factura #').replace(/^Signed contract/i,'Contrato firmado').replace(/^Contract\b/i,'Contrato').replace(/^Daily update/i,'Reporte diario');}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fileUrl=id=>`/api/crm-public/portal/${token}/files/${id}`;
@@ -216,7 +219,7 @@ function render(){
     <div style="margin-top:12px"><div style="display:flex;flex-wrap:wrap;gap:8px"><label class="btn btn-o" style="cursor:pointer">${esc(t('addPhotos'))}<input type="file" accept="image/*" multiple style="display:none" onchange="upload(this)"></label><label class="btn btn-o cam-only" style="cursor:pointer">📷 ${esc(t('takePhoto'))}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="upload(this)"></label></div><div class="msg" id="up-msg"></div></div></div>
   ${docs.length||p.estimates.length?`<div class="card"><h2>${esc(t('documents'))}</h2>
     ${p.estimates.map(e=>`<div class="row"><a href="${esc(e.link)}${L==='es'?'?lang=es':''}">${esc(tm('estKind',e.kindKey,e.kind))} #${esc(e.number)}: ${esc(e.title)}</a><span class="tag">${esc(tm('estStatus',e.statusKey,e.status))} · ${money(e.total)}</span></div>`).join('')}
-    ${docs.map(f=>`<div class="row"><a href="${fileUrl(f.id)}" target="_blank" rel="noopener">${esc(f.caption||f.filename)}</a><span class="tag">${esc(ftag(f))}</span></div>`).join('')}</div>`:''}
+    ${docs.map(f=>`<div class="row"><a href="${fileUrl(f.id)}" target="_blank" rel="noopener">${esc(docName(f.caption||f.filename))}</a><span class="tag">${esc(ftag(f))}</span></div>`).join('')}</div>`:''}
   ${homeHtml(p)}
   <div class="card"><h2>${esc(t('message',{co:p.company.name||t('us')}))}</h2>
     <textarea id="m" rows="4" placeholder="${esc(t('msgPh'))}" aria-label="${esc(t('yourMsg'))}"></textarea>

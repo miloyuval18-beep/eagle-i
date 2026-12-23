@@ -654,7 +654,7 @@ body.on-ask .sh{display:none}
 .fx-sel{min-height:48px;border:1.5px solid rgba(201,155,69,.6);border-radius:10px;background:#0d0b08;color:#f4e9cf;font:inherit;font-size:16.5px;font-weight:600;padding:0 12px}
 .fx-exp{cursor:pointer}
 .fx-tbl{border:1.5px solid #c99b45;border-radius:12px;overflow:auto;background:#0b0907}
-.fx-tbl table{width:100%;border-collapse:collapse;min-width:1060px;font-variant-numeric:tabular-nums}
+.fx-tbl table{width:100%;border-collapse:collapse;min-width:900px;font-variant-numeric:tabular-nums}
 .fx-tbl th{background:linear-gradient(180deg,#2a2111,#17120b);color:#f6e7c4;font-size:15px;font-weight:800;padding:12px 8px;text-align:center;border-right:1px solid rgba(201,155,69,.3);line-height:1.2}
 .fx-tbl th small{font-weight:600;color:#d9ccb0}
 .fx-tbl td{padding:10px 8px;text-align:center;border-top:1px solid rgba(201,155,69,.28);border-right:1px solid rgba(201,155,69,.18);font-size:16.5px;color:#fff;vertical-align:middle}
@@ -984,7 +984,7 @@ body{background:var(--bg) linear-gradient(180deg,#e3e8f1 0,#eceff4 340px) no-rep
 .vo-see{display:flex;align-items:center;gap:6px;flex:1 1 auto}
 .vo-see span{font-weight:800;flex:none}
 .vo-see select{flex:1;max-width:220px}
-.vo-see select{font:inherit;font-size:16px;font-weight:700;border:1px solid rgba(20,22,28,.4);border-radius:8px;padding:5px 8px;min-height:38px;background:var(--bg2);color:#14161c}
+.vo-see select{font:inherit;font-size:16px;font-weight:700;border:1px solid rgba(20,22,28,.4);border-radius:8px;padding:5px 8px;min-height:38px;background:#fff8e6;color:#14161c}
 .vo-bar.edit{background:#c01b1b;color:#fff}
 .vo-bar.edit button{background:var(--bg2);color:#9a1414}
 .vo-bar button{flex:0 0 auto}
@@ -1882,6 +1882,35 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .gc-form label{display:block;font-size:14px;font-weight:700;margin:8px 0 4px}.gc-form select{width:100%}
 .gc-empty{padding:4px 0;font-size:17px;line-height:1.5}
 .ap-tell{margin-top:8px;width:100%;justify-content:center}.ap-tellbox:empty{display:none}.ap-rev{margin-top:6px;color:var(--gold,#d4af61)}
+/* ---- Small fixes from the Dec 22 site check ---- */
+.fx-tbl td:nth-child(2){width:205px;min-width:205px;max-width:205px}.fx-tbl .fx-proj{max-width:100%;min-width:0}.fx-tbl .fx-proj>span:last-child{min-width:0;flex:1}.fx-tbl td:nth-child(2) *{white-space:normal}
+.dx-pill:not(.ok):not(.bad) .dx-dot{background:rgba(255,231,174,.18);color:#ffe7ae}
+/* Financials: the row buttons say what they open; "Quick actions" is a heading, not a button. */
+.fx-acts button{width:auto;height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;font-weight:700;color:#f4e9cf}
+@media (min-width:1001px){.fx-acts button{width:40px;padding:0;justify-content:center}.fx-acts button span{display:none}}
+.fx-qh{background:none!important;color:#f4e9cf!important;padding:6px 4px!important;box-shadow:none!important}
+/* Approval cards: Approve across the top, the other buttons two to a row. */
+.ap-item .pl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ap-item .pl-acts>:first-child{grid-column:1/-1}.ap-item .pl-acts>*{justify-content:center;text-align:center;margin:0}
+.ap-item .pl-acts>:last-child:nth-child(even){grid-column:1/-1}
+@media (max-width:1000px){#fx-secs .fx-more{align-self:center;flex:0 0 auto;margin:0 4px 0 0}}
+/* Financials: the tabs wrap onto a second line on a computer instead of running off the edge. */
+@media (min-width:1001px){.fx-tabs{flex-wrap:wrap;overflow:visible}}
+/* Month view: an item gets two lines before it is cut, so the name is readable. */
+.cv-day .cv-i{align-items:flex-start}
+.cv-day .cv-i span.t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;overflow-wrap:anywhere}
+/* On a phone the menu bar has Ask; the floating button only covered the bottom of every screen. */
+@media (max-width:640px){.ai-fab{display:none!important}}
+/* Change orders on a phone: the status goes above the title so the title gets the full width. */
+@media (max-width:640px){.co-top{flex-direction:column-reverse;align-items:flex-start;gap:6px}}
+/* The red bell sits on the icon's top-left corner, clear of the title. */
+.dx-bell{right:auto;left:-10px;top:-10px;width:24px;height:24px}.dx-bell .dx-i{width:14px;height:14px;flex-basis:14px}
+/* Nothing may make the page wider than the phone (it pushed the menu bar off the edge). */
+body{overflow-x:clip}
+.pl-tag{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+@media (max-width:420px){
+  .cr-nav{gap:0;padding:0 2px}
+  .cr-tab{min-width:0;font-size:12.5px;letter-spacing:-.2px;padding:6px 0 5px}
+}
 </style>
 </head>
 <body>
@@ -1889,7 +1918,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   <div class="cr-bar">
     <div class="cr-brand">Eagle I <span>CRM</span></div>
     <div class="cr-company" id="cr-company"></div>
-    <button class="cr-menu-btn cr-find" onclick="srOpen()" aria-label="Search everything">🔍<span> Search</span></button>
+    <button class="cr-menu-btn cr-find" onclick="srOpen()" aria-label="Search everything">🔍<span style="margin-left:6px">Search</span></button>
     <button class="cr-menu-btn" id="cr-menu-btn" aria-haspopup="true" aria-expanded="false" onclick="crMenu()">Account ▾</button>
     <div class="cr-menu" id="cr-menu" role="menu">
       <div class="who" id="cr-who"></div>
@@ -1937,7 +1966,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   </div>
   <section class="view" id="view-ask"><div id="ask-host" class="ask-host"></div></section>
   <section class="view" id="view-pipeline">
-    <div class="sh"><div><div class="st">Customers</div><div class="ss">Every job you're selling, from first contact to finished project. Move a project to a new status and Eagle I sends the emails for that status for you, once you've approved them in Automatic emails.</div></div>
+    <div class="sh"><div><div class="st">Customers</div><div class="ss">Every customer, from first call to finished job. Change a status and Eagle I sends that status's emails, once you've approved them in Automatic emails.</div></div>
       <button class="btn btn-blue" onclick="plNewDeal()">＋ Add a project</button></div>
     <div id="pl-subbar"></div>
     <div id="pl-setup-banner"></div>
@@ -2088,7 +2117,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
         <div class="fx-sec" data-s="jobs">
           <div class="fx-filters">
             <label class="fx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="fx-q" type="search" placeholder="Search a project, client or address…" oninput="fxTable()"></label>
-            <select id="fx-st" class="fx-sel" onchange="fxStatus()" aria-label="Which jobs"><option value="">All running jobs</option><option value="production">In progress</option><option value="signed">Pre-construction</option><option value="done">Include complete</option></select>
+            <select id="fx-st" class="fx-sel" onchange="fxStatus()" aria-label="Which jobs"><option value="">All running jobs</option><option value="production">In production</option><option value="signed">Contract signed</option><option value="done">Include complete</option></select>
             <select id="fx-pm" class="fx-sel" onchange="fxTable()" aria-label="Project manager"></select>
             <button class="fx-sel fx-exp" onclick="fxExport()">⬇ Export</button>
           </div>
@@ -2651,6 +2680,8 @@ const CR_TAB_OF={needs:'home',sops:'jobs',ids:'jobs',refs:'reports',growth:'repo
 function crView(v){
   // My Priorities (Today) is its own screen, opened from Home's My Priorities box.
   if(v==='approvals'){v='needs';AP.scroll=true;}
+  // Leaving Ask closes its "Talk or type?" question; it is asked again next time.
+  if(v!=='ask'&&document.querySelector('#ux-modal .tk-choose'))uxClose();
   // Screens that only the owner and admins can change: anyone else lands on Home instead of a form that can't save.
   {const need={company:'settings',auto:'settings',setup:'settings',billing:'billing',reports:'reports'}[v];if(need&&CR.me&&!crCan(need)){showNotif('That’s for the owner and admins','Ask them if something there needs changing.');v='home';}}
   if(CR.vDirty&&CR.vDirty!==v&&CR.view===CR.vDirty&&!confirm('You typed something on this screen that isn’t saved yet. Leave without saving?'))return;
@@ -2757,7 +2788,7 @@ async function lkOpen(){
   uxOpen(uxHead('👁 See as someone else','See the CRM exactly as one of your roles or people sees it. Nothing can be changed while you look.')+'<div id="lk-box"><div class="sm">Loading…</div></div>');
   try{const o=await plApi('/api/crm/look-as');
     document.getElementById('lk-box').innerHTML=`${o.people.length?`<div class="pl-h">A person on your team</div><div class="pl-list">${o.people.map(p=>`<button class="pl-card" onclick="lkGo('user:${p.id}',this)"><div class="pl-card-title">👤 ${uxEsc(p.name)}</div><div class="pl-card-sub">${uxEsc(p.roleLabel)}</div></button>`).join('')}</div>`:''}
-      <div class="pl-h">A role</div><div class="pl-list">${o.roles.map(r=>`<button class="pl-card" onclick="lkGo('${r.role}',this)"><div class="pl-card-title">${uxEsc(r.label)}</div><div class="pl-card-sub">What anyone with this role sees</div></button>`).join('')}</div>
+      <div class="pl-h">A role</div><div class="sm" style="margin-top:0">What anyone with that role sees.</div><div class="vd-mbtns" style="margin-top:6px">${o.roles.map(r=>`<button class="btn-xs" onclick="lkGo('${r.role}',this)">${uxEsc(r.label)}</button>`).join('')}</div>
       <div class="pl-h">Outside the team</div><div class="pl-list"><button class="pl-card" onclick="voHomeowners()"><div class="pl-card-title">🏠 A homeowner</div><div class="pl-card-sub">A project’s homeowner page, as they see it</div></button></div>`;}
   catch(e){document.getElementById('lk-box').innerHTML=`<div class="pl-empty">${uxEsc(e.message)}</div>`;}
 }
@@ -2835,7 +2866,7 @@ async function crHealth(){
   try{const g=await plApi('/api/crm/google');
     const bad=(g.connection&&g.connection.status==='error')||(g.mailboxes||[]).some(m=>m.status==='error'&&(m.mine||crCan('settings')));
     const b=document.getElementById('cr-menu-btn');b.classList.toggle('alert',!!bad);b.title=bad?'Google needs attention: see Company details':'';
-    const c=[...document.querySelectorAll('#cr-menu button')].find(x=>/Company details/.test(x.textContent));if(c)c.textContent=bad?'⚠ Company details: Google needs attention':'Company details';
+    const c=[...document.querySelectorAll('#cr-menu button')].find(x=>/Company details/.test(x.textContent));if(c)c.textContent=bad?'⚠ Company details: Google needs attention':'🏢 Company details';
   }catch(e){}
 }
 async function crActivate(btn){
@@ -2870,6 +2901,8 @@ const cvAdd=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDa
 const cvDow=day=>new Date(day+'T12:00:00Z').getUTCDay();
 const cvDayOf=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:CV_TZ});
 const cvTime=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:CV_TZ,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(' AM','a').replace(' PM','p');
+// The full form for windows and messages: "10 am", "2:30 pm".
+const cvTimeL=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:CV_TZ,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(' AM',' am').replace(' PM',' pm');
 const cvHM=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:CV_TZ,hour:'2-digit',minute:'2-digit'});
 const cvNice=(day,o)=>new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...(o||{weekday:'short',month:'short',day:'numeric'})});
 const cvKind=i=>i.type==='event'&&i.kind==='inspection'?'inspection':i.type==='event'&&i.kind==='delivery'?'delivery':i.type;
@@ -2964,7 +2997,9 @@ function cvRender(){
   const cnt={};for(const i of d.items)cnt[i.type]=(cnt[i.type]||0)+1;
   const alerts=d.items.filter(cvAlert).length;
   const chips=Object.entries(d.types).filter(([t])=>cnt[t]||CV.off.has(t)).map(([t,l])=>`<button class="cv-chip cv-t-${t}${CV.off.has(t)?' off':''}" onclick="cvToggle('${t}')" aria-pressed="${!CV.off.has(t)}">${cvIc(t)}${uxEsc(l)} <b>${cnt[t]||0}</b></button>`).join('');
-  document.getElementById('cv-chips').innerHTML=(alerts?`<button class="cv-chip warn${CV.onlyWarn?' on':''}" onclick="CV.onlyWarn=!CV.onlyWarn;cvRender()">${cvIc('alert')}${alerts} Need${alerts===1?'s':''} a Look</button>`:'')+chips;
+  // The color guide shows, counts and hides each kind; up here only what needs a look (and any kind that's hidden, to bring it back).
+  const hiddenChips=Object.entries(d.types).filter(([t])=>CV.off.has(t)).map(([t,l])=>`<button class="cv-chip cv-t-${t} off" onclick="cvToggle('${t}')" aria-pressed="false">${cvIc(t)}${uxEsc(l)} hidden</button>`).join('');
+  document.getElementById('cv-chips').innerHTML=(alerts?`<button class="cv-chip warn${CV.onlyWarn?' on':''}" onclick="CV.onlyWarn=!CV.onlyWarn;cvRender()">${cvIc('alert')}${alerts} need${alerts===1?'s':''} a look</button>`:'')+hiddenChips;
   document.getElementById('cx-side').innerHTML=cvSide(d);
   {const co=document.getElementById('cx-co');if(co)co.textContent=dbCompany();}
   // Google
@@ -3026,7 +3061,7 @@ const cvFind=k=>CV.data&&CV.data.items.find(i=>i.key===k);
 function cvOpen(key){
   const i=cvFind(key);if(!i)return;
   const k=cvKind(i),T=(CV.data.types||{});
-  const when=i.allDay?(i.end&&i.end!==i.start?`${cvNice(i.start)} – ${cvNice(i.end)}`:cvNice(i.start,{weekday:'long',month:'long',day:'numeric'})):`${cvNice(cvDayOf(i.start),{weekday:'long',month:'long',day:'numeric'})}, ${cvTime(i.start)}${i.end&&i.end!==i.start?' – '+cvTime(i.end):''}`;
+  const when=i.allDay?(i.end&&i.end!==i.start?`${cvNice(i.start)} – ${cvNice(i.end)}`:cvNice(i.start,{weekday:'long',month:'long',day:'numeric'})):`${cvNice(cvDayOf(i.start),{weekday:'long',month:'long',day:'numeric'})}, ${cvTimeL(i.start)}${i.end&&i.end!==i.start?' – '+cvTimeL(i.end):''}`;
   const label=i.type==='event'?({meeting:'Meeting',inspection:'Inspection',delivery:'Delivery',walkthrough:'Walkthrough',other:'Appointment'}[i.kind]||'Meeting'):(T[i.type]||i.type);
   const rows=[['🕑',uxEsc(when)]];
   if(i.who&&i.type!=='google')rows.push(['👤',uxEsc(i.who)]);
@@ -3067,7 +3102,7 @@ async function cvMoveFrom(key){
 async function cvMove(i,date,time,quiet){
   const was={date:i.allDay?i.start:cvDayOf(i.start),time:i.allDay?null:cvHM(i.start)};
   try{await plApi('/api/crm/calendar/move',{body:{type:i.type,id:i.id,date,time:time||null}});uxClose();cvLoad();
-    if(!quiet)crUndo(`Moved “${i.title}” to ${cvNice(date)}${time?' at '+cvTime(new Date(date+'T'+time+':00')):''}.`,()=>cvMove(i,was.date,was.time,true));}
+    if(!quiet)crUndo(`Moved “${i.title}” to ${cvNice(date)}${time?' at '+cvTimeL(new Date(date+'T'+time+':00')):''}.`,()=>cvMove(i,was.date,was.time,true));}
   catch(e){showNotif('Could not move it',e.message);}
 }
 function cvDrag(e,key){e.dataTransfer.setData('text/plain',key);e.dataTransfer.effectAllowed='move';}
@@ -3147,9 +3182,9 @@ async function clPractice(on){
 }
 /* ---------- search everything (lib/crmSearch.js) ---------- */
 const SR_ICON={deal:'🏠',vendor:'🛠',invoice:'💵',estimate:'📄',file:'📎',task:'☑️',event:'📅',chat:'✦'};
-const SR_KIND={deal:'Deal',vendor:'Sub / vendor',invoice:'Invoice',estimate:'Estimate',file:'File',task:'Task',event:'Calendar',chat:'Chat'};
+const SR_KIND={deal:'Project',vendor:'Sub / vendor',invoice:'Invoice',estimate:'Estimate',file:'File',task:'Task',event:'Calendar',chat:'Chat'};
 function srOpen(){
-  uxOpen(uxHead('Search everything','Customers, addresses, phone numbers, jobs, subs, invoice or estimate numbers, files, tasks…')+`<input id="sr-q" class="cred-input sr-in" type="search" placeholder="Type a name, address, phone or number" oninput="srRun()" autocomplete="off" aria-label="Search everything"><div id="sr-out" style="margin-top:12px"></div>`);
+  uxOpen(uxHead('Search everything','Names, addresses, phone numbers, jobs, subs, files…')+`<input id="sr-q" class="cred-input sr-in" type="search" placeholder="Type a name, address, phone or number" oninput="srRun()" autocomplete="off" aria-label="Search everything"><div id="sr-out" style="margin-top:12px"></div>`);
   setTimeout(()=>{const i=document.getElementById('sr-q');if(i)i.focus();},60);
 }
 let srTimer=null,srSeq=0;
@@ -3379,6 +3414,7 @@ async function fxLoad(){
   fxShow();
 }
 function fxGo(sec){
+  if(sec==='invoices'&&ivOff())sec='draws'; // billing is in QuickBooks: payments are recorded on the draws
   // The table's own views (all jobs, draws, change orders, orders) share one table, filtered.
   if(['jobs','draws','cos','orders'].includes(sec)){FX.mode=sec;FX.sec='jobs';}else FX.sec=sec;
   fxShow();document.querySelector('.fx-main').scrollIntoView({block:'start',behavior:'smooth'});
@@ -3387,30 +3423,31 @@ function fxShow(){
   const money=crCan('money'),d=FX.data,t=d&&d.totals;
   const active=FX.sec==='jobs'?FX.mode:FX.sec;
   // the left side
-  const secs=FX_SECS.filter(([k])=>money||['estimates','catalog','products'].includes(k));
+  // The money views are the tabs above the table; the list on the left holds the other screens.
+  const secs=FX_SECS.filter(([k])=>money?!['jobs','draws','invoices','cos','orders','cash'].includes(k):['estimates','catalog','products'].includes(k));
   const badge={draws:t&&t.pendingDraws.count,invoices:t&&t.openInvoices.count,cos:t&&t.changeOrders.count,orders:t&&t.onOrder.count};
-  document.getElementById('fx-secs').innerHTML=secs.map(([k,l,ic])=>`<button class="fx-nb${active===k?' on':''}" onclick="fxGo('${k}')">${fxI(ic)}<span>${l}</span>${badge[k]?`<em>${badge[k]}</em>`:''}</button>`).join('');
-  document.getElementById('fx-views').innerHTML=money&&crCan('see_all')?`<div class="fx-vh">My view</div><button class="fx-vb${FX.mine?' on':''}" onclick="FX.mine=true;fxShow()">${fxI('user')}Project manager view</button><button class="fx-vb${!FX.mine?' on':''}" onclick="FX.mine=false;fxShow()">${fxI('grid')}Administration view</button>`:'';
+  document.getElementById('fx-secs').innerHTML=(money?'<div class="fx-vh fx-more">More</div>':'')+secs.map(([k,l,ic])=>`<button class="fx-nb${active===k?' on':''}" onclick="fxGo('${k}')">${fxI(ic)}<span>${l}</span>${badge[k]?`<em>${badge[k]}</em>`:''}</button>`).join('');
+  document.getElementById('fx-views').innerHTML=money&&crCan('see_all')?`<div class="fx-vh">Show</div><button class="fx-vb${FX.mine?' on':''}" onclick="FX.mine=true;fxShow()">${fxI('user')}My jobs</button><button class="fx-vb${!FX.mine?' on':''}" onclick="FX.mine=false;fxShow()">${fxI('grid')}All jobs</button>`:'';
   // the boxes on top
   const k=(cls,ic,label,v,sub,go,alert)=>`<button class="fx-k ${cls}" onclick="fxGo('${go}')">${fxI(ic)}<span><b>${label}</b><strong>${fxM(v)}</strong><small>${sub}</small></span>${alert?'<i class="fx-bang">!</i>':''}</button>`;
   const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   document.getElementById('fx-kpis').innerHTML=money&&t?[
     k('gold','layers','Pending draws',t.pendingDraws.amount,pl(t.pendingDraws.count,'draw'),'draws'),
-    k('red','truck','On order (not paid)',t.onOrder.amount,pl(t.onOrder.count,'purchase order'),'orders'),
+    k('red','truck','On order (not paid)',t.onOrder.amount,pl(t.onOrder.count,'order'),'orders'),
     k('blue','inv','Client invoices (open)',t.openInvoices.amount,pl(t.openInvoices.count,'invoice'),'invoices'),
     k('purple','pen','Change orders (waiting)',t.changeOrders.amount,pl(t.changeOrders.count,'change order'),'cos'),
     k('amber','clock','Orders due (7 days)',t.due7.amount,pl(t.due7.count,'order'),'orders',t.due7.count>0),
     k('green','check','Owed to you (overdue)',t.overdue.amount,pl(t.overdue.count,'invoice'),'invoices',t.overdue.count>0)].join(''):'';
   // the tabs
   const tabs=[['jobs','Project financials','home'],['draws','Pending draws','layers'],['orders','On order','truck'],['invoices','Invoices','inv'],['cos','Change orders','pen'],['cash','Cash flow','chart']];
-  document.getElementById('fx-tabs').innerHTML=money?tabs.map(([k,l,ic])=>`<button role="tab" aria-selected="${active===k}" class="${active===k?'on':''}" onclick="fxGo('${k}')">${fxI(ic)}${l}</button>`).join(''):'';
+  document.getElementById('fx-tabs').innerHTML=money?tabs.filter(([k])=>!(k==='invoices'&&ivOff())).map(([k,l,ic])=>`<button role="tab" aria-selected="${active===k}" class="${active===k?'on':''}" onclick="fxGo('${k}')">${fxI(ic)}${l}</button>`).join(''):'';
   document.querySelectorAll('#view-estimates .fx-sec').forEach(e=>e.hidden=e.dataset.s!==FX.sec);
   // PM filter
   if(d){const pms=[...new Map(d.jobs.filter(j=>j.pmUserId).map(j=>[j.pmUserId,j.pm])).entries()];const pe=document.getElementById('fx-pm'),cur=pe.value;
     pe.innerHTML='<option value="">All PMs</option>'+pms.map(([id,n])=>`<option value="${id}"${id===cur?' selected':''}>${uxEsc(n||'PM')}</option>`).join('')+'<option value="none">No PM yet</option>';}
   // quick buttons
   const q=(ic,l,go)=>`<button onclick="${go}">${fxI(ic)}${l}</button>`;
-  document.getElementById('fx-qa').innerHTML=money?`<b class="fx-qh">Quick actions</b>${q('layers','Create draw',"fxPick('draw')")}${crCan('invoices')?q('inv','Create invoice',"fxPick('invoice')"):''}${q('card','Record payment',"fxGo('invoices')")}${q('bill','Add bill / expense',"fxPick('cost')")}${crCan('estimates')?q('swap','Enter change order',"fxPick('co')"):''}${q('chart','Financial report',"crView('reports')")}`:'';
+  document.getElementById('fx-qa').innerHTML=money?`<b class="fx-qh">Quick actions</b>${q('layers','Create draw',"fxPick('draw')")}${crCan('invoices')&&!ivOff()?q('inv','Create invoice',"fxPick('invoice')"):''}${q('card','Record payment',ivOff()?"fxGo('draws')":"fxGo('invoices')")}${q('bill','Add bill / expense',"fxPick('cost')")}${crCan('estimates')?q('swap','Enter change order',"fxPick('co')"):''}${q('chart','Financial report',"crView('reports')")}`:'';
   if(FX.sec==='jobs')fxTable();
 }
 function fxStatus(){const v=document.getElementById('fx-st').value;const want=v==='done';if(want!==FX.done){FX.done=want;fxLoad();}else fxTable();}
@@ -3428,16 +3465,16 @@ function fxTable(){
   const empty={jobs:'No running jobs match.',draws:'No draws waiting right now. A draw shows here when it’s asked for: first it waits for the PM’s OK, then for the client to pay.',cos:'No change orders waiting for the client.',orders:'No purchase orders out right now.'}[FX.mode];
   if(!rows.length){el.innerHTML=`<div class="pl-empty">${empty}</div>`;return;}
   const pc=v=>v==null?'':`<small>${v}%</small>`;
-  const dr=j=>!j.draw?'<span class="fx-dash">—</span>':`<span class="fx-pill ${j.draw.state==='next'?'soft':'gold'}"><b>${j.draw.amount==null?'Amount not set':fxM(j.draw.amount)}</b><small>Draw #${j.draw.number} · ${j.draw.state==='waiting'?'PM to OK':j.draw.state==='sent'?'Sent':'Next'}</small></span>`;
+  const dr=j=>!j.draw?'<span class="fx-dash">—</span>':`<span class="fx-pill ${j.draw.state==='next'?'soft':'gold'}"><b>${j.draw.amount==null?'Amount not set':fxM(j.draw.amount)}</b><small>${uxEsc(j.draw.title||('Draw #'+j.draw.number))} · ${j.draw.state==='waiting'?'PM to OK':j.draw.state==='sent'?'Sent':'Next'}</small></span>`;
   const sp=j=>j.onOrderN?`<span class="fx-pill red"><b>${fxM(j.onOrder)}</b><small>${j.onOrderN} on order</small></span>`:'<span class="fx-dash">$0</span>';
-  const stc={'In Progress':'go','Pre-Construction':'pre','Complete':'done'};
+  const stc={'In production':'go','Contract signed':'pre','Complete':'done'};
   el.innerHTML=`<table><thead><tr><th>#</th><th class="l">Project / address<br><small>Client / PM</small></th><th>Contract value</th><th>Billed to date</th><th>Paid to date</th><th>Next draw</th><th>Spent to date</th><th>On order</th><th>Status</th><th>Open</th></tr></thead><tbody>
     ${rows.map((j,n)=>`<tr onclick="jbOpen('${j.id}')"><td class="fx-n">#${n+1}</td>
       <td class="l"><div class="fx-proj"><span class="fx-ph" style="background-image:url('${j.photo||'/stock/'+FX_PH[n%FX_PH.length]+'.jpg'}')"></span><span><b>${uxEsc(j.address?j.address.split(',')[0]:j.title)}</b><small>${uxEsc([j.address?j.title:j.client,j.pm?'PM: '+j.pm:'No PM yet'].filter(Boolean).join(' · '))}</small></span></div></td>
-      <td><b>${fxM(j.contract)}</b></td><td><b>${fxM(j.billed)}</b>${pc(j.billedPct)}</td><td><b>${fxM(j.paid)}</b>${pc(j.paidPct)}</td>
+      <td>${j.contract?`<b>${fxM(j.contract)}</b>`:'<span class="sm">Not set</span>'}</td><td><b>${fxM(j.billed)}</b>${pc(j.billedPct)}</td><td><b>${fxM(j.paid)}</b>${pc(j.paidPct)}</td>
       <td>${dr(j)}</td><td><b>${fxM(j.spent)}</b>${j.spentPct!=null?`<small${j.spentPct>100?' class="bad"':''}>${j.spentPct}% of budget</small>`:''}</td><td>${sp(j)}</td>
       <td><span class="fx-st ${stc[j.status]||''}">${j.status}</span></td>
-      <td><span class="fx-acts"><button onclick="event.stopPropagation();jbOpen('${j.id}')" aria-label="Open the job">${fxI('eye')}</button><button onclick="event.stopPropagation();plOpenDeal('${j.id}')" aria-label="Open the project">${fxI('pen')}</button></span></td></tr>`).join('')}
+      <td><span class="fx-acts"><button onclick="event.stopPropagation();jbOpen('${j.id}')" aria-label="Open the job" title="Open the job">${fxI('eye')}<span>Job</span></button><button onclick="event.stopPropagation();plOpenDeal('${j.id}')" aria-label="Open the customer" title="Customer details">${fxI('pen')}<span>Details</span></button></span></td></tr>`).join('')}
     </tbody><tfoot><tr><td></td><td class="l"><b>Total (${rows.length} job${rows.length===1?'':'s'})</b></td><td><b>${fxM(rows.reduce((t,j)=>t+j.contract,0))}</b></td><td><b>${fxM(rows.reduce((t,j)=>t+j.billed,0))}</b></td><td><b>${fxM(rows.reduce((t,j)=>t+j.paid,0))}</b></td><td></td><td><b>${fxM(rows.reduce((t,j)=>t+j.spent,0))}</b></td><td></td><td></td><td></td></tr></tfoot></table>`;
 }
 function fxExport(){
@@ -3467,8 +3504,8 @@ async function esLoad(){
     const money=crCan('money');document.getElementById('es-money').hidden=!money;
     prLoad();
     if(money){cfLoad();plApi('/api/crm/costing').then(({jobs})=>{
-      document.getElementById('jc-all').innerHTML=jobs.length?jobs.map(j=>`<button class="pl-card" onclick="jbOpen('${j.id}')"><div class="pl-card-top"><div class="pl-card-title">${uxEsc(j.title)}</div><div class="pl-card-val">${j.marginPct==null?'—':j.marginPct+'%'}</div></div>
-        <div class="pl-card-sub">Contract ${esMoney(j.contract)} · spent ${esMoney(j.actual)}${j.hasBudget?' of '+esMoney(j.budget)+' budget':''}</div>
+      document.getElementById('jc-all').innerHTML=jobs.length?jobs.map(j=>`<button class="pl-card" onclick="jbOpen('${j.id}')"><div class="pl-card-top"><div class="pl-card-title">${uxEsc(j.title)}</div><div class="pl-card-val" style="text-align:right">${j.marginPct==null?'<span class="sm">No budget yet</span>':j.marginPct+'%<div class="sm" style="font-weight:400">margin</div>'}</div></div>
+        <div class="pl-card-sub">Contract ${j.contract?esMoney(j.contract):'not set'} · spent ${esMoney(j.actual)}${j.hasBudget?' of '+esMoney(j.budget)+' budget':''}</div>
         <div class="pl-tags">${j.progressPct!=null?`<span class="pl-tag">${j.progressPct}% done</span>`:''}${j.spentPct!=null?`<span class="pl-tag${j.overPace?' warn':''}">${j.spentPct}% of budget spent</span>`:''}<span class="pl-tag">Collected ${esMoney(j.collected)}</span></div></button>`).join(''):'<div class="pl-empty">No signed jobs yet. A project shows up here once its contract is signed.</div>';
     }).catch(()=>{});}
     const y=new Date().getFullYear();
@@ -3644,7 +3681,7 @@ const tmName=(id)=>{const m=CR.team.find(x=>x.id===id);return m?(m.name||m.email
 function tmRoleOpts(cur){return tmRoles().filter(o=>o.key!=='owner').map(o=>`<option value="${o.key}"${cur===o.key?' selected':''}>${uxEsc(o.label)}</option>`).join('');}
 // People someone in this role may report to: anyone in a higher role.
 function tmBossOpts(role,cur,selfId){
-  return `<option value="">The owner and admins</option>`+CR.team.filter(m=>m.id!==selfId&&tmRank(m.role)>tmRank(role)).map(m=>`<option value="${m.id}"${cur===m.id?' selected':''}>${uxEsc(m.name||m.email)} · ${uxEsc(m.role_label||tmLabel(m.role))}</option>`).join('');
+  return `<option value="">${role==='admin'?'The owner':'The owner and admins'}</option>`+CR.team.filter(m=>m.id!==selfId&&tmRank(m.role)>tmRank(role)).map(m=>`<option value="${m.id}"${cur===m.id?' selected':''}>${uxEsc(m.name||m.email)} · ${uxEsc(m.role_label||tmLabel(m.role))}</option>`).join('');
 }
 function tmAbout(role){const x=tmRoles().find(o=>o.key===role);return x?uxEsc(x.about):'';}
 async function tmLoad(){
@@ -3671,17 +3708,18 @@ async function tmLoad(){
       <label class="pl-switch" style="align-items:flex-start"><input type="radio" name="tm-vis" value="everyone" ${d.visibility==='everyone'?'checked':''} onchange="tmVis('everyone')"><span><b>Everyone sees everyone’s</b><br><span class="sm">Good for a small team that all works together.</span></span></label>
     </div>`:''}</div>`;
   TMN={};d.members.forEach(m=>TMN[m.id]=m.name||m.email);
+  if(typeof TMOPEN==='undefined')window.TMOPEN=new Set(); // whose card is open stays open after a change
   list.innerHTML=d.members.map(m=>{
     const isMe=CR.me&&m.id===CR.me.userId;
     const canEdit=manage&&m.role!=='owner'&&!isMe;
     const boss=m.reports_to?tmName(m.reports_to):'';
     const under=d.members.filter(x=>x.reports_to===m.id);
     const line=m.disabled_at?'⏸ Turned off '+new Date(m.disabled_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+': can’t sign in':m.role==='owner'?'Runs the company':boss?'Reports to '+uxEsc(boss):m.role==='admin'?'Reports to the owner':'Reports to the owner and admins';
-    return `<div class="pl-item"><div class="pl-card-top"><div><div class="pl-item-t">${uxEsc(m.name||m.email)}${isMe?' (you)':''}</div><div class="pl-item-d">${uxEsc(m.email)} · ${m.open_deals} open project${m.open_deals===1?'':'s'}</div><div class="pl-item-d">${line}${under.length?' · '+(under.length===1?'1 person reports':under.length+' people report')+' to them':''}</div></div><span class="pl-pill${m.role==='owner'?' on':''}">${uxEsc(m.role_label||tmLabel(m.role))}</span></div>
-      ${canEdit?`<div class="pl-form" style="margin-top:8px">
+    return `<div class="pl-item"><div class="pl-card-top co-top"><div style="min-width:0"><div class="pl-item-t">${uxEsc(m.name||m.email)}${isMe?' (you)':''}</div><div class="pl-item-d" style="overflow-wrap:normal;word-break:normal"><span style="display:inline-block;max-width:100%;overflow-wrap:anywhere">${uxEsc(m.email)}</span> · ${m.open_deals} open project${m.open_deals===1?'':'s'}</div><div class="pl-item-d">${line}${under.length?' · '+(under.length===1?'1 person reports':under.length+' people report')+' to them':''}</div></div><span class="pl-pill${m.role==='owner'?' on':''}">${uxEsc(m.role_label||tmLabel(m.role))}</span></div>
+      ${canEdit?`<details class="tm-edit"${TMOPEN.has(m.id)?' open':''} ontoggle="TMOPEN[this.open?'add':'delete']('${m.id}')"><summary class="btn-xs" style="display:inline-flex;list-style:none;cursor:pointer;margin-top:8px">✎ Change role or what they can do</summary><div class="pl-form" style="margin-top:8px">
         <div><label for="tm-r-${m.id}">Role</label><select id="tm-r-${m.id}" onchange="tmRole('${m.id}',this.value)">${tmRoleOpts(m.role)}</select></div>
         <div><label for="tm-b-${m.id}">Reports to</label><select id="tm-b-${m.id}" onchange="tmBoss('${m.id}',this.value)">${tmBossOpts(m.role,m.reports_to||'',m.id)}</select></div>
-      </div>${tmPermsHtml(m)}<div class="pl-acts">${m.disabled_at?`<button class="btn-xs p" onclick="tmActive('${m.id}',true)">Turn back on</button>`:`<button class="btn-xs" onclick="tmActive('${m.id}',false)">Turn off</button>`}<button class="btn-xs" onclick="tmHandover('${m.id}')">Hand over their work</button><button class="btn-xs" style="color:var(--red)" onclick="tmRemove('${m.id}')">Remove</button></div>`:tmPermsSummary(m)}</div>`;
+      </div>${tmPermsHtml(m)}<div class="pl-acts">${m.disabled_at?`<button class="btn-xs p" onclick="tmActive('${m.id}',true)">Turn back on</button>`:`<button class="btn-xs" onclick="tmActive('${m.id}',false)">Turn off</button>`}<button class="btn-xs" onclick="tmHandover('${m.id}')">Hand over their work</button><button class="btn-xs" style="color:var(--red)" onclick="tmRemove('${m.id}')">Remove</button></div></details>`:tmPermsSummary(m)}</div>`;
   }).join('');
   document.getElementById('tm-invites').innerHTML=d.invites.length?'<div class="pl-h">Waiting to join</div><div class="pl-list">'+d.invites.map(i=>`<div class="pl-item"><div class="pl-item-t">${uxEsc(i.name||i.email)}</div><div class="pl-item-d">${uxEsc(i.email)} · ${uxEsc(tmLabel(i.role))}${i.reports_to?' · will report to '+uxEsc(tmName(i.reports_to)):''} · invited ${new Date(i.created_at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}, link works until ${new Date(i.expires_at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</div>${manage?`<div class="pl-acts"><button class="btn-xs" onclick="tmCancel('${i.id}')">Cancel invitation</button></div>`:''}</div>`).join('')+'</div>':'';
   tmTree(d.members);
@@ -4906,7 +4944,7 @@ function plRender(){
   el.innerHTML=list.map(x=>{
     const st=plStage(x.stage);
     const waiting=x.stage==='new'&&!x.first_response_at;
-    const tags=[...(x.grade&&!['signed','production','complete'].includes(x.stage)?[`<span class="pl-tag g${x.grade}" title="Fit score ${x.score}">Fit ${x.grade}</span>`]:[]),`<span class="pl-tag st-${uxEsc(x.stage)}">${uxEsc(st.label)}</span>`,`<span class="pl-tag">${plAgo(x.stage_entered_at)} in status</span>`];
+    const tags=[...(x.grade&&!['signed','production','complete'].includes(x.stage)?[`<span class="pl-tag g${x.grade}" title="Fit score ${x.score}">Fit ${x.grade}</span>`]:[]),`<span class="pl-tag">${plAgo(x.stage_entered_at)} in this status</span>`]; // the status itself is the box at the bottom
     if(waiting)tags.push(`<span class="pl-tag warn">Waiting ${plAgo(x.created_at)}</span>`);
     if(x.site_visit_at&&new Date(x.site_visit_at)>new Date(Date.now()-86400000))tags.push(`<span class="pl-tag">📅 ${new Date(x.site_visit_at).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span>`);
     if(CR.team.length>1)tags.push(`<span class="pl-tag">${x.owner_name?'👤 '+uxEsc(x.owner_name):'Unassigned'}</span>`);
@@ -4981,7 +5019,7 @@ async function plSaveNew(btn,anyway){
     if(matches.length){btn.disabled=false;document.getElementById('pln-err').innerHTML=`<div class="pl-banner" style="display:block"><b>This may already be in Customers:</b>${matches.map(m=>`<div style="margin-top:8px">“${uxEsc(m.title)}” · ${uxEsc(m.name)} · ${uxEsc(m.stage)} <span class="sm">(${uxEsc(m.why)})</span> <button class="btn-xs p" onclick="CR.dirty=false;uxClose();plOpenDeal('${m.id}')">Open that project</button></div>`).join('')}<div class="vd-mbtns"><button class="btn-xs" onclick="plSaveNew(this,true)">It’s different: add a new one anyway</button></div></div>`;return;}}catch(e){}}
   try{
     const r=await plApi('/api/crm/deals',{body:{...(document.getElementById('pln-sub')?{subsidiaryId:v('pln-sub')||null}:{}),name:v('pln-name'),phone:v('pln-phone'),email:v('pln-email'),address:v('pln-address'),title:v('pln-title'),projectType:v('pln-type')||null,value:v('pln-value'),stage:v('pln-stage'),source:v('pln-source'),note:v('pln-note'),ownerUserId:document.getElementById('pln-owner')?v('pln-owner'):undefined}});
-    uxClose();showNotif('Deal added',r.deal.title);await plLoad();
+    uxClose();showNotif('Project added',r.deal.title);await plLoad();
   }catch(e){document.getElementById('pln-err').textContent=e.message;btn.disabled=false;}
 }
 
@@ -4992,7 +5030,7 @@ function crWhen(t){const d=new Date(t),now=new Date();const day=x=>x.toLocaleDat
 // The one thing to do next on a deal, with a button that goes there.
 function plNextStep(x,n){
   if(!n)return '';
-  const go={tasks:['See tasks',"document.getElementById('pld-task').scrollIntoView({block:'center'})"],invoices:['See invoices',"document.getElementById('pld-inv').scrollIntoView({block:'center'})"],estimates:['See estimates',"document.getElementById('pld-est').scrollIntoView({block:'center'})"],job:['Open the job',`jbOpen('${x.id}')`],stage:['Change the status',"document.getElementById('pld-stage').focus()"]}[n.action];
+  const go={tasks:['See tasks',"document.getElementById('pld-task').scrollIntoView({block:'center'})"],invoices:['See invoices',"document.getElementById('pld-inv').scrollIntoView({block:'center'})"],estimates:['See estimates',"document.getElementById('pld-est').scrollIntoView({block:'center'})"],job:['Open the job',`jbOpen('${x.id}')`],stage:['Change the status',"(document.querySelector('.pld-more')||{}).open=true;document.getElementById('pld-stage').focus()"]}[n.action];
   const contact=n.action==='contact'?(x.contact_phone?`<a class="btn-xs p" href="tel:${uxEsc(x.contact_phone)}">📞 Call</a>`:'')+(x.contact_email?`<a class="btn-xs" href="mailto:${uxEsc(x.contact_email)}">✉️ Email</a>`:''):'';
   return `<div class="nx nx-${n.tone}"><div class="nx-l">Next step</div><div class="nx-t">${uxEsc(n.text)}</div>${go||contact?`<div class="vd-mbtns" style="margin-top:8px">${go?`<button class="btn-xs p" onclick="${go[1]}">${go[0]}</button>`:''}${contact}</div>`:''}</div>`;
 }
@@ -5047,9 +5085,9 @@ async function jbdBrief(){
 function jbdCard(j,go){
   const s=j.schedule,co=j.changeOrders,r=j.reports,is=j.issues,cl=j.client;
   const f=(label,text,cls='')=>`<div class="jbd-f ${cls}"><b>${label}</b>${uxEsc(text)}</div>`;
-  const sched=s.status==='behind'?(s.text||'Behind'):s.status==='ahead'?'Ahead':s.status==='on_time'?'On time':'No word yet';
+  const sched=s.status==='behind'?(s.text||'Behind'):s.status==='ahead'?'Ahead':s.status==='on_time'?'On time':'No update yet';
   const cos=co.waiting?`${co.waiting} waiting for the client${co.oldestDays?` (${co.oldestDays}d)`:''}`:co.drafts?`${co.drafts} being written`:'None pending';
-  const reps=!j.pmUserId?'No PM assigned':r.missedDaily||r.missedWeekly?[r.missedDaily?`${r.missedDaily} daily missed`:'',r.missedWeekly?`${r.missedWeekly} weekly missed`:''].filter(Boolean).join(', '):r.today==='done'?'All in (today’s is in)':'All in';
+  const reps=!j.pmUserId?'No PM assigned':r.missedDaily||r.missedWeekly?[r.missedDaily?`${r.missedDaily} daily update${r.missedDaily===1?'':'s'} missed`:'',r.missedWeekly?`${r.missedWeekly} weekly report${r.missedWeekly===1?'':'s'} missed`:''].filter(Boolean).join(', '):r.today==='done'?'All in (today’s is in)':'All in';
   const iss=is.open||is.safety||is.failedInspections?[is.open?`${is.open} open`:'',is.safety?`${is.safety} safety`:'',is.failedInspections?`${is.failedInspections} failed inspection`:''].filter(Boolean).join(', '):'None open';
   const cli=cl.unanswered?`Email unanswered`:cl.last?`${jbdAgo(cl.daysSince)}`:'None on record';
   const lvl=key=>{const x=j.reasons.filter(q=>q.key===key);return x.some(q=>q.level==='red')?'bad':x.length?'warn':'';};
@@ -5058,7 +5096,7 @@ function jbdCard(j,go){
     <div class="jbd-row1"><span class="jbd-light" aria-hidden="true">${JBD_L[j.light][0]}</span><div style="min-width:0">
       <div class="jbd-name">${uxEsc(j.title)}</div><div class="jbd-sub">${uxEsc([j.clientName,j.pm?('PM: '+j.pm):'',j.stage==='signed'?'Signed, not started':''].filter(Boolean).join(' · '))}</div>
       <div class="jbd-state">${JBD_L[j.light][1]}</div></div></div>
-    <div class="jbd-facts">${f('Schedule',sched+(s.percent!=null?` · ${s.percent}% done`:''),s.status==='behind'?lvl('schedule')||'warn':'')}${f('Change orders',cos,lvl('cos'))}${f('Reports',reps,lvl('reports'))}${f('Issues',iss,lvl('issues'))}${f('Client contact',cli,lvl('client'))}${s.finish?f('Finish',jbdDay(s.newFinish||s.finish)):''}</div>
+    <div class="jbd-facts">${f('Schedule',sched+(s.percent!=null?` · ${s.percent}% done`:''),s.status==='behind'?lvl('schedule')||'warn':'')}${f('Change orders',cos,co.waiting||co.drafts?lvl('cos'):'')}${f('Reports',reps,lvl('reports'))}${f('Issues',iss,lvl('issues'))}${f('Client contact',cli,lvl('client'))}${s.finish?f('Finish',jbdDay(s.newFinish||s.finish)):''}</div>
     ${why.length?`<ul class="jbd-why">${why.map(q=>`<li class="${q.level}">${uxEsc(q.text)}</li>`).join('')}</ul>${j.reasons.length>3?`<div class="jbd-more">+ ${j.reasons.length-3} more</div>`:''}`:''}
   </button>`;
 }
@@ -5162,36 +5200,38 @@ function dbHtml(d){
   const ic=(k,cls='')=>`<svg class="dx-i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${DB_I[k]||DB_I.check}</svg>`;
   const tile=(icon,t,sub,go,cls='')=>`<button class="dx-t ${cls}" onclick="${go}">${ic(icon)}<span class="dx-tt"><b>${t.replace(/<br>/g,' <br>')}</b>${sub?`<span class="dx-sub">${sub}</span>`:''}</span>${chev}</button>`;
   // Row 1 (a few change with the person's job)
-  const lead=crPm()?tile('cal','My<br>Calendar',`${pl(r.visits.length,'visit')} this week`,"crView('calendar')")
-    :tile('leads','Check<br>My Leads',c.newLeads?`${c.newLeads} new this week`:'',"crView('pipeline')");
-  const due=x.draw?(x.draw.days<0?`${-x.draw.days} Day${x.draw.days===-1?'':'s'} Late`:x.draw.days===0?'Due Today':`Due in ${x.draw.days} Day${x.draw.days===1?'':'s'}`):'';
-  const draw=x.drawAsk?`<button class="dx-t dx-red" onclick="crView('needs')"><span class="dx-ib">${ic('coins')}<span class="dx-bell">${ic('bell')}</span></span><span class="dx-tt"><b>Draw <br>Requests</b><em class="dx-pill bad">${x.drawAsk.n} waiting for OK</em></span>${chev}</button>`
-    :x.draw?`<button class="dx-t dx-red" onclick="${x.draw.dealId?`jbOpen('${x.draw.dealId}')`:"crView('estimates')"}"><span class="dx-ib">${ic('coins')}<span class="dx-bell">${ic('bell')}</span></span><span class="dx-tt"><b>Draw Request <br>Due Soon</b><em class="dx-pill bad">${due}</em></span>${chev}</button>`
-    :crCan('money')?tile('coins','Draw<br>Requests','None due in 2 weeks',"crView('estimates')")
-    :tile('cal','This<br>Week',`${pl(r.visits.length,'visit')}, ${pl(r.phases.length,'phase')} starting`,"crView('calendar')");
-  const orders=tile('bell','Schedule<br>Material Alerts',x.orders?`<em class="dx-pill">${pl(x.orders,'order')} to send</em>`:'Get notified when to order',x.ordersNext?`jbOpen('${x.ordersNext.dealId}')`:"crView('jobs')");
+  const lead=crPm()?tile('cal','My<br>calendar',`${pl(r.visits.length,'visit')} this week`,"crView('calendar')")
+    :tile('leads','Check<br>my leads',c.newLeads?`${c.newLeads} new this week`:'',"crView('pipeline')");
+  const due=x.draw?(x.draw.days<0?`${-x.draw.days} day${x.draw.days===-1?'':'s'} late`:x.draw.days===0?'Due today':`Due in ${x.draw.days} day${x.draw.days===1?'':'s'}`):'';
+  const draw=x.drawAsk?`<button class="dx-t dx-red" onclick="crView('needs')"><span class="dx-ib">${ic('coins')}<span class="dx-bell">${ic('bell')}</span></span><span class="dx-tt"><b>Draw <br>requests</b><em class="dx-pill bad">${x.drawAsk.n} waiting for OK</em></span>${chev}</button>`
+    :x.draw?`<button class="dx-t dx-red" onclick="${x.draw.dealId?`jbOpen('${x.draw.dealId}')`:"crView('estimates')"}"><span class="dx-ib">${ic('coins')}<span class="dx-bell">${ic('bell')}</span></span><span class="dx-tt"><b>Draw request <br>due soon</b><em class="dx-pill bad">${due}</em></span>${chev}</button>`
+    :crCan('money')?tile('coins','Draw<br>requests','None due in 2 weeks',"crView('estimates')")
+    :tile('cal','This<br>week',`${pl(r.visits.length,'visit')}, ${pl(r.phases.length,'phase')} starting`,"crView('calendar')");
+  const orders=tile('bell','Material<br>order alerts',x.orders?`<em class="dx-pill">${pl(x.orders,'order')} to send</em>`:'Get notified when to order',x.ordersNext?`jbOpen('${x.ordersNext.dealId}')`:"crView('jobs')");
   const wave=(side)=>`<span class="dx-wave ${side}" aria-hidden="true">${[18,34,52,30,70,44,86,58,40,64,28,46,20,12].map(h=>`<i style="--h:${h}%"></i>`).join('')}</span>`;
-  const ask=`<button class="dx-ask" onclick="crView('ask')" aria-label="Ask Eagle I, your AI project assistant"><span class="dx-ring" aria-hidden="true"></span>${wave('l')}${wave('r')}<svg class="dx-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><b>Ask Eagle I</b><span>Your AI Project Assistant</span></button>`;
+  const ask=`<button class="dx-ask" onclick="crView('ask')" aria-label="Ask Eagle I, your AI project assistant"><span class="dx-ring" aria-hidden="true"></span>${wave('l')}${wave('r')}<svg class="dx-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><b>Ask Eagle I</b><span>Your AI project assistant</span></button>`;
   // Row 2: the photo tools
   const est=crCan('estimates');
-  const photo=(img,icon,t,go,show=true)=>show?`<button class="dx-p" onclick="${go}"><span class="dx-pi" style="background-image:url('/dash/${img}.jpg')"></span><span class="dx-pb">${ic(icon)}<b>${t.replace(/<br>/g,' <br>')}</b>${chev}</span></button>`:'';
-  const row2=[photo('quotes','cloud','Send Plans<br>for Quotes',"dbPick('quotes')",est&&crCan('subs')),photo('takeoff','clip','Upload Plans<br>for Takeoff',"dbPick('takeoff')",est),
-    photo('scope','clip','Upload<br>Scope of Work',"crView('sops')"),photo('design','bed','Design<br>My Space',"dbPick('design')"),photo('visit','pin','Create<br>Site Visit Report',"dbPick('visit')")].filter(Boolean);
+  const photo=(img,icon,t,go,show=true)=>show?`<button class="dx-p" onclick="${go}"><span class="dx-pi" style="background-image:url('${img.includes('/')?img:'/dash/'+img+'.jpg'}')"></span><span class="dx-pb">${ic(icon)}<b>${t.replace(/<br>/g,' <br>')}</b>${chev}</span></button>`:'';
+  const row2=[photo('quotes','cloud','Send plans<br>for quotes',"dbPick('quotes')",est&&crCan('subs')),photo('/stock/desk-calculator.jpg','clip','Upload plans<br>for takeoff',"dbPick('takeoff')",est),
+    photo('scope','clip','Upload<br>scope of work',"crView('sops')"),photo('design','bed','Design<br>my space',"dbPick('design')"),photo('/stock/house-dusk.jpg','pin','Create<br>site visit report',"dbPick('visit')")].filter(Boolean);
   // Row 3
-  const gantt=`<button class="dx-g" onclick="dbSchedule()"><span class="dx-gi" style="background-image:url('/dash/gantt.jpg')"></span><span class="dx-gt">${ic('check','dx-big')}<span><b>Is the Gantt Chart On Track?</b><span class="dx-sub">Get a project schedule status and next steps.</span></span></span>${chev}</button>`;
+  const gantt=`<button class="dx-g" onclick="dbSchedule()"><span class="dx-gi" style="background-image:url('/dash/gantt.jpg')"></span><span class="dx-gt">${ic('check','dx-big')}<span><b>Is the Gantt chart on track?</b><span class="dx-sub">Get a project schedule status and next steps.</span></span></span>${chev}</button>`;
   const pr=(cls,icon,t,n)=>`<button class="dx-pr ${cls}" onclick="crView('needs')">${ic(icon)}<b>${t}</b><em>${n}</em>${chev}</button>`;
-  const prio=`<section class="dx-box dx-prio"><h2>${ic('cal')}My Priorities</h2>${pr('bad','alert','Needs My Attention – Urgent',p.urgent)}${pr('','alert','Needs Attention',p.attention)}${pr('ok','check','Follow Up',p.follow)}</section>`;
-  const st=(img,icon,t,ok,okT,noT,go,info)=>`<button class="dx-box dx-st" onclick="${go}"><span class="dx-sti" style="background-image:url('/dash/${img}.jpg')"></span><span class="dx-stt"><b>${ic(icon)}${t}</b><em class="dx-pill ${ok?'ok':'bad'}"><span class="dx-dot">${ok?'✓':'!'}</span>${ok?okT:noT}</em></span><span class="dx-info" title="${info}" aria-hidden="true">i</span></button>`;
-  const status=`<div class="dx-sts">${st('photos','cam','Job Site Photos',x.photosToday>0,x.photosToday>1?x.photosToday+' Uploaded Today':'Uploaded Today','None Yet Today',x.photosToday?`jbOpen('${x.photosDeal}')`:"dbPick('photo')",'Photos taken on your jobs today')}
-    ${st('report','report','Site Report',x.reportedToday,x.checkedIn?'Checked In Today':'Reported Today','Not Reported Today',"ckOpen('mine')",'Your daily report for today')}</div>`;
+  const prio=`<section class="dx-box dx-prio"><h2>${ic('cal')}My Priorities</h2>${pr(p.urgent?'bad':'','alert','Urgent',p.urgent)}${pr('','alert','Needs a look',p.attention)}${pr('ok','check','Follow up',p.follow)}</section>`;
+  // Red only for the people in the field, whose photos and report these are; the owner and office see it calmly.
+  const field=crPm()||['superintendent','member'].includes(CR.me&&CR.me.role);
+  const st=(img,icon,t,ok,okT,noT,go,info)=>`<button class="dx-box dx-st" onclick="${go}"><span class="dx-sti" style="background-image:url('/dash/${img}.jpg')"></span><span class="dx-stt"><b>${ic(icon)}${t}</b><em class="dx-pill ${ok?'ok':field?'bad':''}"><span class="dx-dot">${ok?'✓':field?'!':'–'}</span>${ok?okT:noT}</em></span><span class="dx-info" title="${info}" aria-hidden="true">i</span></button>`;
+  const status=`<div class="dx-sts">${st('photos','cam','Job site photos',x.photosToday>0,x.photosToday>1?x.photosToday+' uploaded today':'Uploaded today','None yet today',x.photosToday?`jbOpen('${x.photosDeal}')`:"dbPick('photo')",'Photos taken on your jobs today')}
+    ${st('report','report','Site report',x.reportedToday,x.checkedIn?'Checked in today':'Reported today','Not in yet today',"ckOpen('mine')",'Your daily report for today')}</div>`;
   // Bottom: business cards and vendor lists (any other file works too; Eagle I puts it where it goes)
   const up=`<section class="dx-up" aria-label="Upload a business card or vendor list"><label class="dx-upz" id="dz-zone" tabindex="0" ondragover="dzOver(event,true)" ondragenter="dzOver(event,true)" ondragleave="dzOver(event,false)" ondrop="dzDrop(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.querySelector('input').click();}">
-    <span class="dx-card" style="background-image:url('/dash/card.jpg')" aria-hidden="true"></span><span class="dx-upt"><b>Upload Business Card or Vendor List</b><span>Add a photo of a business card or upload a complete vendor list to build and manage your trade partner network.</span></span>
-    <span class="dx-upb"><svg viewBox="0 0 24 24" aria-hidden="true">${DB_I.cloud}</svg>Upload Here</span><input type="file" multiple hidden onchange="dzPick(this)"></label>
+    <span class="dx-card" style="background-image:url('/dash/card.jpg')" aria-hidden="true"></span><span class="dx-upt"><b>Upload a business card or vendor list</b><span>Add a photo of a business card or upload a complete vendor list to build and manage your trade partner network.</span></span>
+    <span class="dx-upb"><svg viewBox="0 0 24 24" aria-hidden="true">${DB_I.cloud}</svg>Choose a file</span><input type="file" multiple hidden onchange="dzPick(this)"></label>
     <div class="dz-list" id="dz-list" aria-live="polite"></div></section>`;
   return `<section class="dx">
     <header class="dx-hero"><div class="dx-hl"><h1 class="dx-co">${uxEsc(dbCompany())}</h1><div class="dx-role">${uxEsc(role)} Dashboard</div></div></header>
-    <div class="dx-r1">${lead}${tile('layers','Active<br>Projects',c.jobs?`${pl(c.jobs,'job')} underway`:'','crView(\'jobs\')')}${ask}${draw}${orders}</div>
+    <div class="dx-r1">${lead}${tile('layers','Active<br>projects',c.jobs?`${pl(c.jobs,'job')} underway`:'','crView(\'jobs\')')}${ask}${draw}${orders}</div>
     <div class="dx-r2" style="--n:${row2.length}">${row2.join('')}</div>
     <div class="dx-r3">${gantt}${prio}${status}</div>
     ${up}
@@ -5328,16 +5368,20 @@ async function spChange(id,btn){const t=document.getElementById('sp-chg').value,
 async function spDelete(id){if(!confirm('Delete this SOP? This can’t be undone.'))return;
   try{await plApi('/api/crm/sops/'+id,{method:'DELETE'});uxClose();showNotif('Deleted','The SOP is gone.');spLoad();}catch(e){showNotif('Couldn’t delete it',e.message);}}
 async function plOpenDeal(id){
-  uxOpen(uxHead('Loading…'));
+  // Re-opening the same project (after adding a task, saving…) keeps your place instead of jumping to the top.
+  const um=uxModalEl(),ub=um.querySelector('.vd-modal-box'),keep=PL.openDeal===id&&um.style.display==='flex'&&ub.querySelector('#pld-stage')?ub.scrollTop:null;
+  if(keep==null)uxOpen(uxHead('Loading…'));
   let d;
   try{d=await plApi('/api/crm/deals/'+id);if(!PL.data)await plLoad().catch(()=>{});}catch(e){uxOpen(uxHead('Could not open this project',uxEsc(e.message)));return;}
   const x=d.deal;PL.openDeal=id;
+  const sold=['signed','production','complete'].includes(x.stage); // being built: the job comes first, the form folds away
   const upcoming=d.automations.filter(a=>a.status==='pending');
   const actorLbl={owner:'Your team',eagle_i:'Eagle I',contact:x.contact_name};
   const kindIcon={lead_in:'📥',note:'📝',stage:'➡️',email:'✉️',reply:'💬',system:'✏️',text:'📱',call:'📞'};
   const zipInfo=x.zip_median_value?` · county median home value in ${uxEsc(x.property_zip)}: ${plMoney(x.zip_median_value)}`:'';
-  uxOpen(uxHead(uxEsc(x.title),(x.subsidiary_name?'🏢 '+uxEsc(x.subsidiary_name)+' · ':'')+uxEsc(plSourceLabel(x.source))+' · added '+new Date(x.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+zipInfo)+
-    plNextStep(x,d.nextStep)+`<div class="pl-form">
+  uxOpen(uxHead(uxEsc(x.title),(x.subsidiary_name?'🏢 '+uxEsc(x.subsidiary_name)+' · ':'')+(x.source&&x.source!=='manual'?'From '+uxEsc(plSourceLabel(x.source))+' · added ':'Added ')+new Date(x.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+zipInfo)+
+    plNextStep(x,d.nextStep)+(sold?`<div class="vd-mbtns" style="margin:4px 0 10px"><button class="btn btn-blue" onclick="jbOpen('${x.id}')">🛠 Open the job: schedule, logs, change orders</button></div>
+    <details class="pl-pb pld-more"><summary style="cursor:pointer;font-weight:800">Contact, status and project details</summary>`:'')+`<div class="pl-form">
       <div class="full"><label for="pld-stage">Status</label><select id="pld-stage" onchange="plStageChanged('${x.id}',this)">${plStageOptions(x.stage)}</select></div>
       ${plField('pld-title','Project',x.title)}${crCan('money')?plField('pld-value','Estimated value',x.value==null?'':Math.round(x.value),{mode:'decimal',ph:'e.g. 85k'}):''}
       <div class="full"><label for="pld-type">Type of project</label><select id="pld-type">${plTypeOptions(x.project_type||'')}</select></div>
@@ -5354,15 +5398,14 @@ async function plOpenDeal(id){
     <div class="vd-mbtns"><button class="btn btn-blue" onclick="plSaveDeal('${x.id}',this)">Save changes</button>
       ${x.contact_phone?`<a class="btn-xs" href="tel:${uxEsc(x.contact_phone)}">📞 Call</a>`:''}${x.contact_email?`<a class="btn-xs" href="mailto:${uxEsc(x.contact_email)}">✉️ Email</a>`:''}
       ${crCan('delete')?`<button class="btn-xs" style="color:var(--red);margin-left:auto" onclick="plDeleteDeal('${x.id}')">Delete</button>`:''}</div>
-    <div class="sm" id="pld-msg"></div>
+    <div class="sm" id="pld-msg"></div>${sold?'</details>':''}
     ${['signed','production','complete'].includes(x.stage)?'':`<div class="pm-hide"><div class="pl-h">✨ Coach</div>
     <div id="pld-coach"><div class="sm">Loading…</div></div>
     <div class="pl-h">Fit &amp; visit prep</div>
     <div id="pld-fit"><div class="sm">Loading…</div></div></div>`}
     <div class="pl-h">Estimates</div>
     <div id="pld-est"><div class="sm">Loading…</div></div>
-    <div class="vd-mbtns" style="margin-top:6px"${crCan('estimates')?'':' hidden'}><button class="btn-xs p" onclick="esNew('${x.id}','construction')">＋ Construction estimate</button><button class="btn-xs" onclick="esNew('${x.id}','design_agreement')">＋ Design agreement</button><button class="btn-xs p" onclick="prOpen('${x.id}')">💰 Price this project</button><button class="btn-xs" onclick="tkOpen('${x.id}')">📐 Takeoff from plans</button></div>
-    ${['signed','production','complete'].includes(x.stage)?`<div class="vd-mbtns" style="margin-top:14px"><button class="btn btn-blue" onclick="jbOpen('${x.id}')">🛠 Open the job: schedule, logs, change orders, selections</button></div>`:''}
+    <div class="vd-mbtns" style="margin-top:6px"${crCan('estimates')?'':' hidden'}><button class="btn-xs p" onclick="esNew('${x.id}','construction')">＋ Construction estimate</button>${sold?'':`<button class="btn-xs" onclick="esNew('${x.id}','design_agreement')">＋ Design agreement</button>`}${sold?'':`<button class="btn-xs p" onclick="prOpen('${x.id}')">💰 Price this project</button><button class="btn-xs" onclick="tkOpen('${x.id}')">📐 Takeoff from plans</button>`}</div>
     <div${ivOff()?' hidden':''}><div class="pl-h">Invoices</div>
     <div id="pld-inv"><div class="sm">Loading…</div></div></div>
     <details style="margin-top:6px"${crCan('invoices')&&!ivOff()?'':' hidden'}><summary class="btn-xs p" style="display:inline-flex;list-style:none;cursor:pointer">＋ New invoice</summary>
@@ -5417,6 +5460,7 @@ async function plOpenDeal(id){
   lpLoad(x.id,'pld-loop');
   etDeal(x.id,'pld-emails');
   juDeal(x.id,'pld-updates');
+  if(keep){const bx=uxModalEl().querySelector('.vd-modal-box');bx.scrollTop=keep;setTimeout(()=>{bx.scrollTop=keep;},700);}
 }
 /* ---------- the companies in the group (lib/crmSubsidiaries.js) ----------
    One team for all of them; each company has its own profile, projects and files.
@@ -5802,6 +5846,17 @@ async function gcUndo(btn){
   try{const r=await plApi('/api/crm/deals/'+GC.dealId+'/gantt/undo',{body:{}});GC.g=r.gantt;GC.versions++;gcRender();showNotif('Put back','The Gantt chart is back to how it was.');}
   catch(e){btn.disabled=false;alert(e.message);}
 }
+// Days in a row with no update become one line ("Dec 15 – Dec 22 · Pat: not done, 6 days").
+function juRows(list){
+  const out=[],day=u=>new Date(u.day+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+  for(const u of list){
+    const prev=out[out.length-1],missed=u.status!=='done'&&u.status!=='started';
+    if(missed&&prev&&prev.missed&&prev.pm===u.pm){prev.missed++;prev.first=u;prev.label=`${day(u)} – ${prev.lastLabel}`;continue;}
+    if(missed&&prev&&!prev.missed&&prev.status!=='done'&&prev.status!=='started'&&prev.pm===u.pm){out[out.length-1]={missed:2,pm:u.pm,lastLabel:day(prev),label:`${day(u)} – ${day(prev)}`};continue;}
+    out.push(u);
+  }
+  return out;
+}
 async function juDeal(dealId,elId){
   const el=document.getElementById(elId);if(!el)return;
   let r;try{r=await plApi('/api/crm/deals/'+dealId+'/updates');}catch(e){el.innerHTML='';return;}
@@ -5809,7 +5864,7 @@ async function juDeal(dealId,elId){
   const li=(l)=>l&&l.length?`<ul style="margin:4px 0 0;padding-left:20px">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
   el.innerHTML=`<div class="pl-h">Daily updates</div>
     
-    <div class="pl-list">${r.updates.slice(0,6).map(u=>{const s=u.summary||{};return `<div class="pl-item"><div class="pl-item-t">${uxEsc(new Date(u.day+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))} · ${uxEsc(u.pm)}</div>
+    <div class="pl-list">${juRows(r.updates.slice(0,10)).map(u=>{if(u.missed)return `<div class="pl-item"><div class="pl-item-t">${uxEsc(u.label)} · ${uxEsc(u.pm)}</div><div class="pl-item-d">Not done (${u.missed} days)</div></div>`;const s=u.summary||{};return `<div class="pl-item"><div class="pl-item-t">${uxEsc(new Date(u.day+'T12:00:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))} · ${uxEsc(u.pm)}</div>
       ${u.status==='done'?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(s.headline||'')}</div>${(s.issues||[]).length?li(s.issues.map(i=>(i.urgent?'<b style="color:var(--red,#ff9b84)">Urgent:</b> ':'')+uxEsc(i.text))):''}${(s.next||[]).length?`<div class="pl-item-d">Next: ${uxEsc(s.next.join('; '))}</div>`:''}${u.photos?`<div class="pl-item-d">📷 ${u.photos} photo${u.photos>1?'s':''}</div>`:''}`
         :`<div class="pl-item-d">${u.status==='started'?'Started, not finished':'Not done yet'}</div>`}</div>`;}).join('')}</div>`;
 }
@@ -5822,20 +5877,19 @@ async function apLoad(){
   if(!d.items.length&&!AP.all){el.innerHTML='';return;}
   el.innerHTML=`<section class="ap"><div class="pl-h" style="margin-top:0">✋ Waiting for ${AP.all?'approval':'your approval'} (${d.items.length})</div>
       ${d.canSeeAll?`<label class="pl-switch" style="font-size:16px;margin:0 0 6px"><input type="checkbox" ${AP.all?'checked':''} onchange="AP.all=this.checked;apLoad()"> Show everyone’s</label>`:''}
-    <div class="sm" style="margin-top:0">Eagle I did these for you. Nothing goes out until you approve it. You can change it first, or reject it. <a href="#" onclick="apLogOpen();return false">Approval log</a></div>
-    <div class="pl-list">${d.items.map(apCard).join('')||'<div class="pl-empty">Nothing waiting.</div>'}</div></section>`;
+    <div class="sm" style="margin-top:0">Nothing goes out until you approve it. <a href="#" onclick="apLogOpen();return false">Approval log</a></div>
+    <div class="pl-list">${d.items.slice(0,AP.more?999:5).map(apCard).join('')||'<div class="pl-empty">Nothing waiting.</div>'}</div>${d.items.length>5&&!AP.more?`<button class="btn-xs" style="margin-top:8px" onclick="AP.more=true;apLoad()">Show all ${d.items.length}</button>`:''}</section>`;
   if(AP.scroll){AP.scroll=false;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));}
 }
 function apCard(x){
   const long=(x.text||'').length>120,open=AP.open[x.id];
-  const tags=[`<span class="pl-tag">${uxEsc(x.kindLabel)}</span>`,x.deal?`<button class="pl-tag" style="cursor:pointer;background:none" onclick="plOpenDeal('${x.dealId}')">${uxEsc(x.deal)}</button>`:'',`<span class="pl-tag${x.escalated?' warn':''}">Waiting ${uxEsc(plAgo(x.createdAt))}${x.escalated?' · backup told':''}</span>`,AP.all&&x.approver?`<span class="pl-tag">PM: ${uxEsc(x.approver)}</span>`:'',''].join('');
+  const tags=[`<span class="pl-tag">${uxEsc(x.kindLabel)}</span>`,x.deal?`<button class="pl-tag" style="cursor:pointer;background:none" onclick="plOpenDeal('${x.dealId}')">${uxEsc(x.deal)}</button>`:'',`<span class="pl-tag${x.escalated?' warn':''}">Waiting ${uxEsc(plAgo(x.createdAt))}${x.escalated?' · the backup was told':''}</span>`,AP.all&&x.approver?`<span class="pl-tag">PM: ${uxEsc(x.approver)}</span>`:'',''].join('');
   return `<div class="pl-item ap-item" data-ap="${x.id}"><div class="pl-tags" style="margin:0 0 6px">${tags}</div>
     ${x.to?`<div class="pl-item-d">To: <b>${uxEsc(x.to)}</b></div>`:''}
     <div class="pl-item-t" style="margin-top:4px">${uxEsc(x.subject||x.title)}</div>
     ${x.text?`<div class="ap-text${open||!long?'':' cut'}">${uxEsc(open||!long?x.text:x.text.replace(/\s+/g,' ').slice(0,110).replace(/\s\S*$/,'')+'…')}</div>${long?`<button class="btn-xs" style="margin-top:4px" onclick="AP.open['${x.id}']=!AP.open['${x.id}'];apLoad()">${open?'Show less':'📖 Read the whole message'}</button>`:''}`:''}
-    <div class="sm ap-what" style="margin:8px 0 0">${x.to?`Approve and it goes to <b>${uxEsc(x.to)}</b> now.`:'Approve and Eagle I does it now.'}${x.canChange?' Want something different? Tell Eagle I what to change.':''}</div>
-    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apAsk('${x.id}',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div>
-    ${x.canChange?`<button class="btn-xs ap-tell" onclick="apTell('${x.id}',this)">💬 Tell Eagle I what to change</button><div class="ap-tellbox" id="apt-${x.id}"></div>`:''}
+    <div class="pl-acts" style="margin-top:10px">${x.crewNoticeId?`<button class="btn-xs p" onclick="apCrew('${x.crewNoticeId}',this)">👷 Check who’s coming and approve</button>`:x.drawRequestId?`<button class="btn-xs p" onclick="apDraw('${x.drawRequestId}',this)">💵 Check the amount and approve</button><a class="btn-xs" href="/api/crm/draw-requests/${x.drawRequestId}/pdf" target="_blank" rel="noopener">📄 See it</a>`:`<button class="btn-xs p" onclick="apAsk('${x.id}',this)">✓ Approve${x.subject||x.reportId?' &amp; send':''}</button>`}${x.subject?`<button class="btn-xs" onclick="apEdit('${x.id}')">✎ Edit</button>`:''}${x.reportId?`<a class="btn-xs" href="/api/crm/weekly-reports/${x.reportId}/pdf" target="_blank" rel="noopener">📄 See the report</a>`:''}${x.canChange?`<button class="btn-xs ap-tell" onclick="apTell('${x.id}',this)">💬 Ask for changes</button>`:''}<button class="btn-xs" onclick="apReject('${x.id}')">✕ Reject</button></div>
+    ${x.canChange?`<div class="ap-tellbox" id="apt-${x.id}"></div>`:''}
     ${(x.revisions||[]).length?`<div class="sm ap-rev">✎ Changed by Eagle I: ${x.revisions.map(r=>`${uxEsc(r.by)} said “${uxEsc(r.said)}”`).join('; ')}</div>`:''}</div>`;
 }
 // Phase 10: a draw request is checked and approved on its own page (the amount can be changed there).
@@ -6656,7 +6710,9 @@ function jbFold(){
   if(!box.querySelector('.jb-hint')){const h=document.createElement('div');h.className='sm jb-hint';h.textContent='Tap a heading to open it. Tap it again to close it.';const first=box.querySelector('.jb-sec');if(first)first.before(h);}
 }
 async function jbOpen(dealId){
-  JB.dealId=dealId;uxOpen(uxHead('Loading the job…'));
+  // Re-opening the same job after saving something keeps your place and the open sections.
+  const um=uxModalEl(),ub=um.querySelector('.vd-modal-box'),keep=JB.dealId===dealId&&um.style.display==='flex'&&ub.querySelector('details.jb-sec')?ub.scrollTop:null;
+  JB.dealId=dealId;if(keep==null)uxOpen(uxHead('Loading the job…'));
   let d,deal;
   try{[d,{deal}]=await Promise.all([plApi('/api/crm/deals/'+dealId+'/job'),plApi('/api/crm/deals/'+dealId)]);JB.vendors=d.vendors;JB.deal=deal;JB.cos=d.cos||[];JB.pos=d.pos||[];}catch(e){uxOpen(uxHead('Could not open the job',uxEsc(e.message)));return;}
   const vopts=sel=>'<option value="">No vendor</option>'+d.vendors.map(v=>`<option value="${v.id}"${v.id===sel?' selected':''}>${uxEsc(v.name)}${v.trade?' ('+uxEsc(v.trade)+')':''}</option>`).join('');
@@ -6668,7 +6724,7 @@ async function jbOpen(dealId){
     <div><label>Status</label><select data-f="status">${stOpts(i.status)}</select></div><div><label>Sub</label><select data-f="vendorId">${vopts(i.vendor_id)}</select></div></div>
     <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="jbSaveItem('${i.id}',this)">Save</button><label class="pl-switch" style="font-size:15px"><input type="checkbox" data-f="showHomeowner" ${i.show_homeowner?'checked':''}> Homeowner sees it</label><button class="btn-xs" style="margin-left:auto" onclick="jbDelItem('${i.id}')">Delete</button></div></details>`).join('');
   const coStage=c=>c.status==='void'?['','Cancelled']:c.status==='declined'?['declined','Declined']:c.status==='draft'?['',c.approval_id?'Waiting for the PM’s OK':'Draft']:c.status==='sent'?['sent','Waiting for signature'+(c.followups?` · ${c.followups} reminder${c.followups>1?'s':''}`:'')]:!c.needs_invoice||c.applied_at?['accepted',c.needs_invoice?'Signed, invoiced ✓':'Approved']:c.invoiced_at?['sent','Invoiced, waiting for signature']:['sent','Signed: office to invoice'];
-  const coRow=c=>{const st=coStage(c);return `<div class="pl-item"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t">#${c.number} ${uxEsc(c.title)}</div><div class="pl-item-d">${Number(c.amount)>=0?'+':''}${esMoney(c.amount)}${c.days_added?` · +${c.days_added} day${c.days_added===1?'':'s'}`:''}${c.approved_name?` · signed by ${uxEsc(c.approved_name)}`:''}${c.invoice_no?` · invoice ${uxEsc(c.invoice_no)}`:''}${c.work_started_at&&c.status!=='approved'?' · <b style="color:var(--red,#c0392b)">work started before signing</b>':''}</div></div><span class="pl-pill ${st[0]}">${st[1]}</span></div><div class="pl-acts">${c.status==='draft'&&!c.approval_id?`<button class="btn-xs p" onclick="jbSendCO('${c.id}',this)">Send for approval</button>`:''}${c.status==='draft'&&c.approval_id?`<a class="btn-xs p" href="/crm/app#approvals">Open approvals</a>`:''}${c.needs_invoice&&!c.invoiced_at&&['sent','approved'].includes(c.status)?`<button class="btn-xs" onclick="jbCoInvoiced('${c.id}',this)">✓ Mark invoiced</button>`:''}<a class="btn-xs" href="/api/crm/change-orders/${c.id}/pdf" target="_blank" rel="noopener">📄 PDF</a></div></div>`;};
+  const coRow=c=>{const st=coStage(c);return `<div class="pl-item"><div class="pl-card-top co-top"><div style="min-width:0"><div class="pl-item-t">#${c.number} ${uxEsc(c.title)}</div><div class="pl-item-d">${Number(c.amount)>=0?'+':''}${esMoney(c.amount)}${c.days_added?` · +${c.days_added} day${c.days_added===1?'':'s'}`:''}${c.approved_name?` · signed by ${uxEsc(c.approved_name)}`:''}${c.invoice_no?` · invoice ${uxEsc(c.invoice_no)}`:''}${c.work_started_at&&c.status!=='approved'?' · <b style="color:var(--red,#c0392b)">work started before signing</b>':''}</div></div><span class="pl-pill ${st[0]}">${st[1]}</span></div><div class="pl-acts">${c.status==='draft'&&!c.approval_id?`<button class="btn-xs p" onclick="jbSendCO('${c.id}',this)">Send for approval</button>`:''}${c.status==='draft'&&c.approval_id?`<a class="btn-xs p" href="/crm/app#approvals">Open approvals</a>`:''}${c.needs_invoice&&!c.invoiced_at&&['sent','approved'].includes(c.status)?`<button class="btn-xs" onclick="jbCoInvoiced('${c.id}',this)">✓ Mark invoiced</button>`:''}<a class="btn-xs" href="/api/crm/change-orders/${c.id}/pdf" target="_blank" rel="noopener">📄 PDF</a></div></div>`;};
   const selRow=s=>{const ch=s.chosen_index!=null?s.options[s.chosen_index]:null;return `<div class="pl-item"><div class="pl-item-t">${uxEsc(s.category)}</div><div class="pl-item-d">${Number(s.allowance)?'Allowance '+esMoney(s.allowance):'No allowance'}${s.due_date?' · choose by '+fdate(s.due_date):''} · ${s.options.length} option${s.options.length===1?'':'s'}</div>${ch?`<div class="pl-tags"><span class="pl-tag auto">✓ ${uxEsc(ch.name)} · ${esMoney(ch.price)}</span><button class="pl-tag" style="cursor:pointer;background:none" onclick="jbClearSel('${s.id}')">Clear</button></div>`:'<div class="pl-tags"><span class="pl-tag warn">Waiting for the homeowner</span></div>'}</div>`;};
   const poRow=p=>`<div class="pl-item"><div class="pl-card-top"><div style="min-width:0"><div class="pl-item-t">PO #${p.number} ${uxEsc(p.title)}</div><div class="pl-item-d">${uxEsc(p.vendor_name||'No vendor')}${p.needed_by?' · needed '+fdate(p.needed_by):''}${p.status==='draft'&&p.order_by?(String(p.order_by).slice(0,10)<=new Date().toLocaleDateString('en-CA')?` · <b style="color:var(--red)">order now (was due ${fdate(p.order_by)})</b>`:` · <b>order by ${fdate(p.order_by)}</b>`):''}${p.lead_days!=null&&p.status==='draft'?` · ${p.lead_days}-day lead time`:''}</div></div><div style="text-align:right"><div class="pl-card-val">${esMoney(p.total)}</div><span class="pl-pill ${p.status==='received'?'accepted':p.status==='sent'?'sent':''}">${{draft:'Draft',sent:'Sent',received:'Received',void:'Cancelled'}[p.status]}</span></div></div>
     <div class="pl-acts">${p.status!=='void'&&p.vendor_email?`<button class="btn-xs p" onclick="jbSendPO('${p.id}',this)">${p.status==='draft'?'Send to vendor':'Resend'}</button>`:''}${p.status==='sent'?`<button class="btn-xs" onclick="jbPOStatus('${p.id}','received')">Mark received</button>`:''}</div></div>`;
@@ -6690,7 +6746,7 @@ async function jbOpen(dealId){
     ${d.schedule.length?sched:`<div class="sm">No schedule yet.</div><div class="vd-mbtns"><input type="date" id="jb-start" class="cred-input" style="width:auto" aria-label="Start date"><button class="btn-xs p" onclick="jbTemplate(this)">Lay it out from my template</button></div>`}
     <div class="vd-mbtns"><button class="btn-xs" onclick="jbAddItem()">＋ Add a phase</button>${d.schedule.length&&crCan('settings')?'<button class="btn-xs" onclick="jbSaveTpl()">Save as my template</button>':''}</div>
     <div class="pl-h">Daily log</div>
-    <div class="sm" style="margin-top:-4px">What happened on site today, in a few words or by talking: who was there, what got done, any problems. It’s kept on the job by date; tick “Share with homeowner” to show it on their page. “✨ File it for me” also moves the phases you mention and adds follow-up tasks.</div>
+    <div class="sm" style="margin-top:-4px">Who was there, what got done, any problems. It’s kept on the job by date; tick “Share with homeowner” to show it on their page. “✨ File it for me” also moves the phases you mention and adds follow-up tasks.</div>
     <textarea id="jb-log" class="cred-input" rows="3" placeholder="What happened on site today?"></textarea>
     <div class="es-grid" style="grid-template-columns:1fr auto;align-items:center"><input id="jb-crew" class="cred-input" placeholder="Who was on site (optional)"><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="jb-share"> Share with homeowner</label></div>
     <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="jbLog(this)">Save log</button>${window.SpeechRecognition||window.webkitSpeechRecognition?'<button class="btn-xs" id="jb-mic" onclick="jbMic()">🎤 Talk</button>':''}<button class="btn-xs" onclick="jbVoiceFile(this)" title="Turns what you wrote or said into the log, moves the phases you mention, and adds follow-up tasks">✨ File it for me</button></div><div class="sm" id="jb-voice-out"></div>
@@ -6739,6 +6795,7 @@ async function jbOpen(dealId){
   lpLoad(dealId,'jb-loop');
   dwLoad(dealId);cnLoad(dealId);svLoad(dealId);gcLoad(dealId);juDeal(dealId,'jb-gantt');
   joLoad(dealId);
+  if(keep){const bx=uxModalEl().querySelector('.vd-modal-box');bx.scrollTop=keep;setTimeout(()=>{bx.scrollTop=keep;},700);}
 }
 async function bdLoad(dealId){
   const el=document.getElementById('pld-bids');if(!el)return;

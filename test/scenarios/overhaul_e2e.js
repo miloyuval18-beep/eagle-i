@@ -265,7 +265,7 @@ let server = null, serverErr = '';
 
     // 6. The draw request: drafted from the chart; Alex gets the link.
     const drq = (await query(`SELECT number, reason, created_at, status FROM crm_draw_requests WHERE deal_id = $1`, [deal.id])).rows;
-    const pmMail = everSent.filter(x => [].concat(x.to).some(a => /alex@/.test(a))).find(x => /Draw request #2/.test(x.subject));
+    const pmMail = everSent.filter(x => [].concat(x.to).some(a => /alex@/.test(a))).find(x => /is ready for your OK/.test(x.subject));
     assert.ok(pmMail, 'Alex is emailed the draw request: ' + JSON.stringify(drq) + ' ' + everSent.map(x => x.to + ': ' + x.subject).join(' | '));
     const dtok = (pmMail.text.match(/\/drq\/([0-9a-f]{48})/) || [])[1];
     assert.equal((await call(null, 'GET', `/drq/${dtok}`)).status, 200, 'the page opens');

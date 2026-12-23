@@ -49,7 +49,7 @@ const crm = L('crm'), jobs = L('crmJobs'), trash = L('crmTrash');
     assert.equal(await crm.getDeal(t, deal.id), null);
     assert.equal((await query('SELECT deal_id FROM crm_emails WHERE id = $1', [email])).rows[0].deal_id, null);
     const bin = await trash.list(t);
-    assert.equal(bin[0].label, 'Ruiz kitchen'); assert.equal(bin[0].name, 'Deal'); assert.ok(bin[0].n > 10);
+    assert.equal(bin[0].label, 'Ruiz kitchen'); assert.equal(bin[0].name, 'Project'); assert.ok(bin[0].n > 10);
     // Another company can't restore it or see it.
     await assert.rejects(trash.restore({ tenantId: t2, id: r.undo }), /no longer in the recycle bin/);
     assert.equal((await trash.list(t2)).length, 0);

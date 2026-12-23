@@ -109,7 +109,7 @@ const linkIn = (m) => (String(m.text).match(/\/drq\/([0-9a-f]{48})/) || [])[1];
     w = (await query(`SELECT * FROM crm_draw_watch WHERE deal_id = $1`, [deal.id])).rows[0];
     assert.equal(w.next_ask.toISOString().slice(0, 10), addDays(friday, 3), 'back to Mondays'); assert.equal(w.timeline, null);
     const pmMail = to(`alex@${D}`);
-    assert.equal(pmMail.length, 1); assert.match(pmMail[0].subject, /Draw request #2 for Ruiz home is ready for your OK/); assert.match(pmMail[0].text, /\$60,000\.00/);
+    assert.equal(pmMail.length, 1); assert.match(pmMail[0].subject, /Draw 2: Framing for Ruiz home is ready for your OK/); assert.match(pmMail[0].text, /\$60,000\.00/);
     assert.equal(to(client).length, 0, 'nothing to the client before the PM approves');
     const tok = linkIn(pmMail[0]);
     let v = await DRQ.view(tok);
@@ -188,7 +188,7 @@ const linkIn = (m) => (String(m.text).match(/\/drq\/([0-9a-f]{48})/) || [])[1];
     await query(`UPDATE crm_draw_requests SET created_at = now() - interval '2 days' WHERE deal_id = $1 AND status = 'pending'`, [deal.id]);
     await query(`UPDATE crm_deals SET stage = 'production' WHERE id = $1`, [deal.id]);
     const b = await L('crmJobBoard').board(t);
-    assert.ok(b.jobs.find(j => j.title === 'Ruiz home').reasons.some(r => /Draw request #3 \(Draw 3: Drywall\) waiting 2 days for the PM’s OK/.test(r.text)));
+    assert.ok(b.jobs.find(j => j.title === 'Ruiz home').reasons.some(r => /Draw 3: Drywall draw request waiting 2 days for the PM’s OK/.test(r.text)));
 
     console.log('DRAWS SCENARIO PASSED');
   } catch (e) {

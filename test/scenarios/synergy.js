@@ -109,7 +109,7 @@ const wd = (day) => new Date(day + 'T12:00:00Z').getUTCDay();
     assert.match(text, /Waiting for the PM’s approval: Ruiz home #2 \$60,000\.00 \(Alex Cheng\)/);
     assert.match(text, /ID card: Joe Ruiz’s Journeyman Plumber runs out/);
     assert.match(html, /Open the jobs board/);
-    const mon = new Date(); while (new Date(mon).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short' }) !== 'Mon') mon.setUTCDate(mon.getUTCDate() + 1);
+    const mon = new Date(); mon.setUTCHours(18, 0, 0, 0); while (new Date(mon).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'short' }) !== 'Mon') mon.setUTCDate(mon.getUTCDate() + 1);
     mon.setUTCHours(13, 30, 0, 0); // 7:30 or 8:30am Central
     sent.length = 0;
     assert.equal((await LB.processBriefs({ onlyTenantId: t, now: new Date(mon.getTime() + 86400000) })).sent, 0, 'not on a Tuesday');
