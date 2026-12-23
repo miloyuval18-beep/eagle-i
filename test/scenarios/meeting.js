@@ -1,0 +1,112 @@
+// A meeting with Eagle I: what the meeting screen is sent while the work happens, the
+// meeting's way of talking, changing a project's numbers, and the voice engine setting.
+const { R } = require('./_local');
+delete process.env.RESEND_API_KEY;
+process.env.ANTHROPIC_API_KEY = 'test-only';
+const assert = require('assert/strict');
+const ai = require(R + '/lib/anthropic');
+const { query, pool } = require(R + '/db');
+const crm = require(R + '/lib/crm'); const A = require(R + '/lib/crmAssistant');
+const voice = require(R + '/lib/voiceEngines');
+
+let script = []; const seen = [];
+ai.setClient(async ({ system, messages, tools, effort }) => {
+  seen.push({ system, effort, tools: tools.map(t => t.name) });
+  const next = script.shift();
+  if (!next) throw new Error('script ran out');
+  return next(messages);
+});
+const say = (text) => () => ({ content: [{ type: 'text', text }], stop_reason: 'end_turn' });
+const use = (name, input, text = '', id = 'tu_' + Math.random().toString(36).slice(2, 8)) => () => ({ content: [...(text ? [{ type: 'text', text }] : []), { type: 'tool_use', id, name, input }], stop_reason: 'tool_use' });
+
+(async () => {
+  const t = (await query(`INSERT INTO tenants (company_name, industry, products) VALUES ('Meet Co', 'home_services', '{crm}') RETURNING id`)).rows[0].id;
+  try {
+    const owner = (await query(`INSERT INTO users (tenant_id, email, password_hash, name, role) VALUES ($1, 'moran@meet.test', 'x', 'Moran Levi', 'owner') RETURNING id`, [t])).rows[0].id;
+    const josh = (await query(`INSERT INTO users (tenant_id, email, password_hash, name, role) VALUES ($1, 'josh@meet.test', 'x', 'Josh Park', 'project_manager') RETURNING id`, [t])).rows[0].id;
+    const ctx = { tenantId: t, userId: owner, name: 'Moran Levi', role: 'owner', manager: true, baseUrl: 'https://x' };
+    const deal = await crm.createDeal({ tenantId: t, name: 'Ana Ruiz', email: 'ana@meet.test', address: '12 Oak St, Houston TX 77079', title: 'Ruiz kitchen', stage: 'proposal', value: '80000' });
+
+    // 1. The meeting's way of talking, quicker thinking, and what it says while it works.
+    const th = await A.createThread(ctx);
+    const ev = [];
+    script = [
+      use('update_deal', { deal_id: deal.id, value: 82500, pm: 'Josh' }, 'Let me update Ruiz.'),
+      say('Done. Ruiz is now eighty-two five, and Josh runs it.')
+    ];
+    const r = await A.runTurn(ctx, { threadId: th.id, text: 'Make Ruiz 82,500 and give it to Josh', meeting: true, onEvent: (e) => ev.push(e) });
+    assert.match(seen[0].system, /working meeting/); assert.match(seen[0].system, /spoken out loud/);
+    assert.equal(seen[0].effort, 'low');
+    assert.ok(seen[0].tools.includes('update_deal'));
+    assert.match(r.text, /eighty-two five/);
+    // The screen gets: what it said, the step starting (no ids shown), and the step done with old → new.
+    assert.deepEqual(ev.map(e => e.type), ['say', 'step', 'stepDone']);
+    assert.equal(ev[0].text, 'Let me update Ruiz.');
+    assert.equal(ev[1].tool, 'update_deal'); assert.equal(ev[1].deal, deal.id); assert.equal(ev[1].label, 'Updated the project');
+    assert.ok(!ev[1].input.some(([k]) => /id/.test(k)), 'ids are not shown');
+    assert.deepEqual(ev[2].show.changed.map(c => [c.what, c.from, c.to]), [['Contract value', '$80,000', '$82,500'], ['Project manager', 'nobody', 'Josh Park']]);
+    assert.equal(ev[2].ok, true); assert.equal(ev[2].deal, deal.id);
+    const d = await crm.getDeal(t, deal.id);
+    assert.equal(Number(d.value), 82500); assert.equal(d.pm_name, 'Josh Park');
+
+    // 2. A plain chat keeps its normal prompt and effort.
+    const th2 = await A.createThread(ctx);
+    script = [say('Hi')];
+    await A.runTurn(ctx, { threadId: th2.id, text: 'hi' });
+    assert.doesNotMatch(seen[seen.length - 1].system, /working meeting/);
+    assert.equal(seen[seen.length - 1].effort, 'medium');
+
+    // 3. Without "See money", the price can't be changed (the name still can).
+    const pctx = { ...ctx, role: 'project_manager', manager: false, perms: { deals: true, money: false } };
+    const th3 = await A.createThread(pctx);
+    const ev3 = [];
+    script = [use('update_deal', { deal_id: deal.id, value: 1 }), say('I can’t change the price for you.')];
+    await A.runTurn(pctx, { threadId: th3.id, text: 'make it a dollar', meeting: true, onEvent: (e) => ev3.push(e) });
+    assert.equal(ev3.find(e => e.type === 'stepDone').ok, false);
+    assert.equal(Number((await crm.getDeal(t, deal.id)).value), 82500);
+
+    // 4. A failed step is shown as failed; a card (email) reaches the screen with its summary.
+    const ev4 = [];
+    script = [use('update_deal', { deal_id: deal.id }), use('email_homeowner', { deal_id: deal.id, subject: 'New price', body: 'Hi Ana, the new price is $82,500.' }), say('It’s on your screen. Want me to send it?')];
+    const r4 = await A.runTurn(ctx, { threadId: th.id, text: 'email Ana the new price', meeting: true, onEvent: (e) => ev4.push(e) });
+    assert.equal(ev4.find(e => e.type === 'stepDone').ok, false);
+    const act = ev4.find(e => e.type === 'action');
+    assert.ok(act && act.summary && act.step, 'the card is sent to the screen');
+    assert.equal(r4.actions[0].status, 'pending');
+
+    // 5. Someone who sees only their own projects can't change or email about anyone else's,
+    //    even when the model tries (Ruiz is Josh's now; Patel is not).
+    const other = await crm.createDeal({ tenantId: t, name: 'Priya Patel', email: 'priya@meet.test', address: '9 Elm St, Houston TX 77079', title: 'Patel bath', stage: 'proposal', value: '30000' });
+    // Built the way the screens build it: the assistant's permissions give PMs every tool.
+    const team = require(R + '/lib/crmTeam');
+    const jrow = (await query('SELECT * FROM users WHERE id = $1', [josh])).rows[0];
+    const jctx = { tenantId: t, userId: josh, name: 'Josh Park', role: 'project_manager', manager: false, perms: team.aiPermsOf(jrow), user: jrow };
+    assert.equal(jctx.perms.all_projects, true, 'the assistant’s permissions say every project…');
+    const th5 = await A.createThread(jctx);
+    const ev5 = [];
+    script = [use('update_deal', { deal_id: other.id, value: 1 }), use('email_homeowner', { deal_id: other.id, subject: 'Hi', message: 'Hello' }), use('update_deal', { deal_id: deal.id, title: 'Ruiz kitchen and bath' }), say('Patel isn’t one of yours. Ruiz is renamed.')];
+    const r5 = await A.runTurn(jctx, { threadId: th5.id, text: 'make Patel a dollar and email Priya, and rename Ruiz', meeting: true, onEvent: (e) => ev5.push(e) });
+    const dones = ev5.filter(e => e.type === 'stepDone');
+    assert.equal(dones[0].ok, false); assert.match(dones[0].error, /isn’t one of theirs/);
+    assert.equal(dones[1].ok, false, 'no email card for someone else’s project');
+    assert.equal(dones[2].ok, true, 'their own project still works');
+    assert.equal(r5.actions.length, 0);
+    assert.equal(Number((await crm.getDeal(t, other.id)).value), 30000);
+    assert.equal((await crm.getDeal(t, deal.id)).title, 'Ruiz kitchen and bath');
+
+    // 6. The voice engine: the browser's unless another is set up and ready.
+    assert.equal(voice.config().engine, 'browser');
+    process.env.VOICE_ENGINE = 'someday-realtime';
+    assert.equal(voice.current(), 'browser', 'an engine that isn’t there falls back');
+    voice.ENGINES.testvoice = { ready: () => true, session: async () => ({ token: 'short-lived' }) };
+    process.env.VOICE_ENGINE = 'testvoice';
+    assert.equal(voice.config().engine, 'testvoice');
+    assert.deepEqual(await voice.session(ctx), { engine: 'testvoice', token: 'short-lived' });
+    voice.ENGINES.testvoice.ready = () => false;
+    assert.equal(voice.current(), 'browser', 'not ready (no key): the browser engine');
+    delete voice.ENGINES.testvoice; delete process.env.VOICE_ENGINE;
+    await assert.rejects(voice.session(ctx), /needs no session/);
+
+    console.log('MEETING SCENARIO PASSED');
+  } finally { ai.setClient(null); await query('DELETE FROM tenants WHERE id = $1', [t]); await pool.end(); }
+})().catch(e => { console.error('MEETING SCENARIO FAILED', e); process.exit(1); });

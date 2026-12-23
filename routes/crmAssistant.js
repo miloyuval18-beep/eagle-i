@@ -19,7 +19,7 @@ function fail(res, err, what) {
   res.status(status).json({ error: { message: status === 500 ? `${what}: ${err.message}` : err.message } });
 }
 const wrap = (what, fn) => async (req, res) => { try { await fn(req, res); } catch (err) { fail(res, err, what); } };
-const ctxOf = (req) => ({ tenantId: req.tenantId, userId: req.userId, name: (req.crmUser && (req.crmUser.name || req.crmUser.email)) || 'someone', role: (req.crmUser && req.crmUser.role) || 'member', manager: team.isManager(req.crmUser && req.crmUser.role), perms: team.aiPermsOf(req.crmUser), baseUrl: baseUrlOf(req) });
+const ctxOf = (req) => ({ tenantId: req.tenantId, userId: req.userId, name: (req.crmUser && (req.crmUser.name || req.crmUser.email)) || 'someone', role: (req.crmUser && req.crmUser.role) || 'member', manager: team.isManager(req.crmUser && req.crmUser.role), perms: team.aiPermsOf(req.crmUser), user: req.crmUser || null, baseUrl: baseUrlOf(req) });
 
 // Owners and admins can check the AI key and which model answers.
 router.post('/api/crm/assistant/test', requireAuth, wrap('The AI didn’t answer', async (req, res) => {
@@ -42,6 +42,10 @@ router.post('/api/crm/assistant/files', requireAuth, wrap('Failed to attach the 
 router.post('/api/crm/assistant/actions/:aid/undo', requireAuth, wrap('Failed to undo', async (req, res) => res.json(await assistant.undoAction(ctxOf(req), req.params.aid))));
 router.post('/api/crm/assistant/actions/:aid', requireAuth, wrap('Failed', async (req, res) => res.json(await assistant.decideAction(ctxOf(req), req.params.aid, !!(req.body || {}).approve))));
 
+// The voice engine the page talks with (lib/voiceEngines.js); room for another voice service later.
+router.get('/api/crm/voice/config', requireAuth, (req, res) => res.json(require('../lib/voiceEngines').config()));
+router.post('/api/crm/voice/session', requireAuth, wrap('Could not start the voice', async (req, res) => res.json(await require('../lib/voiceEngines').session(ctxOf(req)))));
+
 // A message: progress lines stream back as it works (newline-separated JSON).
 router.post('/api/crm/assistant/threads/:tid/messages', requireAuth, async (req, res) => {
   const b = req.body || {};
@@ -53,7 +57,7 @@ router.post('/api/crm/assistant/threads/:tid/messages', requireAuth, async (req,
   res.flushHeaders();
   const line = (o) => { try { res.write(JSON.stringify(o) + '\n'); } catch (e) { /* closed */ } };
   try {
-    const r = await assistant.runTurn(ctxOf(req), { threadId: req.params.tid, text: b.text, chatFileIds: Array.isArray(b.fileIds) ? b.fileIds.slice(0, 10) : [], onEvent: line, voice: !!b.voice, helper: b.helper === 'setup' ? 'setup' : null, step: /^[a-z]{1,12}$/.test(String(b.step || '')) ? b.step : null });
+    const r = await assistant.runTurn(ctxOf(req), { threadId: req.params.tid, text: b.text, chatFileIds: Array.isArray(b.fileIds) ? b.fileIds.slice(0, 10) : [], onEvent: line, voice: !!b.voice, meeting: !!b.meeting, helper: b.helper === 'setup' ? 'setup' : null, step: /^[a-z]{1,12}$/.test(String(b.step || '')) ? b.step : null });
     line({ type: 'done', ...r });
   } catch (err) {
     line({ type: 'error', message: err.status && err.status < 500 ? err.message : `Something went wrong: ${err.message}` });

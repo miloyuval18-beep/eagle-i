@@ -61,7 +61,7 @@ const MARK = 'SECRET' + Date.now();
       sub_prices: { trade: 'Framing' }, job_margins: {}, win_rates: {}, lead_sources: {}, next_move: { deal_id: lead.id }, job_outlook: { deal_id: deal.id }, check_estimate: { estimate_id: est.id },
       win_loss: {}, coaching: { person: 'Alex' }, add_punch_item: { deal_id: deal.id, issue: 'Paint touch-up in hall', location: 'Hall' }, draft_reply: { deal_id: deal.id }, read_file: { file_id: file.id },
       list_bids: { deal_id: deal.id }, weekly_report: {}, create_task: { title: 'Order hinges', deal_id: deal.id, due_date: later }, add_note: { deal_id: deal.id, text: 'Spoke with Ana' },
-      log_work: { deal_id: deal.id, text: 'Demo finished today' }, set_site_visit: { deal_id: lead.id, date: later, time: '10:00' }, move_stage: { deal_id: lead.id, stage: 'qualified' },
+      log_work: { deal_id: deal.id, text: 'Demo finished today' }, set_site_visit: { deal_id: lead.id, date: later, time: '10:00' }, move_stage: { deal_id: lead.id, stage: 'qualified' }, update_deal: { deal_id: lead.id, title: 'Renamed by the tools test' },
       create_deal: { name: 'Cy Park', email: 'cy@owner.test', title: 'Park deck' }, draft_estimate: { deal_id: deal.id, scope: 'New kitchen cabinets and counters' },
       update_phase: { deal_id: deal.id, phase: phase.title, start_date: later, end_date: later }, add_phase: { deal_id: deal.id, title: 'Paint', start_date: later, end_date: later },
       add_cost: { deal_id: deal.id, amount: 120, description: 'Screws' }, add_vendor: { name: 'Bright Electric', trade: 'Electrical', email: 'b@sub.test' },

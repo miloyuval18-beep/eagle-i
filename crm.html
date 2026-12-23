@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="/crm-apple-touch.png">
 <script src="/talk.js"></script>
+<script src="/voice.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Eagle I">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1882,6 +1883,69 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .gc-form label{display:block;font-size:14px;font-weight:700;margin:8px 0 4px}.gc-form select{width:100%}
 .gc-empty{padding:4px 0;font-size:17px;line-height:1.5}
 .ap-tell{margin-top:8px;width:100%;justify-content:center}.ap-tellbox:empty{display:none}.ap-rev{margin-top:6px;color:var(--gold,#d4af61)}
+.ai-meet{display:flex;align-items:center;gap:14px;width:100%;max-width:620px;margin:16px auto 4px;padding:14px 16px;border-radius:16px;text-align:left;cursor:pointer;border:1.5px solid rgba(226,184,94,.7);background:linear-gradient(180deg,rgba(226,184,94,.18),rgba(226,184,94,.06));color:inherit;font:inherit}
+.ai-meet .i{font-size:30px;flex:none}.ai-meet b{display:block;font-size:18px}.ai-meet small{display:block;font-size:15px;opacity:.85;margin-top:2px;line-height:1.35}
+@media (max-width:640px){.ai-meet-b{display:none}}
+/* ---- Meeting room: talking through the jobs with Eagle I, hands free, everything shown live ---- */
+.mt{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;background:radial-gradient(1200px 600px at 70% -10%,rgba(226,184,94,.12),transparent 60%),#121316;color:#f4e9cf;--g:#e2b85e;--g2:#f6dc98;--serif:'Cormorant Garamond',Georgia,serif}
+.mt.on{display:flex}
+.mt-top{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid rgba(226,184,94,.25);background:rgba(0,0,0,.35)}
+.mt-t{flex:1;min-width:0}.mt-t b{display:block;font-family:var(--serif);font-size:28px;color:#fff6e2;line-height:1.1}.mt-t span{font-size:15px;color:#cdbb8f}
+.mt-top button{min-height:46px;padding:0 16px;border-radius:12px;font:700 16px/1 Inter,sans-serif;cursor:pointer;border:1px solid rgba(226,184,94,.55);background:rgba(226,184,94,.10);color:#ffe7ae}
+.mt-top .mt-end{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);color:#24190a;border:0}
+.mt-tabs{display:none}
+.mt-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:0}
+.mt-col{min-height:0;overflow:auto;padding:16px 18px 24px}
+.mt-col+.mt-col{border-left:1px solid rgba(226,184,94,.18);background:rgba(0,0,0,.18)}
+.mt-h{font:700 13px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin:2px 0 12px}
+.mt-deal{border:1px solid rgba(226,184,94,.45);border-radius:16px;padding:14px 16px;margin-bottom:14px;background:linear-gradient(180deg,rgba(226,184,94,.10),rgba(226,184,94,.03))}
+.mt-deal .n{font-family:var(--serif);font-size:30px;font-weight:700;color:#fff6e2;line-height:1.05}
+.mt-deal .s{font-size:16px;color:#d9c79b;margin-top:4px}
+.mt-deal .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.mt-deal .k div{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px}.mt-deal .k small{display:block;font-size:12.5px;color:#bfae86;text-transform:uppercase;letter-spacing:.06em}.mt-deal .k b{font-size:19px;color:#fff3d6}
+.mt-deal .k b.flash{animation:mtFlash 2.4s ease-out}
+@keyframes mtFlash{0%{background:#f2c24e;color:#24190a}100%{background:transparent}}
+.mt-deal .nx{margin-top:10px;font-size:16px;color:#f4e9cf}.mt-deal .nx b{color:var(--g2)}
+.mt-deal .open{margin-top:10px}
+.mt-step{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.035);animation:mtIn .25s ease-out}
+@keyframes mtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mt-step .hd{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:#fff3d6}
+.mt-step .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:rgba(226,184,94,.18);color:var(--g2)}
+.mt-step.run .ic{border:2px solid rgba(226,184,94,.35);border-top-color:var(--g);background:none;animation:mtSpin .9s linear infinite}
+@keyframes mtSpin{to{transform:rotate(360deg)}}
+.mt-step.ok .ic{background:#1f6b3a;color:#dff7e6}.mt-step.bad .ic{background:#7a1d1d;color:#ffe1e1}
+.mt-step .ln{font-size:15.5px;color:#d6c7a2;margin-top:6px;overflow-wrap:anywhere}.mt-step .ln b{color:#f1e2bd;font-weight:600}
+.mt-step .ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:17px}
+.mt-step .ch s{color:#b9a986}.mt-step .ch em{font-style:normal;font-weight:700;color:#1d1405;background:var(--g);border-radius:8px;padding:2px 8px}
+.mt-step .pv{margin-top:10px;white-space:pre-wrap;background:#fbf6ea;color:#1c1a16;border-radius:10px;padding:14px 16px;font-size:16.5px;line-height:1.5;max-height:420px;overflow:auto}
+.mt-step .err{color:#ffb4b4;margin-top:6px;font-size:15.5px}
+.mt .ai-card{background:#fbf6ea;color:#1c1a16;margin-top:10px}.mt .ai-card .ct{font-size:18px}
+.mt .ai-card .cl{background:none!important;border:0!important;box-shadow:none!important;color:#2a2620!important;padding:2px 0!important;font-size:16px}.mt .ai-card .pv{background:#fff!important;color:#1c1a16!important;border:1px solid #e6dcc6!important}.mt .ai-card .ct{color:#1c1a16!important}
+.mt-empty{font-size:18px;color:#bfae86;line-height:1.5;padding:18px 4px}
+.mt-msg{margin:0 0 12px;font-size:18px;line-height:1.45}
+.mt-msg.u{color:#f4e9cf}.mt-msg.u::before{content:'You';display:block;font:700 12px/1.6 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a99a78}
+.mt-msg.a{color:#fff6e2}.mt-msg.a::before{content:'Eagle I';display:block;font:700 12px/1.6 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--g)}
+.mt-bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid rgba(226,184,94,.25);background:rgba(0,0,0,.45)}
+.mt-orb{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c4,#e2b85e 45%,#8a6420);box-shadow:0 0 0 0 rgba(226,184,94,.5);cursor:pointer;border:0}
+.mt-orb.listening,.mt-orb.hearing{animation:mtRing 1.6s ease-out infinite}
+.mt-orb.hearing{box-shadow:0 0 0 6px rgba(226,184,94,.35)}
+.mt-orb.speaking{animation:mtPulse .7s ease-in-out infinite alternate}
+.mt-orb.thinking{animation:mtSpin 1.4s linear infinite;background:conic-gradient(#e2b85e,#fff1c4,#8a6420,#e2b85e)}
+.mt-orb.paused{filter:grayscale(1) brightness(.6)}
+@keyframes mtRing{0%{box-shadow:0 0 0 0 rgba(226,184,94,.55)}100%{box-shadow:0 0 0 18px rgba(226,184,94,0)}}
+@keyframes mtPulse{from{transform:scale(.94)}to{transform:scale(1.06)}}
+.mt-say{flex:1;min-width:0}.mt-st{font-size:17px;font-weight:700;color:var(--g2)}.mt-live{font-size:19px;color:#fff6e2;min-height:1.4em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mt-notes{max-width:760px;margin:0 auto}.mt-notes h2{font-family:var(--serif);font-size:34px;color:#fff6e2;margin:4px 0 6px}
+.mt-notes .sum{font-size:19px;line-height:1.5;color:#f4e9cf;margin:8px 0 18px}
+.mt-notes li{font-size:17px;margin:6px 0;color:#e9dcbc}
+@media (max-width:820px){
+  .mt-top{padding:10px 12px;gap:8px}.mt-t b{font-size:22px}.mt-top button{min-height:44px;padding:0 12px;font-size:15px}
+  .mt-tabs{display:flex;gap:6px;padding:8px 12px 0}.mt-tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(226,184,94,.4);background:transparent;color:#ffe7ae;font:700 15px Inter,sans-serif}
+  .mt-tabs button.on{background:rgba(226,184,94,.2)}
+  .mt-main{display:block;position:relative}.mt-col{position:absolute;inset:0;display:none;padding:12px}.mt-col.on{display:block}.mt-col+.mt-col{border-left:0}
+  .mt-bar{padding:10px 12px}.mt-orb{width:50px;height:50px}.mt-live{font-size:17px}
+  .mt-deal .n{font-size:26px}
+}
 /* ---- Small fixes from the Dec 22 site check ---- */
 .fx-tbl td:nth-child(2){width:205px;min-width:205px;max-width:205px}.fx-tbl .fx-proj{max-width:100%;min-width:0}.fx-tbl .fx-proj>span:last-child{min-width:0;flex:1}.fx-tbl td:nth-child(2) *{white-space:normal}
 .dx-pill:not(.ok):not(.bad) .dx-dot{background:rgba(255,231,174,.18);color:#ffe7ae}
@@ -7711,6 +7775,7 @@ crInit();
   <div class="ai-head"><button class="ai-hb ai-menu" onclick="aiSide()" title="Your chats" aria-label="Your chats" aria-controls="ai-side">☰<span class="ai-menu-l"> Chats</span></button>
     <div class="t"><span>✦</span> <b id="ai-ctitle">Eagle I</b> <small id="ai-csub">your assistant</small></div>
     <button class="ai-mode" id="ai-mode" onclick="tkToggle()" hidden></button>
+    <button class="ai-mode ai-meet-b" id="ai-meet-b" onclick="mtStart()" title="Have a meeting with Eagle I" hidden>🤝 Meeting</button>
     <button class="ai-hb" onclick="aiNew()" title="New chat" aria-label="New chat">＋</button>
     <button class="ai-hb ai-close" onclick="aiClose()" title="Close" aria-label="Close">✕</button></div>
   <div class="ai-body" id="ai-body"></div>
@@ -7797,6 +7862,7 @@ async function aiHome(){
       el.innerHTML=`<div class="ai-hello llm"><div class="g">How can I help${first?', '+uxEsc(first):''}?</div>
         <div class="s">Ask about any job, customer, sub, date or number, or tell me what to do. Attach plans or photos with 📎.</div>
         ${h.ai?'':'<div class="ai-off">The assistant isn’t turned on yet.</div>'}
+        ${h.ai&&!(CR.me&&CR.me.viewOnly)&&window.EagleVoice&&EagleVoice.can()?`<button class="ai-meet" onclick="mtStart()"><span class="i" aria-hidden="true">🤝</span><span><b>Have a meeting with Eagle I</b><small>Talk through your jobs hands free. It does the work and shows it on screen as you go.</small></span></button>`:''}
         <div class="ai-chips">${h.chips.slice(0,4).map(c=>`<button class="ai-chip" onclick="aiChip(this)">${uxEsc(c)}</button>`).join('')}</div>
         ${h.ai&&h.canTest?'<div style="margin-top:14px"><button class="btn-xs" onclick="aiTest(this)">Test the AI connection</button></div>':''}</div>`;
       return;
@@ -7804,6 +7870,7 @@ async function aiHome(){
     el.innerHTML=`<div class="ai-hello"><div class="g">${uxEsc(h.greeting)}</div><div class="s">Ask me anything about your jobs and numbers. I can read plans, draft estimates, email anyone, book visits${h.drive?', find files in your Google Drive':''}, and file what happened today.</div>
       ${inl&&g.openDeals!=null?`<div class="ai-glance">${tile(g.needsYou,'need you','needs')}${tile(g.visitsToday,'visits today','needs')}${tile(g.openDeals,'customers being sold to','pipeline')}${g.openValue==null?'':tile('$'+Math.round((g.openValue||0)/1000)+'k','being sold','pipeline')}${tile(g.jobs,'jobs underway','jobs')}${g.overdueInvoices?tile(g.overdueInvoices,'invoices overdue','estimates'):''}</div>`:''}
       ${h.ai?'':'<div class="ai-off">The assistant isn’t turned on yet. Everything else in Eagle I works without it.</div>'}
+${h.ai&&!(CR.me&&CR.me.viewOnly)&&window.EagleVoice&&EagleVoice.can()?`<button class="ai-meet" onclick="mtStart()"><span class="i" aria-hidden="true">🤝</span><span><b>Have a meeting with Eagle I</b><small>Talk through your jobs hands free. It does the work and shows it on screen as you go.</small></span></button>`:''}
       <div id="cl-box-ai" style="max-width:680px;margin:18px auto 0;text-align:left"></div>
       <div class="ai-chips">${h.chips.map(c=>`<button class="ai-chip" onclick="aiChip(this)">${uxEsc(c)}</button>`).join('')}</div>
       ${h.ai&&h.canTest?'<div style="margin-top:14px;text-align:center"><button class="btn-xs" onclick="aiTest(this)">Test the AI connection</button></div>':''}</div>`;
@@ -7842,7 +7909,7 @@ function aiCard(a){
 }
 async function aiDecide(id,approve,btn){
   btn.disabled=true;btn.textContent=approve?'Sending…':'…';
-  try{const r=await plApi('/api/crm/assistant/actions/'+id,{body:{approve}});const el=document.getElementById('aic-'+id);if(el)el.outerHTML=aiCard({id,status:r.status,result:r.result,summary:AI.cards[id]||{}});if(approve)showNotif('Sent',r.result&&r.result.text||'');}
+  try{const r=await plApi('/api/crm/assistant/actions/'+id,{body:{approve}});if(MT.on&&MT.waiting[id]&&r.status){if(r.status==='done'&&approve)MT.done.push((AI.cards[id]||{}).title+' (sent)');delete MT.waiting[id];if(MT.pending===id)MT.pending=null;}const el=document.getElementById('aic-'+id);if(el)el.outerHTML=aiCard({id,status:r.status,result:r.result,summary:AI.cards[id]||{}});if(approve)showNotif('Sent',r.result&&r.result.text||'');}
   catch(e){showNotif('Could not send',e.message);btn.disabled=false;btn.textContent='Try again';}
 }
 AI.cards={};
@@ -7868,7 +7935,7 @@ async function aiSend(opts={}){
     const reader=res.body.getReader();const dec=new TextDecoder();let buf='',done=null;
     for(;;){const {value,done:end}=await reader.read();if(end)break;buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i);buf=buf.slice(i+1);if(!ln.trim())continue;const ev=JSON.parse(ln);
-        if(ev.type==='step'){const s=document.getElementById('ai-step');if(s)s.textContent=ev.label+'…';}
+        if(opts.onEvent)opts.onEvent(ev);if(ev.type==='step'){const s=document.getElementById('ai-step');if(s)s.textContent=ev.label+'…';}
         else if(ev.type==='done')done=ev;else if(ev.type==='error')throw new Error(ev.message);}}
     think.remove();
     if(done){aiShowReply(done);if(done.title){AI.title=done.title;aiHead();}aiList();}
@@ -7991,7 +8058,8 @@ function tkApply(){
   const t=document.getElementById('ai-talk'),c=document.querySelector('#ai-panel .ai-comp'),m=document.getElementById('ai-mode');if(!t||!c||!m)return;
   t.hidden=!talk;c.style.display=talk?'none':'';
   if(talk&&!TALK.host&&window.EagleTalk&&EagleTalk.host)TALK.host=EagleTalk.host(t);
-  m.hidden=!tkCan();m.textContent=talk?'⌨️ Type':'🎙 Talk';m.setAttribute('aria-label',talk?'Switch to typing':'Switch to talking');
+  if(talk)tkEngine();
+  m.hidden=!tkCan();m.textContent=talk?'⌨️ Type':'🎙 Talk';const mb=document.getElementById('ai-meet-b');if(mb)mb.hidden=!(window.EagleVoice&&EagleVoice.can())||!!(CR.me&&CR.me.viewOnly);m.setAttribute('aria-label',talk?'Switch to typing':'Switch to talking');
   if(!talk)tkStop();
 }
 function tkToggle(){AI.mode=AI.mode==='talk'?'text':'talk';tkApply();if(AI.mode==='text')setTimeout(()=>document.getElementById('ai-in').focus(),50);}
@@ -8027,91 +8095,277 @@ function tkStatus(state,text){
   b.setAttribute('aria-label',state==='listening'?'Done talking':state==='speaking'?'Stop and talk':'Tap to talk');
   b.querySelector('.tk-ic').textContent=state==='speaking'?'🔊':state==='thinking'?'…':'🎙';
 }
-function tkTap(){
-  if(TALK.state==='speaking'){TALK.cut=true;tkHush();return;} // cut in: the loop listens next
-  if(TALK.state==='listening'){if(TALK.rec)TALK.rec.stop();return;}
-  if(TALK.state==='thinking')return;
-  // A tap is what lets a phone speak, so start the voice here.
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u);}catch(e){}
+// The voice layer (public/voice.js) listens the whole time, even while Eagle I speaks:
+// talking over it stops it, like a phone call. Made ahead of the tap (phones only let a
+// tap start the microphone), once per visit.
+async function tkEngine(){
+  if(TALK.v)return TALK.v;
+  if(!window.EagleVoice)return null;
+  TALK.v=await EagleVoice.create({lang:tkLang,idleMs:60000,
+    onState:s=>{if(!TALK.on)return;if(s==='speaking')tkStatus('speaking','Speaking… just talk to cut in');else if(s==='hearing')tkStatus('listening','Listening…');else if(AI.busy||TALK.working)tkStatus('thinking','Thinking…');else tkStatus('listening','Listening… just talk');},
+    onHeard:t=>{const l=document.getElementById('tk-live');if(l)l.textContent=t;},
+    onUtterance:t=>tkHeard(t),
+    onError:k=>{if(k==='mic'){showNotif('Microphone not allowed','Allow the microphone for this site in your browser settings, then tap to talk.');tkStop();}},
+    onIdle:()=>{if(TALK.on&&!AI.busy&&TALK.state!=='speaking')tkStop('Tap to talk');}});
+  return TALK.v;
+}
+async function tkTap(){
+  const v=TALK.v;
+  if(TALK.on&&v){if(v.speaking){v.hush();return;}if(v.state==='hearing'){v.flush();return;}return;}
+  // A tap is what lets a phone speak, so open the voice here, before anything waits.
+  try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''));}catch(e){}
   if(window.EagleTalk)EagleTalk.cloud.unlock();
-  TALK.on=true;TALK.quiet=0;tkLoop();
+  const e=v||await tkEngine();if(!e)return;
+  TALK.on=true;TALK.pending=null;e.start();tkStatus('listening','Listening… just talk');
 }
 function tkStop(msg){
-  TALK.on=false;TALK.pending=null;
-  try{if(TALK.rec)TALK.rec.abort();}catch(e){}TALK.rec=null;
-  tkHush();
+  TALK.on=false;TALK.pending=null;TALK.q=null;
+  if(TALK.v)TALK.v.stop();
   if(document.getElementById('tk-btn'))tkStatus('idle',msg||'Tap to talk');
 }
-// The most natural voice this device has.
-function tkVoice(){
-  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.replace('_','-').startsWith(tkLang().slice(0,2)));
-  const rank=v=>(/natural|neural|premium|enhanced/i.test(v.name)?0:/(Samantha|Ava|Allison|Aria|Jenny|Google US English|Zoe|Nicky|Evan|Paulina|Monica)/i.test(v.name)?1:v.localService?2:3);
-  return vs.sort((a,b)=>rank(a)-rank(b))[0]||null;
-}
-// What a person would say: no symbols, lists or links.
-function tkPlain(t){
-  return String(t||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|~]/g,'')
-    .replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'. ').replace(/\n/g,', ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+([.,!?])/g,'$1').replace(/\.\s*\./g,'.').replace(/:\s*,/g,':').replace(/,\s*,/g,',').replace(/\s{2,}/g,' ').trim();
-}
-function tkSpeak(text){
-  return new Promise(res=>{
-    const plain=tkPlain(text);if(!plain||!TALK.on)return res();
-    TALK.cut=false;if(!TALK.voice)TALK.voice=tkVoice();
-    tkStatus('speaking','Speaking… tap to cut in');
-    // The natural voice (Google's, while this month's free allowance lasts); the device's own if it can't.
-    const cloud=window.EagleTalk&&EagleTalk.cloud;
-    (cloud?cloud.say(plain,{lang:tkLang().slice(0,2),rate:0.9,alive:()=>TALK.on&&!TALK.cut}):Promise.resolve(false)).then(said=>{
-      if(said||!TALK.on||TALK.cut)return res();
-      // A sentence at a time: phones cut long readings short.
-      const parts=plain.match(/[^.!?]+[.!?]*/g)||[plain];let i=0;
-      const next=()=>{if(!TALK.on||TALK.cut||i>=parts.length)return res();const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=tkLang();if(TALK.voice)u.voice=TALK.voice;u.rate=0.9;u.pitch=1;
-        u.onend=()=>next();u.onerror=()=>res();speechSynthesis.speak(u);};
-      next();
-    });
-  });
-}
-function tkHush(){try{if(window.EagleTalk)EagleTalk.cloud.stop();}catch(e){}try{speechSynthesis.cancel();}catch(e){}}
-function tkListen(){
-  return new Promise(res=>{
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let finalText='',interim='';
-    const r=TALK.rec=new SR();r.lang=tkLang();r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-    const live=document.getElementById('tk-live');live.textContent='';
-    r.onresult=e=>{interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}live.textContent=(finalText+interim).trim();};
-    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){TALK.on=false;showNotif('Microphone not allowed','Allow the microphone for this site in your browser settings, then tap to talk.');}};
-    r.onend=()=>{TALK.rec=null;res((finalText||interim).trim());};
-    tkStatus('listening','Listening… tap when you’re done');
-    try{r.start();}catch(e){TALK.rec=null;res('');}
-  });
-}
+function tkSpeak(text){return TALK.v&&TALK.on?TALK.v.say(text):Promise.resolve({});}
 const TK_YES=/^(yes|yeah|yep|yup|sure|ok|okay|go ahead|send it|do it|please|please do|sounds good|correct|that's right|sí|si|claro|dale)\b/i;
 const TK_NO=/^(no|nope|nah|don't|do not|cancel|not now|wait|hold on|stop that)\b/i;
 const TK_BYE=/^(that's all|that is all|that's it|goodbye|bye|i'm done|im done|end|stop|nothing else|no thanks|eso es todo|adiós|adios)\b/i;
-async function tkLoop(){
-  while(TALK.on){
-    const said=await tkListen();
-    if(!TALK.on)break;
-    const live=document.getElementById('tk-live');
-    if(!said){TALK.quiet++;if(TALK.quiet>=2){tkStop('Tap to talk');break;}continue;}
-    TALK.quiet=0;if(live)live.textContent='';
-    // Answering “want me to send it?”
-    if(TALK.pending&&(TK_YES.test(said)||TK_NO.test(said))){
-      const id=TALK.pending;TALK.pending=null;const yes=TK_YES.test(said);
-      aiBubble('user',uxEsc(said));
-      const btn=document.querySelector(`#aic-${id} .cb ${yes?'.btn':'.btn-xs'}`);
-      tkStatus('thinking','Working on it…');
-      let msg=yes?'Done.':'Okay, I won’t send it.';
-      if(btn){try{const r=await plApi('/api/crm/assistant/actions/'+id,{body:{approve:yes}});const el=document.getElementById('aic-'+id);if(el)el.outerHTML=aiCard({id,status:r.status,result:r.result,summary:AI.cards[id]||{}});if(yes)msg=(r.result&&r.result.text)||'Done, it’s sent.';}catch(e){msg='That didn’t go through: '+e.message;}}
-      await tkSpeak(msg+' Anything else?');continue;
+// Yes or no out loud to a card (“Want me to send it?”); shared with the meeting room.
+// → { msg (to say), status ('done', 'cancelled', 'failed' or null when it didn't go through) }
+async function tkAnswerCard(id,yes){
+  let msg=yes?'Done.':'Okay, I won’t send it.',status=null;
+  try{const r=await plApi('/api/crm/assistant/actions/'+id,{body:{approve:yes}});status=r.status;document.querySelectorAll('#aic-'+id).forEach(el=>{el.outerHTML=aiCard({id,status:r.status,result:r.result,summary:AI.cards[id]||{}});});if(yes)msg=r.status==='done'?((r.result&&r.result.text)||'Done, it’s sent.'):'That didn’t go through: '+((r.result&&r.result.text)||'it failed.');}
+  catch(e){msg='That didn’t go through: '+e.message;}
+  return {msg,status};
+}
+async function tkHeard(said){
+  if(!TALK.on)return;
+  const live=document.getElementById('tk-live');if(live)live.textContent='';
+  // Said while it was still working: kept and answered next.
+  if(AI.busy){TALK.q=(TALK.q?TALK.q+' ':'')+said;return;}
+  if(TALK.pending&&(TK_YES.test(said)||TK_NO.test(said))){
+    const id=TALK.pending;TALK.pending=null;aiBubble('user',uxEsc(said));
+    TALK.working=true;tkStatus('thinking','Working on it…');
+    const {msg}=await tkAnswerCard(id,TK_YES.test(said));
+    TALK.working=false;tkSpeak(msg+' Anything else?');return;
+  }
+  if(TK_BYE.test(said)&&said.split(/\s+/).length<=4){aiBubble('user',uxEsc(said));await tkSpeak('Okay. Talk soon.');tkStop('Tap to talk');return;}
+  tkStatus('thinking','Thinking…');
+  const r=await aiSend({text:said,voice:true,onEvent:ev=>{if(ev.type==='say'&&TALK.on)tkSpeak(ev.text);}});
+  if(!TALK.on)return;
+  if(!r||r.error)tkSpeak(r&&r.error?'Sorry, something went wrong. '+r.error:'Sorry, I didn’t catch that.');
+  else{const p=(r.actions||[]).find(a=>a.status==='pending');TALK.pending=p?p.id:null;tkSpeak(r.text||'Done.');}
+  if(TALK.q){const q=TALK.q;TALK.q=null;tkHeard(q);}
+  else if(TALK.v&&!TALK.v.speaking)tkStatus('listening','Listening… just talk');
+}
+/* ---------- Meeting: half an hour to an hour working through the jobs with Eagle I ----------
+   Hands free: it listens the whole time (cut in any time), does the work through the
+   assistant (lib/crmAssistant.js, meeting: true) and shows every step on screen as it
+   happens: the project it's on, numbers changing (old → new), drafts in full, and emails
+   or anything going outside the company as a card that waits for a yes, said or tapped.
+   "Let's wrap up" (or End meeting) ends it with a short summary and the meeting notes.
+   The conversation is kept as a chat (Ask Eagle I → Chats). The voice is public/voice.js,
+   so another voice service can take over later without changing this. */
+const MT={on:false,v:null,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:0,clock:null,ending:false,endAfter:false,muted:false};
+const MT_END=/^(okay |ok |alright |so )?(let'?s wrap( it| this)? up|wrap (it |this )?up|end (the |this )?meeting|that'?s (all|it|everything) for (today|now)|we'?re done( for (today|now))?|finish (the |this )?meeting|let'?s end (it|here|the meeting)|terminemos|terminar la reuni[oó]n)\b/i;
+const MT_LOOK=new Set(['search_crm','get_deal','list_deals','team_members','team_activity','needs_you','upcoming','calendar','money','list_vendors','search_emails','read_email','sub_prices','job_margins','win_rates','lead_sources','next_move','job_outlook','check_estimate','win_loss','coaching','read_file','list_bids','list_permits','pricing_status','weekly_report','drive_search','drive_read']);
+async function mtPrep(){
+  if(MT.v||!window.EagleVoice||!EagleVoice.can())return MT.v;
+  MT.v=await EagleVoice.create({lang:tkLang,pauseMs:1400,idleMs:10*60000,
+    onState:mtState,onHeard:t=>mtLive(t),onUtterance:t=>mtHeard(t),
+    onError:k=>{if(k==='mic'){showNotif('Microphone not allowed','Allow the microphone for this site in your browser settings, then tap the circle.');MT.muted=true;mtState();}},
+    onIdle:()=>{if(MT.on&&!MT.busy&&!MT.v.speaking){MT.v.pause();MT.muted=true;mtState();}}});
+  return MT.v;
+}
+function mtBuild(){
+  if(document.getElementById('mt'))return;
+  const d=document.createElement('div');d.id='mt';d.className='mt';d.setAttribute('role','dialog');d.setAttribute('aria-label','Meeting with Eagle I');
+  d.innerHTML=`<div class="mt-top"><div class="mt-t"><b>Meeting with Eagle I</b><span id="mt-clock">Just started</span></div><button id="mt-mute" onclick="mtMute()">🎙 Mute</button><button class="mt-end" onclick="mtEnd()">End meeting</button></div>
+    <div class="mt-tabs"><button class="on" data-c="work" onclick="mtTab('work')">On screen</button><button data-c="talk" onclick="mtTab('talk')">Conversation</button></div>
+    <div class="mt-main" id="mt-main"><section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"></div></section>
+    <section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section></div>
+    <div class="mt-bar"><button class="mt-orb" id="mt-orb" onclick="mtTap()" aria-label="Talk"></button><div class="mt-say"><div class="mt-st" id="mt-st">Starting…</div><div class="mt-live" id="mt-live" aria-live="polite"></div></div></div>`;
+  document.body.appendChild(d);
+}
+function mtTab(c){document.querySelectorAll('#mt .mt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));document.getElementById('mt-work').classList.toggle('on',c==='work');document.getElementById('mt-talk').classList.toggle('on',c==='talk');}
+async function mtStart(){
+  if(MT.on)return;
+  if(!window.EagleVoice||!EagleVoice.can()){showNotif('This browser can’t listen','Try Chrome on a computer, or Safari on an iPhone.');return;}
+  // A tap is what lets a phone speak and listen: open both now, before anything waits.
+  try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''));}catch(e){}
+  if(window.EagleTalk)EagleTalk.cloud.unlock();
+  if(TALK.on)tkStop();
+  if(document.querySelector('.tk-choose'))uxClose();TALK.asked=true;
+  if(document.getElementById('ai-panel').classList.contains('open')&&!document.getElementById('ai-panel').classList.contains('inline'))aiClose();
+  mtBuild();
+  Object.assign(MT,{on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
+  const m=document.getElementById('mt');m.classList.add('on');document.body.style.overflow='hidden';
+  document.getElementById('mt-main').innerHTML=`<section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"><div class="mt-empty">Everything we do together shows up here as it happens: the project we're on, numbers changing, drafts, and emails waiting for your OK.</div></div></section><section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section>`;
+  document.querySelector('#mt .mt-tabs').style.display='';mtTab('work');
+  const mb=document.getElementById('mt-mute');mb.textContent='🎙 Mute';mb.hidden=false;const eb=document.querySelector('#mt .mt-end');eb.textContent='End meeting';eb.onclick=mtEnd;
+  const v=MT.v||await mtPrep();
+  if(!v){mtClose();showNotif('Could not start the microphone','Try again, or use Chrome or Safari.');return;}
+  v.start();
+  clearInterval(MT.clock);MT.clock=setInterval(mtClock,20000);mtClock();
+  mtSet('thinking','Getting your day ready…');
+  try{
+    MT.thread=(await plApi('/api/crm/assistant/threads',{body:{}})).thread.id;
+    plApi('/api/crm/assistant/threads/'+MT.thread,{method:'PATCH',body:{title:'Meeting, '+new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}}).catch(()=>{});
+  }catch(e){showNotif('Could not start the meeting',e.message);mtClose();return;}
+  mtSend('(The meeting just started.)',true);
+}
+function mtClock(){const el=document.getElementById('mt-clock');if(!el||!MT.on)return;const n=Math.round((Date.now()-MT.t0)/60000);el.textContent=n<1?'Just started':n+' min';}
+function mtSet(cls,text){const o=document.getElementById('mt-orb'),s=document.getElementById('mt-st');if(o)o.className='mt-orb '+cls;if(s)s.textContent=text;}
+function mtState(){
+  if(!MT.on||!MT.v)return;const s=MT.v.state;
+  if(MT.muted&&!MT.v.speaking)return mtSet('paused',MT.ending?'Wrapping up…':'Microphone off. Tap the circle to talk again.');
+  if(s==='speaking')return mtSet('speaking','Talking… just speak to cut in');
+  if(s==='hearing')return mtSet('hearing','Listening…');
+  if(MT.busy||MT.ending)return mtSet('thinking',MT.ending?'Wrapping up…':'Working on it…');
+  mtSet('listening','Listening. Just talk.');
+}
+function mtLive(t){const el=document.getElementById('mt-live');if(el)el.textContent=t||'';}
+function mtMsg(role,text){
+  const log=document.getElementById('mt-log');if(!log)return;
+  const d=document.createElement('div');d.className='mt-msg '+role;d.textContent=text;log.appendChild(d);
+  const col=document.getElementById('mt-talk');if(col)col.scrollTop=col.scrollHeight;
+  if(role==='a')mtLive(text);
+}
+function mtSay(text){if(MT.on&&MT.v&&text)return MT.v.say(text);return Promise.resolve({});}
+function mtTap(){
+  const v=MT.v;if(!MT.on||!v)return;
+  if(MT.muted){MT.muted=false;v.resume();document.getElementById('mt-mute').textContent='🎙 Mute';mtState();return;}
+  if(v.speaking){v.hush();return;}
+  if(v.state==='hearing')v.flush();
+}
+function mtMute(){
+  const v=MT.v;if(!MT.on||!v)return;
+  MT.muted=!MT.muted;if(MT.muted)v.pause();else v.resume();
+  document.getElementById('mt-mute').textContent=MT.muted?'🎙 Unmute':'🎙 Mute';mtState();
+}
+function mtHeard(said){
+  if(!MT.on||MT.ending)return;
+  mtLive('');
+  const short=said.trim().split(/\s+/).length<=4;
+  if(MT.pending&&short&&(TK_YES.test(said)||TK_NO.test(said))&&!MT.busy){
+    mtMsg('u',said);const id=MT.pending,yes=TK_YES.test(said);MT.pending=null;MT.busy=true;mtState();
+    tkAnswerCard(id,yes).then(({msg,status})=>{MT.busy=false;const t=(AI.cards[id]||{}).title||'It';if(status){delete MT.waiting[id];if(status==='done')MT.done.push(t+(yes?' (sent)':''));}else MT.pending=id;mtMsg('a',msg);mtSay(msg+(status?' What’s next?':''));mtState();});
+    return;
+  }
+  if(MT_END.test(said.trim())){mtMsg('u',said);mtEnd();return;}
+  mtMsg('u',said);
+  mtSend(said,true);
+}
+async function mtSend(text,hidden){
+  if(!MT.thread)return;
+  if(MT.busy){MT.q=(MT.q?MT.q+' ':'')+text;return;}
+  MT.busy=true;if(!hidden)mtMsg('u',text);mtState();
+  let done=null;
+  try{
+    const res=await fetch('/api/crm/assistant/threads/'+MT.thread+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,meeting:true})});
+    if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error((d.error&&d.error.message)||'Something went wrong.');}
+    const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const {value,done:end}=await reader.read();if(end)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i);buf=buf.slice(i+1);if(!ln.trim())continue;const ev=JSON.parse(ln);
+        if(ev.type==='done')done=ev;else if(ev.type==='error')throw new Error(ev.message);else mtEvent(ev);}}
+  }catch(e){mtMsg('a','Sorry, that didn’t work: '+e.message);mtSay('Sorry, that didn’t work. '+e.message);}
+  MT.busy=false;
+  if(!MT.on)return;
+  if(done){
+    if(done.text){mtMsg('a',done.text);}
+    const p=(done.actions||[]).find(a=>a.status==='pending');if(p)MT.pending=p.id;
+  }
+  if(MT.ending&&!MT.endAfter){mtNotes(done&&done.text);return;}
+  if(done&&done.text)mtSay(done.text);
+  if(MT.endAfter){MT.endAfter=false;MT.ending=false;mtEnd();return;}
+  if(MT.q){const q=MT.q;MT.q=null;mtSend(q,true);return;}
+  mtState();
+}
+function mtFeed(){const f=document.getElementById('mt-feed');if(!f)return null;const e=f.querySelector('.mt-empty');if(e)e.remove();return f;}
+const mtLines=(rows)=>(rows||[]).map(([k,v])=>`<div class="ln"><b>${uxEsc(k.charAt(0).toUpperCase()+k.slice(1))}:</b> ${uxEsc(v)}</div>`).join('');
+function mtEvent(ev){
+  if(ev.type==='say'){mtMsg('a',ev.text);mtSay(ev.text);return;}
+  if(ev.type==='step'){
+    const f=mtFeed();if(!f)return;const look=MT_LOOK.has(ev.tool);
+    const el=document.createElement('div');el.className='mt-step run'+(look?' look':'');
+    el.innerHTML=`<div class="hd"><span class="ic" aria-hidden="true"></span><span>${uxEsc(ev.label)}</span></div>${look?'':mtLines(ev.input)}<div class="res"></div>`;
+    f.prepend(el);MT.steps[ev.id]={el,label:ev.label,tool:ev.tool,deal:ev.deal};
+    if(ev.deal&&ev.deal!==MT.deal)mtDeal(ev.deal);
+    return;
+  }
+  if(ev.type==='stepDone'){
+    const s=MT.steps[ev.id];if(!s)return;
+    s.el.classList.remove('run');s.el.classList.add(ev.ok?'ok':'bad');s.el.querySelector('.ic').textContent=ev.ok?'✓':'!';
+    const r=s.el.querySelector('.res');
+    if(!ev.ok)r.innerHTML=`<div class="err">Couldn’t: ${uxEsc(ev.error||'')}</div>`;
+    else if(ev.show){
+      const sh=ev.show;
+      if((sh.changed||[]).length)s.el.querySelectorAll(':scope>.ln').forEach(n=>n.remove());
+      r.innerHTML=(sh.changed||[]).map(c=>`<div class="ch">${uxEsc(c.what)}: <s>${uxEsc(c.from)}</s> → <em>${uxEsc(c.to)}</em></div>`).join('')
+        +(MT_LOOK.has(s.tool)||(sh.changed||[]).length?'':mtLines(sh.lines))+(sh.body?`<div class="pv">${uxEsc(sh.body)}</div>`:'');
     }
-    if(TK_BYE.test(said)&&said.split(/\s+/).length<=4){aiBubble('user',uxEsc(said));await tkSpeak('Okay. Talk soon.');tkStop('Tap to talk');break;}
-    tkStatus('thinking','Thinking…');
-    const r=await aiSend({text:said,voice:true});
-    if(!TALK.on)break;
-    if(!r||r.error){await tkSpeak(r&&r.error?'Sorry, something went wrong. '+r.error:'Sorry, I didn’t catch that.');continue;}
-    const p=(r.actions||[]).find(a=>a.status==='pending');TALK.pending=p?p.id:null;
-    await tkSpeak(r.text||'Done.');
+    if(ev.ok&&!MT_LOOK.has(s.tool))MT.done.push(s.label);
+    const d=ev.deal||s.deal;
+    if(d&&(!MT_LOOK.has(s.tool)||d!==MT.deal))mtDeal(d);
+    return;
+  }
+  if(ev.type==='action'){
+    AI.cards[ev.id]=ev.summary||{};MT.waiting[ev.id]=(ev.summary||{}).title||'Waiting for your OK';MT.pending=ev.id;
+    const s=MT.steps[ev.step];
+    const card=aiCard({id:ev.id,status:'pending',summary:ev.summary||{}});
+    if(s){s.el.classList.remove('run');s.el.classList.add('ok');s.el.querySelector('.ic').textContent='✉';s.el.querySelectorAll(':scope>.ln').forEach(n=>n.remove());s.el.querySelector('.res').innerHTML=card;}
+    else{const f=mtFeed();if(f)f.insertAdjacentHTML('afterbegin',`<div class="mt-step ok">${card}</div>`);}
   }
 }
+// The project on the table: what it is, its numbers and what's next. Numbers that just
+// changed flash gold.
+async function mtDeal(id){
+  MT.deal=id;
+  try{
+    const r=await plApi('/api/crm/deals/'+id);if(MT.deal!==id||!MT.on)return;
+    const x=r.deal||{},el=document.getElementById('mt-deal');if(!el)return;
+    const MTST={new:'New lead',qualified:'Qualified',site_visit:'Site visit',design_agreement:'Design agreement',in_design:'In design',proposal:'Proposal',signed:'Contract signed',production:'In production',complete:'Complete',lost:'Lost'};
+    const pst=plStage(x.stage),st=(pst.label&&pst.label!==x.stage?pst.label:MTST[x.stage])||x.stage||'';
+    const vals={value:x.value==null?'Not set':'$'+Number(x.value).toLocaleString('en-US',{maximumFractionDigits:0}),stage:st,pm:x.pm_name||'Nobody yet'};
+    const old=MT.dealVals[id]||{};MT.dealVals[id]=vals;
+    const k=(key,label)=>`<div><small>${label}</small><b class="${old[key]&&old[key]!==vals[key]?'flash':''}">${uxEsc(vals[key])}</b></div>`;
+    const open=(r.tasks||[]).filter(t=>!t.done_at&&!t.completed_at&&t.status!=='done').length;
+    el.innerHTML=`<div class="mt-deal"><div class="n">${uxEsc(x.title||'')}</div><div class="s">${uxEsc([x.contact_name,x.property_address].filter(Boolean).join(' · '))}</div>
+      <div class="k">${k('value','Contract')}${k('stage','Status')}${k('pm','Project manager')}<div><small>Open tasks</small><b>${open}</b></div></div>
+      ${r.nextStep&&r.nextStep.text?`<div class="nx"><b>Next:</b> ${uxEsc(r.nextStep.text)}</div>`:''}</div>`;
+  }catch(e){if(MT.deal===id){const el=document.getElementById('mt-deal');if(el)el.innerHTML='';}}
+}
+function mtEnd(){
+  if(!MT.on)return;
+  if(!MT.thread){mtClose();return;}
+  if(MT.ending)return;
+  if(MT.busy){MT.endAfter=true;MT.ending=true;if(MT.v)MT.v.hush();mtState();return;}
+  MT.ending=true;
+  if(MT.v){MT.v.hush();MT.v.pause();}MT.muted=true;mtState();
+  mtSend('(The meeting is ending.)',true);
+}
+function mtNotes(summary){
+  clearInterval(MT.clock);
+  const mins=Math.max(1,Math.round((Date.now()-MT.t0)/60000));
+  const waiting=Object.entries(MT.waiting);
+  const done=[...new Set(MT.done)];
+  document.querySelector('#mt .mt-tabs').style.display='none';
+  document.getElementById('mt-mute').hidden=true;const eb=document.querySelector('#mt .mt-end');eb.textContent='Close';eb.onclick=mtClose;
+  document.getElementById('mt-clock').textContent=mins+' min';
+  document.getElementById('mt-main').innerHTML=`<section class="mt-col on" style="position:static;display:block"><div class="mt-notes">
+    <div class="mt-h">Meeting notes · ${mins} min</div><h2>Here’s what we did</h2>
+    ${summary?`<div class="sum">${uxEsc(summary)}</div>`:''}
+    ${done.length?`<div class="mt-h" style="margin-top:18px">Done</div><ul>${done.map(t=>`<li>✓ ${uxEsc(t)}</li>`).join('')}</ul>`:''}
+    ${waiting.length?`<div class="mt-h" style="margin-top:18px">Waiting for your OK</div>${waiting.map(([id])=>aiCard({id,status:'pending',summary:AI.cards[id]||{}})).join('')}`:''}
+    <div class="vd-mbtns" style="margin-top:22px"><button class="btn btn-blue" onclick="mtOpenChat()">Open this meeting in Ask Eagle I</button><button class="btn-xs" onclick="mtClose()">Close</button></div>
+    <div class="sm" style="margin-top:10px;color:#bfae86">The whole conversation is kept in your chats.</div></div></section>`;
+  mtSet('paused','Meeting over');mtLive('');
+  if(summary&&MT.v){MT.v.say(summary).then(()=>{if(MT.v&&MT.ending)MT.v.stop();});}else if(MT.v)MT.v.stop();
+}
+function mtOpenChat(){const id=MT.thread;mtClose();crView('ask');if(id)setTimeout(()=>aiLoad(id),300);}
+function mtClose(){
+  MT.on=false;MT.ending=false;clearInterval(MT.clock);
+  if(MT.v)MT.v.stop();
+  const m=document.getElementById('mt');if(m)m.classList.remove('on');document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MT.on&&!document.querySelector('.vd-modal[style*="flex"]'))mtEnd();});
 function aiMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
   const btn=document.getElementById('ai-mic');
