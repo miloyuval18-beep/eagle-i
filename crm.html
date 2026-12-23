@@ -1933,6 +1933,9 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .mt-msg.u{color:#f4e9cf}.mt-msg.u::before{content:'You';display:block;font:700 12px/1.6 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a99a78}
 .mt-msg.a{color:#fff6e2}.mt-msg.a::before{content:'Eagle I';display:block;font:700 12px/1.6 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--g)}
 .mt-bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid rgba(226,184,94,.25);background:rgba(0,0,0,.45)}
+.mt-help{margin:8px 18px;padding:12px 14px;border-radius:12px;background:#3a2a12;border:1px solid #e2b85e;color:#fff6e2;font-size:16px;line-height:1.4}.mt-help b{display:block;font-size:17px;margin-bottom:3px}.mt-help .sm{margin-top:6px;color:#e8d6ad;font-size:15px}
+.mt-type{display:flex;gap:8px;padding:0 18px 14px;background:rgba(0,0,0,.45)}.mt-type input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(226,184,94,.45);background:#1b1a17;color:#fff6e2;font-size:17px;padding:0 14px}.mt-type button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#e2b85e;color:#1c1a16;font-weight:700;font-size:16px}
+@media (max-width:820px){.mt-help{margin:0 12px 8px}.mt-type{padding:0 12px 12px}}
 .mt-orb{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c4,#e2b85e 45%,#8a6420);box-shadow:0 0 0 0 rgba(226,184,94,.5);cursor:pointer;border:0}
 .mt-orb.listening,.mt-orb.hearing{animation:mtRing 1.6s ease-out infinite}
 .mt-orb.hearing{box-shadow:0 0 0 6px rgba(226,184,94,.35)}
@@ -5238,6 +5241,7 @@ async function hmLoad(){
 // Seeing the CRM as that person: the practice meeting, as them (nothing is saved or sent).
 function hmMeet(){
   if(!(CR.me&&CR.me.homeMeeting)||!window.EagleVoice||!EagleVoice.can())return '';
+  setTimeout(mtPrep,0);
   const vo=!!CR.me.viewOnly;
   return `<div class="hm-meet"><button class="hm-meet-b" onclick="mtStart(${vo})"><span class="i" aria-hidden="true">${vo?'🎓':'🤝'}</span><span><b>${vo?'Practice meeting as '+uxEsc(CR.me.seeAsName||'them'):'Have a meeting with Eagle I'}</b><small>${vo?'Exactly like their real meeting, but nothing is saved or sent.':'Talk through your jobs hands free. Eagle I does the work and shows it on screen.'}</small></span></button>
     ${vo?'':`<div class="hm-meet-x"><button class="btn-xs" onclick="mtStart(true)">🎓 Practice first</button><button class="btn-xs" onclick="hmMeetOff()">Take off Home</button></div>`}</div>`;
@@ -8122,7 +8126,7 @@ async function tkEngine(){
     onState:s=>{if(!TALK.on)return;if(s==='speaking')tkStatus('speaking','Speaking… just talk to cut in');else if(s==='hearing')tkStatus('listening','Listening…');else if(AI.busy||TALK.working)tkStatus('thinking','Thinking…');else tkStatus('listening','Listening… just talk');},
     onHeard:t=>{const l=document.getElementById('tk-live');if(l)l.textContent=t;},
     onUtterance:t=>tkHeard(t),
-    onError:k=>{if(k==='mic'){showNotif('Microphone not allowed','Allow the microphone for this site in your browser settings, then tap to talk.');tkStop();}},
+    onError:k=>{const [t,b]=vcWhy(k);showNotif(t,b);tkStop(t);vcReport('talk',TALK.v,'error '+k);},
     onIdle:()=>{if(TALK.on&&!AI.busy&&TALK.state!=='speaking')tkStop('Tap to talk');}});
   return TALK.v;
 }
@@ -8198,19 +8202,51 @@ const MT_LOOK=new Set(['search_crm','get_deal','list_deals','team_members','team
 // but keeps and sends nothing. Seeing the CRM as someone else: only practice, as them.
 function mtCards(h){
   if(!h.ai||!window.EagleVoice||!EagleVoice.can())return '';
+  setTimeout(mtPrep,0); // ready before the tap, so the microphone starts from the tap itself
   const vo=!!(CR.me&&CR.me.viewOnly),as=vo&&CR.me.seeAsName?' as '+CR.me.seeAsName:'';
   return (vo?'':`<button class="ai-meet" onclick="mtStart()"><span class="i" aria-hidden="true">🤝</span><span><b>Have a meeting with Eagle I</b><small>Talk through your jobs hands free. It does the work and shows it on screen as you go.</small></span></button>`)
     +(!vo&&CR.me&&!CR.me.homeMeeting?`<div style="text-align:center;margin:6px 0 2px"><button class="btn-xs" onclick="hmMeetSet(true).then(()=>showNotif('On your Home screen','The meeting button is at the top of Home.'))">Put the meeting button on my Home screen</button></div>`:'')
     +`<button class="ai-meet practice" onclick="mtStart(true)"><span class="i" aria-hidden="true">🎓</span><span><b>Practice meeting${uxEsc(as)}</b><small>Exactly like a real meeting, but nothing is saved or sent.</small></span></button>`;
 }
+// Why it can't hear: plain words for each case (public/voice.js onError).
+function vcWhy(k){
+  const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent),mac=/Macintosh/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
+  if(k==='service')return ['Speech recognition is turned off on this device',mac&&safari?'On a Mac with Safari: open System Settings → Keyboard and turn on Dictation, then try again. Or use Chrome.':ios?'On iPhone: Settings → General → Keyboard → turn on Enable Dictation, and allow Speech Recognition for Safari.':'Turn on speech recognition (dictation) in the device settings, or try Chrome.'];
+  if(k==='nomic')return ['No microphone found','Plug in or turn on a microphone, or check which microphone the computer uses (Sound settings).'];
+  if(k==='network')return ['Can’t reach the speech service','Check the internet connection and try again.'];
+  if(k==='mic')return ['The microphone is blocked for Eagle I',ios?'On iPhone: Settings → Safari → Microphone → Allow, then reload the page.':'Click the lock (or the microphone icon) next to myeaglei.com in the address bar, set Microphone to Allow, then reload the page.'];
+  return ['The microphone stopped working','Tap the circle to try again. You can also type below.'];
+}
+// What the voice did, sent to Eagle I when it couldn't hear anything (to find the cause).
+function vcReport(where,v,extra){try{if(!v||!v.stats)return;const st=v.stats;crSendErr('Voice check ('+where+'): '+(extra||'nothing was heard'),JSON.stringify({...st,secs:Math.round((Date.now()-st.since)/1000),engine:v.engine,state:v.state}));}catch(e){}}
 async function mtPrep(){
   if(MT.v||!window.EagleVoice||!EagleVoice.can())return MT.v;
   MT.v=await EagleVoice.create({lang:tkLang,pauseMs:1400,idleMs:10*60000,
-    onState:mtState,onHeard:t=>mtLive(t),onUtterance:t=>mtHeard(t),
-    onError:k=>{if(k==='mic'){showNotif('Microphone not allowed','Allow the microphone for this site in your browser settings, then tap the circle.');MT.muted=true;mtState();}},
+    onState:s=>{mtState();mtQuiet(s);},onHeard:t=>{MT.heardAny=true;mtHelp(null);mtLive(t);},onUtterance:t=>mtHeard(t),
+    onError:k=>{MT.muted=true;mtState();mtHelp(k);vcReport('meeting',MT.v,'error '+k);},
     onIdle:()=>{if(MT.on&&!MT.busy&&!MT.v.speaking){MT.v.pause();MT.muted=true;mtState();}}});
   return MT.v;
 }
+// It can't hear anything: say why in plain words, and how to fix it (typing always works).
+function mtHelp(k){
+  const el=document.getElementById('mt-help');if(!el)return;
+  if(!k){el.hidden=true;return;}
+  const [t,b]=vcWhy(k);
+  el.innerHTML=`<b>${uxEsc(t)}</b><div>${uxEsc(b)}</div><div class="sm">You can also type in the box at the bottom.</div><button class="btn-xs" style="margin-top:8px" onclick="mtHelp(null)">OK</button>`;el.hidden=false;
+}
+// Listening for a while after it finished talking, and nothing at all came through.
+function mtQuiet(s){
+  clearTimeout(MT.quietT);
+  if(!MT.on||MT.over||MT.heardAny||s!=='listening')return;
+  MT.quietT=setTimeout(()=>{
+    if(!MT.on||MT.over||MT.heardAny||MT.muted||!MT.v||MT.v.state!=='listening')return;
+    const el=document.getElementById('mt-help');if(!el)return;
+    const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent);
+    el.innerHTML=`<b>I’m not hearing anything yet.</b><div>Check that the microphone is allowed for myeaglei.com (the lock next to the address), and that the right microphone is on.${safari&&/Macintosh/.test(navigator.userAgent)?' On a Mac with Safari, Dictation must be on (System Settings → Keyboard), or use Chrome.':''}</div><div class="sm">You can also type in the box at the bottom.</div><button class="btn-xs" style="margin-top:8px" onclick="mtHelp(null)">OK</button>`;el.hidden=false;
+    vcReport('meeting',MT.v,'nothing heard for 20 seconds');
+  },20000);
+}
+function mtTyped(e){e.preventDefault();const i=document.getElementById('mt-in');const t=i.value.trim();if(!t)return;i.value='';if(MT.v&&MT.v.speaking)MT.v.hush();mtHeard(t);}
 function mtBuild(){
   if(document.getElementById('mt'))return;
   const d=document.createElement('div');d.id='mt';d.className='mt';d.setAttribute('role','dialog');d.setAttribute('aria-label','Meeting with Eagle I');
@@ -8219,7 +8255,9 @@ function mtBuild(){
     <div class="mt-tabs"><button class="on" data-c="work" onclick="mtTab('work')">On screen</button><button data-c="talk" onclick="mtTab('talk')">Conversation</button></div>
     <div class="mt-main" id="mt-main"><section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"></div></section>
     <section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section></div>
-    <div class="mt-bar"><button class="mt-orb" id="mt-orb" onclick="mtTap()" aria-label="Talk"></button><div class="mt-say"><div class="mt-st" id="mt-st">Starting…</div><div class="mt-live" id="mt-live" aria-live="polite"></div></div></div>`;
+    <div class="mt-help" id="mt-help" hidden></div>
+    <div class="mt-bar"><button class="mt-orb" id="mt-orb" onclick="mtTap()" aria-label="Talk"></button><div class="mt-say"><div class="mt-st" id="mt-st">Starting…</div><div class="mt-live" id="mt-live" aria-live="polite"></div></div></div>
+    <form class="mt-type" onsubmit="mtTyped(event)"><input id="mt-in" type="text" autocomplete="off" placeholder="Or type here…" aria-label="Type to Eagle I"><button type="submit">Send</button></form>`;
   document.body.appendChild(d);
 }
 function mtTab(c){document.querySelectorAll('#mt .mt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));document.getElementById('mt-work').classList.toggle('on',c==='work');document.getElementById('mt-talk').classList.toggle('on',c==='talk');}
@@ -8233,10 +8271,10 @@ async function mtStart(practice){
   if(document.querySelector('.tk-choose'))uxClose();TALK.asked=true;
   if(document.getElementById('ai-panel').classList.contains('open')&&!document.getElementById('ai-panel').classList.contains('inline'))aiClose();
   mtBuild();
-  MT.gen++;Object.assign(MT,{practice,ov:{},over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
+  MT.gen++;clearTimeout(MT.quietT);Object.assign(MT,{heardAny:false,practice,ov:{},over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
   const m=document.getElementById('mt');m.classList.add('on');m.classList.toggle('practice',practice);document.getElementById('mt-title').textContent=practice?'Practice meeting':'Meeting with Eagle I';document.body.style.overflow='hidden';
   document.getElementById('mt-main').innerHTML=`<section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"><div class="mt-empty">Everything we do together shows up here as it happens: the project we're on, numbers changing, drafts, and emails waiting for your OK.</div></div></section><section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section>`;
-  document.querySelector('#mt .mt-tabs').style.display='';mtTab('work');
+  document.querySelector('#mt .mt-tabs').style.display='';mtTab('work');mtHelp(null);document.querySelector('#mt .mt-type').hidden=false;
   const mb=document.getElementById('mt-mute');mb.textContent='🎙 Mute';mb.hidden=false;const eb=document.querySelector('#mt .mt-end');eb.textContent='End meeting';eb.onclick=mtEnd;
   const v=MT.v||await mtPrep();
   if(!v){mtClose();showNotif('Could not start the microphone','Try again, or use Chrome or Safari.');return;}
@@ -8413,7 +8451,7 @@ function mtEnd(){
   mtSend('(The meeting is ending.)',true);
 }
 function mtNotes(summary){
-  clearInterval(MT.clock);MT.over=true;mtWake(false);
+  clearInterval(MT.clock);clearTimeout(MT.quietT);document.querySelector('#mt .mt-type').hidden=true;mtHelp(null);MT.over=true;mtWake(false);
   const mins=Math.max(1,Math.round((Date.now()-MT.t0)/60000));
   const waiting=Object.entries(MT.waiting);
   const done=[...new Set(MT.done.map(d=>typeof d==='string'?d:d.label+(d.deal&&MT.titles[d.deal]?': '+MT.titles[d.deal]:'')+(d.ch?' ('+d.ch+')':'')))];
@@ -8432,6 +8470,7 @@ function mtNotes(summary){
 }
 function mtOpenChat(){const id=MT.thread;mtClose();crView('ask');if(id)setTimeout(()=>aiLoad(id),300);}
 function mtClose(){
+  if(MT.on&&MT.v&&!MT.heardAny&&Date.now()-MT.t0>15000)vcReport('meeting',MT.v,'meeting closed, nothing heard');clearTimeout(MT.quietT);
   MT.on=false;MT.ending=false;MT.over=false;MT.gen++;mtWake(false);clearInterval(MT.clock);
   if(MT.v)MT.v.stop();
   const m=document.getElementById('mt');if(m)m.classList.remove('on');document.body.style.overflow='';

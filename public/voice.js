@@ -42,17 +42,24 @@
     const idleMs = o.idleMs || 0;         // nothing said for this long: onIdle (0 = never)
     const cb = (k, ...a) => { try { if (o[k]) o[k](...a); } catch (e) { console.error(e); } };
     let on = false, paused = false, rec = null, gen = 0, state = 'idle';
-    let speaking = false, own = new Set(), ownUntil = 0, sayGen = 0, queue = Promise.resolve();
+    let speaking = false, own = new Set(), ownBi = new Set(), ownUntil = 0, sayGen = 0, queue = Promise.resolve();
+    // What happened, for the "can't hear you" help and the voice check sent to Eagle I.
+    const stats = { starts: 0, ends: 0, results: 0, heard: 0, utterances: 0, echo: 0, cutIns: 0, stuck: 0, errors: {}, lastError: null, since: Date.now() };
+    let errRun = 0;
     let heard = '', quietTimer = null, idleTimer = null, lastStart = 0, fails = 0, drop = '';
 
     const set = (s) => { if (state !== s) { state = s; cb('onState', s); } };
     const idleReset = () => { clearTimeout(idleTimer); if (idleMs && on) idleTimer = setTimeout(() => cb('onIdle'), idleMs); };
     // Is this its own voice coming back through the speaker?
+    // Its own words come back in its own order; a person's rarely do. Short bits: every word
+    // its own. Longer: most pairs of words in a row are pairs it just said. Only the newest
+    // few words count, so someone talking over the end of a sentence is heard.
     function echo(text) {
       if (!speaking && Date.now() > ownUntil) return false;
-      const w = norm(text); if (!w.length) return true;
-      const mine = w.filter(x => own.has(x)).length;
-      return mine / w.length >= 0.6;
+      const w = norm(text).slice(-5); if (!w.length) return true;
+      if (w.length <= 2) return w.every(x => own.has(x));
+      let n = 0; for (let i = 1; i < w.length; i++) if (ownBi.has(w[i - 1] + ' ' + w[i])) n++;
+      return n / (w.length - 1) >= 0.75;
     }
     function cutIn(text) {
       // The recognizer often hears the end of its own sentence first, then the person:
@@ -68,6 +75,7 @@
       clearTimeout(quietTimer); quietTimer = null;
       const text = heard.trim(); heard = '';
       if (!text) return;
+      stats.utterances++;
       // A fresh listen for the next thing they say (results restart, nothing carries over).
       restart();
       if (!speaking) set('listening');
@@ -81,13 +89,14 @@
       text = text.replace(/\s+/g, ' ').trim();
       if (drop && text.startsWith(drop)) text = text.slice(drop.length).trim();
       if (!text) return;
+      stats.results++; errRun = 0;
       if (speaking) {
         const w = norm(text);
         // Its own words coming back: start a clean listen once that bit is done.
-        if (echo(text) && !(CUT.test(text.trim()) && w.length <= 3 && !w.every(x => own.has(x)))) { if (e.results[e.results.length - 1].isFinal) restart(); return; }
-        if (w.length >= 2 || CUT.test(text.trim())) { cutIn(text); if (drop && text.startsWith(drop)) text = text.slice(drop.length).trim(); } else return;
-      } else if (Date.now() < ownUntil && echo(text)) { restart(); return; }
-      heard = text;
+        if (echo(text) && !(CUT.test(text.trim()) && w.length <= 3 && !w.every(x => own.has(x)))) { stats.echo++; if (e.results[e.results.length - 1].isFinal) restart(); return; }
+        if (w.length >= 2 || CUT.test(text.trim())) { stats.cutIns++; cutIn(text); if (drop && text.startsWith(drop)) text = text.slice(drop.length).trim(); } else return;
+      } else if (Date.now() < ownUntil && echo(text)) { stats.echo++; restart(); return; }
+      heard = text; stats.heard++;
       set('hearing');
       cb('onHeard', heard);
       idleReset();
@@ -101,11 +110,19 @@
       const r = rec = new R();
       r.lang = lang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
       r.onresult = (e) => onResult(e, my);
+      // not-allowed: the microphone is blocked for the site. service-not-allowed: the device's
+      // speech recognition is off (on a Mac with Safari: Dictation). audio-capture: no
+      // microphone. network: the speech service can't be reached. The last two can pass, so
+      // they're retried, and only reported when they keep happening.
       r.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { on = false; cb('onError', 'mic'); set('idle'); }
+        const k = e.error || 'unknown'; stats.errors[k] = (stats.errors[k] || 0) + 1; stats.lastError = k;
+        if (k === 'no-speech' || k === 'aborted') return;
+        if (k === 'not-allowed' || k === 'service-not-allowed') { on = false; cb('onError', k === 'not-allowed' ? 'mic' : 'service'); set('idle'); return; }
+        if (++errRun >= 3) { on = false; cb('onError', k === 'audio-capture' ? 'nomic' : k === 'network' ? 'network' : 'other'); set('idle'); }
       };
       r.onend = () => {
         if (my !== gen) return;
+        stats.ends++;
         rec = null;
         if (heard) finish();
         // Phones end a listen every so often: start again straight away while it's on.
@@ -115,7 +132,7 @@
           setTimeout(begin, fails > 3 ? 1500 : 60);
         }
       };
-      lastStart = Date.now();
+      lastStart = Date.now(); stats.starts++;
       try { r.start(); if (!speaking && !heard) set('listening'); } catch (e) { rec = null; setTimeout(begin, 300); }
     }
     function restart() { const r = rec; rec = null; gen++; drop = ''; if (r) { try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); }
@@ -135,13 +152,16 @@
     function sayOne(text, my) {
       const plain = window.EagleTalk ? EagleTalk.plain(text) : String(text || '');
       if (!plain || my !== sayGen || !on) return Promise.resolve({ cut: my !== sayGen });
-      speaking = true; norm(plain).forEach(w => own.add(w));
+      speaking = true; const ws = norm(plain); ws.forEach(w => own.add(w)); for (let i = 1; i < ws.length; i++) ownBi.add(ws[i - 1] + ' ' + ws[i]);
       set('speaking');
       const alive = () => on && my === sayGen;
+      // If the device never says it finished (it happens with the browser's own voice), stop
+      // waiting after a generous time, so it doesn't take everything heard for its own voice.
+      const guard = setTimeout(() => { if (speaking && my === sayGen) { stats.stuck++; hush(); } }, Math.max(10000, plain.length * 110 + 5000));
       const cloud = window.EagleTalk && EagleTalk.cloud;
       return (cloud ? cloud.say(plain, { lang: lang().slice(0, 2), rate: 0.95, alive }) : Promise.resolve(false))
         .then(said => (said || !alive()) ? null : deviceSay(plain, alive))
-        .then(() => ({ cut: my !== sayGen }));
+        .then(() => { clearTimeout(guard); return { cut: my !== sayGen }; });
     }
     function say(text) {
       const my = sayGen;
@@ -152,7 +172,7 @@
     // Done speaking: keep its words a moment longer (the tail of the echo), then listen.
     function afterSpeak() {
       speaking = false; ownUntil = Date.now() + 1200;
-      setTimeout(() => { if (!speaking && Date.now() >= ownUntil) own = new Set(); }, 1300);
+      setTimeout(() => { if (!speaking && Date.now() >= ownUntil) { own = new Set(); ownBi = new Set(); } }, 1300);
       if (state === 'speaking') set(heard ? 'hearing' : on && !paused ? 'listening' : 'idle');
     }
     function hush() {
@@ -167,7 +187,9 @@
       get speaking() { return speaking; },
       get paused() { return paused; },
       cutInSupported: true,
+      stats,
       start() {
+        errRun = 0;
         // A tap is what lets a phone speak: open the voice now.
         try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
         try { if (window.EagleTalk) EagleTalk.cloud.unlock(); } catch (e) {}
