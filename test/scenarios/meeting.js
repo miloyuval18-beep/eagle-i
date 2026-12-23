@@ -102,7 +102,33 @@ const use = (name, input, text = '', id = 'tu_' + Math.random().toString(36).sli
     assert.equal(t6.thread.title, null, 'not named after the start note');
     assert.equal(t6.messages[0].text, '🤝 Meeting started');
 
-    // 7. The voice engine: the browser's unless another is set up and ready.
+    // 7. A practice meeting: everything runs the same, nothing is kept or sent.
+    const pth = await A.createThread(ctx, 'Practice meeting', 'practice');
+    assert.equal((await A.listThreads(ctx)).some(x => x.id === pth.id), false, 'practice stays out of the chat list');
+    const wasValue = Number((await crm.getDeal(t, deal.id)).value), wasStage = (await crm.getDeal(t, deal.id)).stage;
+    const evp = [];
+    script = [use('update_deal', { deal_id: deal.id, value: 99000 }), use('move_stage', { deal_id: deal.id, stage: 'signed' }), say('Done. Want me to move it?')];
+    const rp = await A.runTurn(ctx, { threadId: pth.id, text: 'make Ruiz 99,000 and move it to signed', meeting: true, onEvent: (e) => evp.push(e) });
+    assert.match(seen[seen.length - 1].system, /PRACTICE meeting/);
+    const pd = evp.find(e => e.type === 'stepDone' && e.ok);
+    assert.deepEqual(pd.show.changed.find(c => c.what === 'Contract value').to, '$99,000', 'the screen shows the change as if it happened');
+    assert.equal(Number((await crm.getDeal(t, deal.id)).value), wasValue, '…but it isn’t kept');
+    assert.equal(rp.actions.length, 1);
+    const dp = await A.decideAction(ctx, rp.actions[0].id, true);
+    assert.equal(dp.status, 'done'); assert.match(dp.result.text, /^Practice: nothing was actually sent or saved/);
+    assert.equal((await crm.getDeal(t, deal.id)).stage, wasStage, 'the approved card didn’t really move it');
+    // The practice layer itself: a transaction inside, a caught failure, outside calls held back.
+    const db = require(R + '/db');
+    const inner = await db.practice(async () => {
+      const c = await pool.connect(); await c.query('BEGIN'); await c.query('UPDATE crm_deals SET title = $1 WHERE id = $2', ['X', deal.id]); await c.query('COMMIT'); c.release();
+      try { await query('SELECT * FROM no_such_table'); } catch (e) {}
+      const r = await fetch('https://api.resend.com/emails', { method: 'POST', body: '{}' });
+      return { title: (await query('SELECT title FROM crm_deals WHERE id = $1', [deal.id])).rows[0].title, out: await r.json() };
+    });
+    assert.equal(inner.title, 'X'); assert.equal(inner.out.practice, true, 'nothing went out');
+    assert.notEqual((await crm.getDeal(t, deal.id)).title, 'X');
+
+    // 8. The voice engine: the browser's unless another is set up and ready.
     assert.equal(voice.config().engine, 'browser');
     process.env.VOICE_ENGINE = 'someday-realtime';
     assert.equal(voice.current(), 'browser', 'an engine that isn’t there falls back');

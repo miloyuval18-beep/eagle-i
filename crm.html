@@ -1884,6 +1884,8 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .gc-empty{padding:4px 0;font-size:17px;line-height:1.5}
 .ap-tell{margin-top:8px;width:100%;justify-content:center}.ap-tellbox:empty{display:none}.ap-rev{margin-top:6px;color:var(--gold,#d4af61)}
 .ai-meet{display:flex;align-items:center;gap:14px;width:100%;max-width:620px;margin:16px auto 4px;padding:14px 16px;border-radius:16px;text-align:left;cursor:pointer;border:1.5px solid rgba(226,184,94,.7);background:linear-gradient(180deg,rgba(226,184,94,.18),rgba(226,184,94,.06));color:inherit;font:inherit}
+.ai-meet.practice{margin-top:8px;border-style:dashed;border-color:rgba(226,184,94,.5);background:rgba(226,184,94,.06)}
+.mt-prac{display:none;margin-top:4px;font-size:14px;font-weight:700;color:#1c1a16;background:#e8c36a;border-radius:8px;padding:3px 8px;width:max-content;max-width:100%}.mt.practice .mt-prac{display:block}.mt-strip{width:auto;max-width:none;margin:0;border-radius:0;text-align:center;padding:7px 12px;font-size:15px}
 .ai-meet .i{font-size:30px;flex:none}.ai-meet b{display:block;font-size:18px}.ai-meet small{display:block;font-size:15px;opacity:.85;margin-top:2px;line-height:1.35}
 @media (max-width:640px){.ai-meet-b{display:none}}
 /* ---- Meeting room: talking through the jobs with Eagle I, hands free, everything shown live ---- */
@@ -7862,7 +7864,7 @@ async function aiHome(){
       el.innerHTML=`<div class="ai-hello llm"><div class="g">How can I help${first?', '+uxEsc(first):''}?</div>
         <div class="s">Ask about any job, customer, sub, date or number, or tell me what to do. Attach plans or photos with 📎.</div>
         ${h.ai?'':'<div class="ai-off">The assistant isn’t turned on yet.</div>'}
-        ${h.ai&&!(CR.me&&CR.me.viewOnly)&&window.EagleVoice&&EagleVoice.can()?`<button class="ai-meet" onclick="mtStart()"><span class="i" aria-hidden="true">🤝</span><span><b>Have a meeting with Eagle I</b><small>Talk through your jobs hands free. It does the work and shows it on screen as you go.</small></span></button>`:''}
+        ${mtCards(h)}
         <div class="ai-chips">${h.chips.slice(0,4).map(c=>`<button class="ai-chip" onclick="aiChip(this)">${uxEsc(c)}</button>`).join('')}</div>
         ${h.ai&&h.canTest?'<div style="margin-top:14px"><button class="btn-xs" onclick="aiTest(this)">Test the AI connection</button></div>':''}</div>`;
       return;
@@ -7870,7 +7872,7 @@ async function aiHome(){
     el.innerHTML=`<div class="ai-hello"><div class="g">${uxEsc(h.greeting)}</div><div class="s">Ask me anything about your jobs and numbers. I can read plans, draft estimates, email anyone, book visits${h.drive?', find files in your Google Drive':''}, and file what happened today.</div>
       ${inl&&g.openDeals!=null?`<div class="ai-glance">${tile(g.needsYou,'need you','needs')}${tile(g.visitsToday,'visits today','needs')}${tile(g.openDeals,'customers being sold to','pipeline')}${g.openValue==null?'':tile('$'+Math.round((g.openValue||0)/1000)+'k','being sold','pipeline')}${tile(g.jobs,'jobs underway','jobs')}${g.overdueInvoices?tile(g.overdueInvoices,'invoices overdue','estimates'):''}</div>`:''}
       ${h.ai?'':'<div class="ai-off">The assistant isn’t turned on yet. Everything else in Eagle I works without it.</div>'}
-${h.ai&&!(CR.me&&CR.me.viewOnly)&&window.EagleVoice&&EagleVoice.can()?`<button class="ai-meet" onclick="mtStart()"><span class="i" aria-hidden="true">🤝</span><span><b>Have a meeting with Eagle I</b><small>Talk through your jobs hands free. It does the work and shows it on screen as you go.</small></span></button>`:''}
+${mtCards(h)}
       <div id="cl-box-ai" style="max-width:680px;margin:18px auto 0;text-align:left"></div>
       <div class="ai-chips">${h.chips.map(c=>`<button class="ai-chip" onclick="aiChip(this)">${uxEsc(c)}</button>`).join('')}</div>
       ${h.ai&&h.canTest?'<div style="margin-top:14px;text-align:center"><button class="btn-xs" onclick="aiTest(this)">Test the AI connection</button></div>':''}</div>`;
@@ -8059,7 +8061,7 @@ function tkApply(){
   t.hidden=!talk;c.style.display=talk?'none':'';
   if(talk&&!TALK.host&&window.EagleTalk&&EagleTalk.host)TALK.host=EagleTalk.host(t);
   if(talk)tkEngine();
-  m.hidden=!tkCan();m.textContent=talk?'⌨️ Type':'🎙 Talk';const mb=document.getElementById('ai-meet-b');if(mb)mb.hidden=!(window.EagleVoice&&EagleVoice.can())||!!(CR.me&&CR.me.viewOnly)||!!(AI.home&&!AI.home.ai);m.setAttribute('aria-label',talk?'Switch to typing':'Switch to talking');
+  m.hidden=!tkCan();m.textContent=talk?'⌨️ Type':'🎙 Talk';const mb=document.getElementById('ai-meet-b');if(mb){const vo=!!(CR.me&&CR.me.viewOnly);mb.hidden=!(window.EagleVoice&&EagleVoice.can())||!!(AI.home&&!AI.home.ai);mb.textContent=vo?'🎓 Practice':'🤝 Meeting';mb.onclick=()=>mtStart(vo);}m.setAttribute('aria-label',talk?'Switch to typing':'Switch to talking');
   if(!talk)tkStop();
 }
 function tkToggle(){AI.mode=AI.mode==='talk'?'text':'talk';tkApply();if(AI.mode==='text')setTimeout(()=>document.getElementById('ai-in').focus(),50);}
@@ -8177,6 +8179,14 @@ async function tkHeard(said){
 const MT={gen:0,over:false,titles:{},kinds:{},ans:null,lock:null,on:false,v:null,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:0,clock:null,ending:false,endAfter:false,muted:false};
 const MT_END=/^(okay |ok |alright |so )?(let'?s wrap( it| this)? up|wrap (it |this )?up|end (the |this )?meeting|that'?s (all|it|everything) for (today|now)|we'?re done( for (today|now))?|finish (the |this )?meeting|let'?s end (it|here|the meeting)|terminemos|terminar la reuni[oó]n)\b/i;
 const MT_LOOK=new Set(['search_crm','get_deal','list_deals','team_members','team_activity','needs_you','upcoming','calendar','money','list_vendors','search_emails','read_email','sub_prices','job_margins','win_rates','lead_sources','next_move','job_outlook','check_estimate','win_loss','coaching','read_file','list_bids','list_permits','pricing_status','weekly_report','drive_search','drive_read']);
+// The meeting buttons on Ask: a real meeting, and a practice one that behaves exactly the same
+// but keeps and sends nothing. Seeing the CRM as someone else: only practice, as them.
+function mtCards(h){
+  if(!h.ai||!window.EagleVoice||!EagleVoice.can())return '';
+  const vo=!!(CR.me&&CR.me.viewOnly),as=vo&&CR.me.seeAsName?' as '+CR.me.seeAsName:'';
+  return (vo?'':`<button class="ai-meet" onclick="mtStart()"><span class="i" aria-hidden="true">🤝</span><span><b>Have a meeting with Eagle I</b><small>Talk through your jobs hands free. It does the work and shows it on screen as you go.</small></span></button>`)
+    +`<button class="ai-meet practice" onclick="mtStart(true)"><span class="i" aria-hidden="true">🎓</span><span><b>Practice meeting${uxEsc(as)}</b><small>Exactly like a real meeting, but nothing is saved or sent.</small></span></button>`;
+}
 async function mtPrep(){
   if(MT.v||!window.EagleVoice||!EagleVoice.can())return MT.v;
   MT.v=await EagleVoice.create({lang:tkLang,pauseMs:1400,idleMs:10*60000,
@@ -8188,7 +8198,8 @@ async function mtPrep(){
 function mtBuild(){
   if(document.getElementById('mt'))return;
   const d=document.createElement('div');d.id='mt';d.className='mt';d.setAttribute('role','dialog');d.setAttribute('aria-label','Meeting with Eagle I');
-  d.innerHTML=`<div class="mt-top"><div class="mt-t"><b>Meeting with Eagle I</b><span id="mt-clock">Just started</span></div><button id="mt-mute" onclick="mtMute()">🎙 Mute</button><button class="mt-end" onclick="mtEnd()">End meeting</button></div>
+  d.innerHTML=`<div class="mt-top"><div class="mt-t"><b id="mt-title">Meeting with Eagle I</b><span id="mt-clock">Just started</span></div><button id="mt-mute" onclick="mtMute()">🎙 Mute</button><button class="mt-end" onclick="mtEnd()">End meeting</button></div>
+    <div class="mt-prac mt-strip">🎓 Practice meeting: works exactly like a real one, but nothing is saved or sent</div>
     <div class="mt-tabs"><button class="on" data-c="work" onclick="mtTab('work')">On screen</button><button data-c="talk" onclick="mtTab('talk')">Conversation</button></div>
     <div class="mt-main" id="mt-main"><section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"></div></section>
     <section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section></div>
@@ -8196,8 +8207,8 @@ function mtBuild(){
   document.body.appendChild(d);
 }
 function mtTab(c){document.querySelectorAll('#mt .mt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));document.getElementById('mt-work').classList.toggle('on',c==='work');document.getElementById('mt-talk').classList.toggle('on',c==='talk');}
-async function mtStart(){
-  if(MT.on)return;
+async function mtStart(practice){
+  if(MT.on)return;practice=practice===true;
   if(!window.EagleVoice||!EagleVoice.can()){showNotif('This browser can’t listen','Try Chrome on a computer, or Safari on an iPhone.');return;}
   // A tap is what lets a phone speak and listen: open both now, before anything waits.
   try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''));}catch(e){}
@@ -8206,8 +8217,8 @@ async function mtStart(){
   if(document.querySelector('.tk-choose'))uxClose();TALK.asked=true;
   if(document.getElementById('ai-panel').classList.contains('open')&&!document.getElementById('ai-panel').classList.contains('inline'))aiClose();
   mtBuild();
-  MT.gen++;Object.assign(MT,{over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
-  const m=document.getElementById('mt');m.classList.add('on');document.body.style.overflow='hidden';
+  MT.gen++;Object.assign(MT,{practice,ov:{},over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
+  const m=document.getElementById('mt');m.classList.add('on');m.classList.toggle('practice',practice);document.getElementById('mt-title').textContent=practice?'Practice meeting':'Meeting with Eagle I';document.body.style.overflow='hidden';
   document.getElementById('mt-main').innerHTML=`<section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"><div class="mt-empty">Everything we do together shows up here as it happens: the project we're on, numbers changing, drafts, and emails waiting for your OK.</div></div></section><section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section>`;
   document.querySelector('#mt .mt-tabs').style.display='';mtTab('work');
   const mb=document.getElementById('mt-mute');mb.textContent='🎙 Mute';mb.hidden=false;const eb=document.querySelector('#mt .mt-end');eb.textContent='End meeting';eb.onclick=mtEnd;
@@ -8217,9 +8228,13 @@ async function mtStart(){
   clearInterval(MT.clock);MT.clock=setInterval(mtClock,20000);mtClock();
   mtSet('thinking','Getting your day ready…');
   try{
-    MT.thread=(await plApi('/api/crm/assistant/threads',{body:{}})).thread.id;
-    // Named before the first message, or that message becomes its name.
-    await plApi('/api/crm/assistant/threads/'+MT.thread,{method:'PATCH',body:{title:'Meeting, '+new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}}).catch(()=>{});
+    const day=new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+    if(practice)MT.thread=(await plApi('/api/crm/assistant/threads',{body:{practice:true,title:'Practice meeting, '+day}})).thread.id;
+    else{
+      MT.thread=(await plApi('/api/crm/assistant/threads',{body:{}})).thread.id;
+      // Named before the first message, or that message becomes its name.
+      await plApi('/api/crm/assistant/threads/'+MT.thread,{method:'PATCH',body:{title:'Meeting, '+day}}).catch(()=>{});
+    }
     if(!MT.on)return;
   }catch(e){showNotif('Could not start the meeting',e.message);mtClose();return;}
   mtSend('(The meeting just started.)',true);
@@ -8331,6 +8346,7 @@ function mtEvent(ev){
       r.innerHTML=(sh.changed||[]).map(c=>`<div class="ch">${uxEsc(c.what)}: <s>${uxEsc(c.from)}</s> → <em>${uxEsc(c.to)}</em></div>`).join('')
         +(MT_LOOK.has(s.tool)||(sh.changed||[]).length?'':mtLines(sh.lines))+(sh.body?`<div class="pv">${uxEsc(sh.body)}</div>`:'');
     }
+    if(ev.ok&&MT.practice&&ev.show&&(ev.show.changed||[]).length){const dd=ev.deal||s.deal;if(dd){const o=MT.ov[dd]=MT.ov[dd]||{};for(const c of ev.show.changed){if(c.what==='Contract value')o.value=c.to;else if(c.what==='Project manager')o.pm=c.to;else if(c.what==='Name')o.title=c.to;}}}
     if(ev.ok&&!MT_LOOK.has(s.tool))MT.done.push({label:s.label,deal:ev.deal||s.deal,ch:((ev.show&&ev.show.changed)||[]).map(c=>c.what+' '+c.from+' → '+c.to).join('; ')});
     const d=ev.deal||s.deal;
     if(d&&(!MT_LOOK.has(s.tool)||d!==MT.deal))mtDeal(d);
@@ -8361,6 +8377,8 @@ async function mtDeal(id){
     const MTST={new:'New lead',qualified:'Qualified',site_visit:'Site visit',design_agreement:'Design agreement',in_design:'In design',proposal:'Proposal',signed:'Contract signed',production:'In production',complete:'Complete',lost:'Lost'};
     const pst=plStage(x.stage),st=(pst.label&&pst.label!==x.stage?pst.label:MTST[x.stage])||x.stage||'';
     const vals={value:x.value==null?'Not set':'$'+Number(x.value).toLocaleString('en-US',{maximumFractionDigits:0}),stage:st,pm:x.pm_name||'Nobody yet'};
+    // Practice: what was changed in the meeting (not kept) shows as it would have.
+    const ov=MT.practice&&MT.ov[id];if(ov){if(ov.value)vals.value=ov.value;if(ov.pm)vals.pm=ov.pm;if(ov.title)x.title=ov.title;}
     const old=MT.dealVals[id]||{};MT.dealVals[id]=vals;MT.titles[id]=x.title||'';
     const k=(key,label)=>`<div><small>${label}</small><b class="${old[key]&&old[key]!==vals[key]?'flash':''}">${uxEsc(vals[key])}</b></div>`;
     const open=(r.tasks||[]).filter(t=>!t.done_at&&!t.completed_at&&t.status!=='done').length;
@@ -8387,7 +8405,7 @@ function mtNotes(summary){
   document.getElementById('mt-mute').hidden=true;const eb=document.querySelector('#mt .mt-end');eb.textContent='Close';eb.onclick=mtClose;
   document.getElementById('mt-clock').textContent=mins+' min';
   document.getElementById('mt-main').innerHTML=`<section class="mt-col on" style="position:static;display:block"><div class="mt-notes">
-    <div class="mt-h">Meeting notes · ${mins} min</div><h2>Here’s what we did</h2>
+    <div class="mt-h">${MT.practice?'Practice meeting':'Meeting'} notes · ${mins} min</div><h2>Here’s what we did</h2>
     ${summary?`<div class="sum">${uxEsc(summary)}</div>`:''}
     ${done.length?`<div class="mt-h" style="margin-top:18px">Done</div><ul>${done.map(t=>`<li>✓ ${uxEsc(t)}</li>`).join('')}</ul>`:''}
     ${waiting.length?`<div class="mt-h" style="margin-top:18px">Waiting for your OK</div>${waiting.map(([id])=>aiCard({id,status:'pending',summary:AI.cards[id]||{}})).join('')}`:''}

@@ -2977,6 +2977,17 @@ describe('See as, for a company’s owner and admins: their own CRM as a role or
     const no = await o.post('/api/crm/deals', { name: 'Not as them' });
     assert.equal(no.status, 403); assert.equal((await no.json()).error.code, 'view_only');
     assert.equal((await o.patch('/api/crm/deals/' + mineD.id, { title: 'Changed' })).status, 403);
+    // A practice meeting works while looking (it keeps and sends nothing); nothing else does.
+    assert.equal((await o.post('/api/crm/assistant/threads', {})).status, 403, 'no ordinary chat as them');
+    const pr = await o.post('/api/crm/assistant/threads', { practice: true, title: 'Practice meeting' });
+    assert.equal(pr.status, 200); const prT = (await pr.json()).thread;
+    assert.equal(prT.kind, 'practice'); assert.equal(prT.user_id, pm.me.userId, 'as them');
+    const realT = (await sql(`INSERT INTO crm_ai_threads (tenant_id, user_id, title) VALUES ($1, $2, 'Theirs') RETURNING id`, [o.tenantId, pm.me.userId]))[0].id;
+    assert.equal((await o.post('/api/crm/assistant/threads/' + realT + '/messages', { text: 'hi' })).status, 403, 'not their real chats');
+    assert.notEqual((await o.post('/api/crm/assistant/threads/' + prT.id + '/messages', { text: 'hi', meeting: true })).status, 403, 'the practice chat works');
+    const realA = (await sql(`INSERT INTO crm_ai_actions (tenant_id, user_id, thread_id, kind, payload, summary) VALUES ($1, $2, $3, 'add_note', '{}', '{"title":"x"}') RETURNING id`, [o.tenantId, pm.me.userId, realT]))[0].id;
+    assert.equal((await o.post('/api/crm/assistant/actions/' + realA, { approve: true })).status, 403, 'not their real cards');
+    assert.equal((await o.post('/api/crm/assistant/actions/' + realA + '/undo', {})).status, 403);
     const ck = await (await o.get('/api/crm/checkins/today')).json();
     assert.equal(ck.checkin, null, 'no check-in made for anyone');
     assert.ok((await sql('SELECT detail FROM crm_audit WHERE tenant_id = $1', [o.tenantId])).some(l => /looked at the CRM as project_manager Person sees it \(view only\)/.test(l.detail)));

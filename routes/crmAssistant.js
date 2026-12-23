@@ -29,7 +29,24 @@ router.post('/api/crm/assistant/test', requireAuth, wrap('The AI didn’t answer
 router.get('/api/crm/assistant/home', requireAuth, wrap('Failed to load', async (req, res) => res.json(await assistant.home(ctxOf(req)))));
 router.get('/api/crm/assistant/threads', requireAuth, wrap('Failed to load', async (req, res) => res.json({ threads: await assistant.listThreads(ctxOf(req), { q: req.query.q, limit: req.query.limit, before: req.query.before }) })));
 router.patch('/api/crm/assistant/threads/:tid', requireAuth, wrap('Failed to rename', async (req, res) => res.json(await assistant.renameThread(ctxOf(req), req.params.tid, (req.body || {}).title))));
-router.post('/api/crm/assistant/threads', requireAuth, wrap('Failed to start', async (req, res) => res.json({ thread: await assistant.createThread(ctxOf(req)) })));
+// A practice meeting's chat: { practice: true, title }.
+router.post('/api/crm/assistant/threads', requireAuth, wrap('Failed to start', async (req, res) => {
+  const b = req.body || {};
+  if (b.practice === true) return res.json({ thread: await assistant.createThread(ctxOf(req), String(b.title || 'Practice meeting').slice(0, 70), 'practice') });
+  res.json({ thread: await assistant.createThread(ctxOf(req)) });
+}));
+// Seeing the CRM as someone else (view only): only a practice meeting's own chat can be used.
+async function practiceOnlyOk(req, res, next) {
+  if (!req.practiceOnly) return next();
+  try {
+  const { query } = require('../db');
+  const ok = req.params.tid
+    ? (await query(`SELECT 1 FROM crm_ai_threads WHERE id = $1 AND tenant_id = $2 AND kind = 'practice'`, [req.params.tid, req.tenantId])).rows.length
+    : (await query(`SELECT 1 FROM crm_ai_actions a JOIN crm_ai_threads t ON t.id = a.thread_id WHERE a.id = $1 AND a.tenant_id = $2 AND t.kind = 'practice'`, [req.params.aid, req.tenantId])).rows.length;
+  if (!ok) return res.status(403).json({ error: { message: 'You’re seeing the CRM as someone else sees it, so nothing can be changed here. A practice meeting works, though.', code: 'view_only' } });
+  } catch (e) { return fail(res, e, 'Failed'); }
+  next();
+}
 router.get('/api/crm/assistant/threads/:tid', requireAuth, wrap('Failed to load', async (req, res) => res.json(await assistant.threadView(ctxOf(req), req.params.tid))));
 router.delete('/api/crm/assistant/threads/:tid', requireAuth, wrap('Failed to delete', async (req, res) => {
   // Only your own chat goes in the bin (deleteThread checks it's yours first).
@@ -40,14 +57,14 @@ router.delete('/api/crm/assistant/threads/:tid', requireAuth, wrap('Failed to de
 }));
 router.post('/api/crm/assistant/files', requireAuth, wrap('Failed to attach the file', async (req, res) => res.json({ file: await assistant.saveChatUpload(ctxOf(req), req.body || {}) })));
 router.post('/api/crm/assistant/actions/:aid/undo', requireAuth, wrap('Failed to undo', async (req, res) => res.json(await assistant.undoAction(ctxOf(req), req.params.aid))));
-router.post('/api/crm/assistant/actions/:aid', requireAuth, wrap('Failed', async (req, res) => res.json(await assistant.decideAction(ctxOf(req), req.params.aid, !!(req.body || {}).approve))));
+router.post('/api/crm/assistant/actions/:aid', requireAuth, practiceOnlyOk, wrap('Failed', async (req, res) => res.json(await assistant.decideAction(ctxOf(req), req.params.aid, !!(req.body || {}).approve))));
 
 // The voice engine the page talks with (lib/voiceEngines.js); room for another voice service later.
 router.get('/api/crm/voice/config', requireAuth, (req, res) => res.json(require('../lib/voiceEngines').config()));
 router.post('/api/crm/voice/session', requireAuth, wrap('Could not start the voice', async (req, res) => res.json(await require('../lib/voiceEngines').session(ctxOf(req)))));
 
 // A message: progress lines stream back as it works (newline-separated JSON).
-router.post('/api/crm/assistant/threads/:tid/messages', requireAuth, async (req, res) => {
+router.post('/api/crm/assistant/threads/:tid/messages', requireAuth, practiceOnlyOk, async (req, res) => {
   const b = req.body || {};
   if (!process.env.ANTHROPIC_API_KEY && !require('../lib/anthropic').hasClientOverride?.()) {
     return res.status(503).json({ error: { message: 'The assistant isn’t switched on yet: the server needs its AI key (ANTHROPIC_API_KEY).' } });
