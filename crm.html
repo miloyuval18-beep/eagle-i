@@ -8317,6 +8317,8 @@ function vcWhy(k){
   const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent),mac=/Macintosh/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
   if(k==='service')return ['Speech recognition is turned off on this device',mac&&safari?'On a Mac with Safari: open System Settings → Keyboard and turn on Dictation, then try again. Or use Chrome.':ios?'On iPhone: Settings → General → Keyboard → turn on Enable Dictation, and allow Speech Recognition for Safari.':'Turn on speech recognition (dictation) in the device settings, or try Chrome.'];
   if(k==='install')return ['This computer needs a one-time setup to hear you','Chrome’s speech service isn’t answering, but Chrome can listen right on this computer. Tap “Set up listening” below: Google downloads it once (about a minute), then talking works.'];
+  if(k==='sttoff')return ['Eagle I’s own listening isn’t switched on yet','This computer’s browser can’t turn speech into words, and Eagle I’s backup for that isn’t switched on yet. Type in the box at the bottom for now; the Eagle I team has been told.'];
+  if(k==='sttlimit')return ['Listening time is used up for this month','Type in the box at the bottom. It starts again next month.'];
   if(k==='nomic')return ['No microphone found','Plug in or turn on a microphone, or check which microphone the computer uses (Sound settings).'];
   if(k==='network')return ['Can’t reach the speech service','Check the internet connection and try again.'];
   if(k==='mic')return ['The microphone is blocked for Eagle I',ios?'On iPhone: Settings → Safari → Microphone → Allow, then reload the page.':'Click the lock (or the microphone icon) next to myeaglei.com in the address bar, set Microphone to Allow, then reload the page.'];
@@ -8345,6 +8347,7 @@ async function vcMicRun(btn){
   ctx=new AudioContext();const an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(2048);
   const meter=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;const v=Math.sqrt(q/buf.length);live=Math.max(live,v);peak=Math.max(peak,v);if(lv)lv.style.width=Math.min(100,v*900)+'%';},80);
   const loc=R.available?await R.available({langs:['en-US'],processLocally:true}).catch(()=>''):'';
+  const cfg=await fetch('/api/crm/voice/config',{credentials:'same-origin'}).then(r=>r.json()).catch(()=>({}));
   const ways=[...(loc==='available'?[[1,1],[1,0]]:[]),[0,0],[0,1]];
   let won=null;
   for(let i=0;i<ways.length&&!won&&!stop;i++){
@@ -8355,22 +8358,30 @@ async function vcMicRun(btn){
       let txt='',fin=false;const end=(why)=>{if(fin)return;fin=true;clearTimeout(tm);try{r.abort();}catch(e){}done({txt,why});};
       r.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript).join(' ').trim();hd.textContent='“'+txt+'”';if(txt.split(/\s+/).length>=2)setTimeout(()=>end('words'),900);};
       r.onerror=e=>{if(e.error!=='aborted'&&e.error!=='no-speech')end(e.error);};r.onend=()=>end(txt?'words':'ended');
-      const tm=setTimeout(()=>end(txt?'words':'nothing'),9000);
+      const tm=setTimeout(()=>end(txt?'words':'nothing'),7000);
       const chk=setInterval(()=>{if(stop){clearInterval(chk);end('stopped');}if(fin)clearInterval(chk);},200);
       try{t?r.start(stream.getAudioTracks()[0]):r.start();}catch(e){end('start '+e.message);}
     });
     log.push({way:(l?'local':'cloud')+(t?'+track':''),result:res.why,level:+live.toFixed(3),words:res.txt?res.txt.split(/\s+/).length:0});
     if(res.txt)won=[l,t,res.txt];
   }
+  // Chrome couldn't make out words: Eagle I's own ears (the server turns the recording into words).
+  if(!won&&!stop&&cfg.serverEars){
+    live=0;st.textContent='Trying Eagle I’s own listening… keep talking.';hd.textContent='';
+    const r=await EagleVoice.recordWords(stream,5000,'en');
+    log.push({way:'server',result:r.off?'off '+r.off+': '+String(r.message||'').slice(0,120):r.text?'words':'nothing',level:+live.toFixed(3),words:r.text?r.text.split(/\s+/).length:0});
+    if(r.text){hd.textContent='“'+r.text+'”';won=['server'];}
+    else if(r.off==='denied'||r.off==='key')st.dataset.sttoff='1';
+  }
   clearInterval(meter);stream.getTracks().forEach(x=>x.stop());ctx.close();VT=null;
   if(stop)return;
   if(won){
-    try{localStorage.setItem('eiVoiceLocal',won[0]?'1':'0');localStorage.setItem('eiVoiceTrack',won[1]?'1':'0');}catch(e){}
+    try{if(won[0]==='server')localStorage.setItem('eiVoiceServer','1');else{localStorage.removeItem('eiVoiceServer');localStorage.setItem('eiVoiceLocal',won[0]?'1':'0');localStorage.setItem('eiVoiceTrack',won[1]?'1':'0');}}catch(e){}
     st.innerHTML='<b style="color:#7fd896">✓ It hears you.</b> This way of listening is now used on this device.';
     document.getElementById('vt-btns').innerHTML='<button class="btn btn-blue" onclick="vcMicDone()">Done</button>';
     if(meeting){MT.v.relisten();MT.v.resume();MT.muted=false;mtHelp(null);mtState();}
   }else{
-    st.innerHTML=peak<0.02?'<b>No sound is reaching Chrome.</b> Check which microphone the computer uses (System Settings → Sound → Input) and that it isn’t muted, then try again.'
+    st.innerHTML=st.dataset.sttoff?'<b>This browser picks up your voice but can’t turn it into words</b>, and Eagle I’s backup listening isn’t switched on yet. Type in the box at the bottom for now; the Eagle I team has been told.':peak<0.02?'<b>No sound is reaching Chrome.</b> Check which microphone the computer uses (System Settings → Sound → Input) and that it isn’t muted, then try again.'
       :'<b>Chrome picks up sound but can’t make out words.</b> Try again a little closer to the microphone. You can always type instead.';
     btn.disabled=false;btn.textContent='Try again';if(meeting)MT.v.resume();
   }

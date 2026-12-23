@@ -61,6 +61,15 @@ router.post('/api/crm/assistant/actions/:aid', requireAuth, practiceOnlyOk, wrap
 
 // The voice engine the page talks with (lib/voiceEngines.js); room for another voice service later.
 router.get('/api/crm/voice/config', requireAuth, (req, res) => res.json(require('../lib/voiceEngines').config()));
+// Eagle I's own ears (lib/stt.js): what the page recorded, as words. Used where the browser's
+// speech recognition doesn't work. Body: { audio: base64 16 kHz LINEAR16, lang }.
+router.get('/api/crm/voice/transcribe/check', requireAuth, wrap('Could not check', async (req, res) => res.json(await require('../lib/stt').check())));
+router.post('/api/crm/voice/transcribe', requireAuth, wrap('Could not hear that', async (req, res) => {
+  const b = req.body || {};
+  const audio = typeof b.audio === 'string' && b.audio.length < 4e6 ? Buffer.from(b.audio, 'base64') : null;
+  if (!audio) return res.status(400).json({ error: { message: 'No audio.' } });
+  res.json(await require('../lib/stt').transcribe({ audio, lang: b.lang === 'es' ? 'es' : 'en' }));
+}));
 router.post('/api/crm/voice/session', requireAuth, wrap('Could not start the voice', async (req, res) => res.json(await require('../lib/voiceEngines').session(ctxOf(req)))));
 
 // A message: progress lines stream back as it works (newline-separated JSON).

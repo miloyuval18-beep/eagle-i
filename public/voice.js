@@ -31,6 +31,33 @@
   // Can this device hold a spoken conversation with the browser engine?
   const can = () => !!SRC() && ('speechSynthesis' in window || !!window.Audio);
 
+  // ---------- Eagle I's own ears (lib/stt.js) ----------
+  // Where the browser's speech recognition doesn't work, the page records the voice itself and
+  // the server turns it into words. Audio goes as 16 kHz 16-bit samples, base64.
+  const down16 = (x, sr) => { const r = sr / 16000, n = Math.floor(x.length / r), o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = x[Math.floor(i * r)]; return o; };
+  function pcm64(parts) {
+    let len = 0; parts.forEach(p => { len += p.length; });
+    const b = new Uint8Array(len * 2), dv = new DataView(b.buffer); let k = 0;
+    for (const p of parts) for (let i = 0; i < p.length; i++) { const v = Math.max(-1, Math.min(1, p[i])); dv.setInt16(k, v < 0 ? v * 0x8000 : v * 0x7fff, true); k += 2; }
+    let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function serverWords(parts, lang) {
+    const r = await fetch('/api/crm/voice/transcribe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: pcm64(parts), lang: String(lang || 'en').slice(0, 2) }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return { off: 'error', message: (d.error && d.error.message) || ('HTTP ' + r.status) };
+    return d;
+  }
+  // Record from a microphone stream for ms and return the words (the microphone test).
+  function recordWords(stream, ms, lang) {
+    return new Promise(done => {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), pr = ctx.createScriptProcessor(4096, 1, 1), g = ctx.createGain();
+      g.gain.value = 0; src.connect(pr); pr.connect(g); g.connect(ctx.destination);
+      const parts = []; pr.onaudioprocess = e => parts.push(down16(e.inputBuffer.getChannelData(0), ctx.sampleRate));
+      setTimeout(() => { pr.onaudioprocess = null; try { src.disconnect(); pr.disconnect(); ctx.close(); } catch (e) {} serverWords(parts, lang).then(done, e => done({ off: 'error', message: e.message })); }, ms);
+    });
+  }
+
   // ---------- the browser engine ----------
   const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9áéíóúñü' ]+/gi, ' ').split(/\s+/).filter(Boolean);
   // Words that mean "stop, let me talk", enough on their own to cut in.
@@ -65,6 +92,60 @@
     const openMic = () => micWait || (micWait = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(st => { mic = st; micWait = null; return st; }).catch(e => { micWait = null; stats.micErr = e.name; throw e; }));
     const closeMic = () => { if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; } };
+    // Eagle I's own ears: used when this device was set to them (the microphone test), or
+    // for this conversation when the browser's speech service can't be reached.
+    let serverNow = false, ears = null, earsErr = false;
+    const useServer = () => !!(o.config && o.config.serverEars) && pref('eiVoiceServer') !== '0' && (serverNow || pref('eiVoiceServer') === '1');
+    function startEars() {
+      if (ears || !on || paused) return;
+      const my = ears = {};
+      stats.mode = 'server';
+      openMic().then(stream => {
+        if (ears !== my || !on || paused) return;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), pr = ctx.createScriptProcessor(4096, 1, 1), g = ctx.createGain();
+        g.gain.value = 0; src.connect(pr); pr.connect(g); g.connect(ctx.destination);
+        Object.assign(my, { ctx, src, pr });
+        const sr = ctx.sampleRate; let floor = 0.008, pre = [], preLen = 0, talk = null, loudMs = 0, quietMs = 0;
+        stats.starts++; if (!speaking) set('listening');
+        pr.onaudioprocess = (e) => {
+          if (ears !== my) return;
+          const x = e.inputBuffer.getChannelData(0), ms = x.length / sr * 1000;
+          let q = 0; for (let i = 0; i < x.length; i++) q += x[i] * x[i]; const lvl = Math.sqrt(q / x.length);
+          const ds = down16(x, sr), thr = Math.max(0.012, floor * 3) * (speaking ? 2.5 : 1);
+          if (!talk) {
+            pre.push(ds); preLen += ds.length; while (preLen > 8000 && pre.length > 1) { preLen -= pre[0].length; pre.shift(); }
+            if (lvl > thr) {
+              loudMs += ms;
+              if (loudMs >= (speaking ? 350 : 100)) {
+                talk = { parts: pre, len: preLen }; pre = []; preLen = 0; quietMs = 0; stats.heard++;
+                if (speaking) { stats.cutIns++; hush(); cb('onCutIn'); }
+                set('hearing'); cb('onHeard', '…'); idleReset();
+              }
+            } else { loudMs = 0; floor = floor * 0.97 + Math.min(lvl, 0.05) * 0.03; }
+          } else {
+            talk.parts.push(ds); talk.len += ds.length;
+            quietMs = lvl > thr * 0.7 ? 0 : quietMs + ms;
+            if (quietMs >= pauseMs || talk.len > 16000 * 50) { const t = talk; talk = null; loudMs = 0; heardBy(t); }
+          }
+        };
+      }).catch(() => { if (ears === my) { ears = null; on = false; cb('onError', 'mic'); set('idle'); } });
+    }
+    function stopEars() { const e = ears; ears = null; if (e && e.pr) { e.pr.onaudioprocess = null; try { e.src.disconnect(); e.pr.disconnect(); e.ctx.close(); } catch (x) {} } }
+    async function heardBy(t) {
+      if (t.len < 16000 * 0.3) { if (!speaking) set('listening'); return; }
+      const r = await serverWords(t.parts, lang()).catch(e => ({ off: 'error', message: e.message }));
+      if (!on) return;
+      if (r.off) {
+        stats.errors['stt-' + r.off] = (stats.errors['stt-' + r.off] || 0) + 1; stats.lastError = 'stt-' + r.off;
+        if (!earsErr) { earsErr = true; cb('onError', r.off === 'denied' || r.off === 'key' ? 'sttoff' : r.off === 'limit' ? 'sttlimit' : 'network'); }
+        if (!speaking) set('listening'); return;
+      }
+      const text = String(r.text || '').trim(); stats.results++;
+      if (!speaking && !paused) set('listening');
+      if (!text) return;
+      if (echo(text)) { stats.echo++; return; }
+      stats.utterances++; idleReset(); cb('onUtterance', text);
+    }
     let heard = '', quietTimer = null, idleTimer = null, lastStart = 0, fails = 0, drop = '';
 
     const set = (s) => { if (state !== s) { state = s; cb('onState', s); } };
@@ -124,6 +205,7 @@
     }
     function begin() {
       if (!on || paused || rec) return;
+      if (useServer()) { startEars(); return; }
       const R = SRC(); if (!R) { cb('onError', 'unsupported'); return; }
       // Hand over the page's microphone: open it first if it isn't yet.
       const wantTrack = useTrack() && !stats.micErr;
@@ -143,7 +225,15 @@
         if (k === 'no-speech' || k === 'aborted') return;
         if (k === 'not-allowed' || k === 'service-not-allowed') { on = false; cb('onError', k === 'not-allowed' ? 'mic' : 'service'); set('idle'); return; }
         // The speech service can't be reached: listen on the computer instead, or offer to set that up.
-        if (k === 'network' && !useLocal() && R0 && R0.available) {
+        if (k === 'network' && !serverNow && o.config && o.config.serverEars && pref('eiVoiceServer') !== '0') {
+          const was = on; on = false;
+          fetch('/api/crm/voice/transcribe/check', { credentials: 'same-origin' }).then(r => r.json()).catch(() => ({})).then(c => {
+            if (c.ok) { serverNow = true; on = was; errRun = 0; rec = null; if (on && !paused) begin(); return; }
+            on = was; r.onerror({ error: 'network-local' });
+          });
+          return;
+        }
+        if ((k === 'network' || k === 'network-local') && !useLocal() && R0 && R0.available) {
           const was = on; on = false;
           localStatus().then(st => {
             if (st === 'available') { local = true; stats.local = true; on = was; errRun = 0; if (on && !paused) setTimeout(begin, 60); }
@@ -169,7 +259,7 @@
       lastStart = Date.now(); stats.starts++;
       try { const t = wantTrack ? micTrack() : null; if (t) r.start(t); else r.start(); if (!speaking && !heard) set('listening'); } catch (e) { rec = null; setTimeout(begin, 300); }
     }
-    function restart() { const r = rec; rec = null; gen++; drop = ''; if (r) { try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); }
+    function restart() { if (ears) return; const r = rec; rec = null; gen++; drop = ''; if (r) { try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); }
 
     // ---- speaking ----
     function deviceSay(text, alive) {
@@ -230,10 +320,10 @@
         if (useTrack()) openMic().catch(() => {}); // from the tap itself
         on = true; paused = false; idleReset(); begin();
       },
-      stop() { on = false; clearTimeout(quietTimer); clearTimeout(idleTimer); heard = ''; hush(); const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } closeMic(); set('idle'); },
+      stop() { on = false; clearTimeout(quietTimer); clearTimeout(idleTimer); heard = ''; hush(); const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } stopEars(); closeMic(); set('idle'); },
       // Listen again with the way remembered on this device (after the microphone test).
-      relisten() { errRun = 0; stats.micErr = null; if (on && !paused) restart(); },
-      pause() { paused = true; clearTimeout(quietTimer); heard = ''; const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } if (!speaking) set('idle'); },
+      relisten() { errRun = 0; earsErr = false; stats.micErr = null; stopEars(); if (rec) { const r = rec; rec = null; gen++; try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); },
+      pause() { paused = true; stopEars(); clearTimeout(quietTimer); heard = ''; const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } if (!speaking) set('idle'); },
       resume() { if (!on) return this.start(); paused = false; idleReset(); begin(); },
       say, hush,
       // One-time setup so Chrome can listen on this computer (Google's download, from a tap).
@@ -250,5 +340,5 @@
   }
   register('browser', browser);
 
-  window.EagleVoice = { create, register, can, engines };
+  window.EagleVoice = { create, register, can, engines, recordWords };
 })();

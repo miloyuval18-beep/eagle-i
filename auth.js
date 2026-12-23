@@ -53,6 +53,7 @@ function sessionMiddleware() {
 function practiceOk(req, path) {
   if (req.method !== 'POST') return false;
   if (path === '/api/crm/assistant/threads') return !!(req.body && req.body.practice === true);
+  if (path === '/api/crm/voice/transcribe') return true; // turns speech into words; changes nothing
   return /^\/api\/crm\/assistant\/(threads\/[0-9a-f-]{36}\/messages|actions\/[0-9a-f-]{36})$/i.test(path);
 }
 
