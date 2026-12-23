@@ -529,6 +529,7 @@ body.on-ask .sh{display:none}
     border-top:1px solid var(--bdr);box-shadow:0 -6px 18px rgba(16,24,40,.06);padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:0;max-width:none;overflow:visible}
   .cr-tab{flex:1 1 0;flex-direction:column;gap:3px;font-size:14.5px;font-weight:600;padding:7px 2px 6px;border-bottom:0;border-radius:10px;position:relative;min-height:54px;justify-content:center}
   .cr-tab .ti{width:23px;height:23px}
+  .cr-tab{white-space:normal;line-height:1.1;text-align:center;overflow-wrap:normal}
   .cr-tab.active{color:var(--accent);background:var(--accent-soft)}
   .cr-tab .tbadge{position:absolute;top:3px;left:calc(50% + 6px);margin:0}
   .ai-fab{bottom:calc(78px + env(safe-area-inset-bottom));right:14px;padding:12px 16px 12px 14px}
@@ -1338,6 +1339,8 @@ option{background:#15130f;color:var(--ink)}
 .jbd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
 .jbd-card{position:relative;overflow:hidden;isolation:isolate;display:block;width:100%;text-align:left;font:inherit;color:#f1e7cf;cursor:pointer;border:1.5px solid rgba(212,175,97,.35);border-left:8px solid var(--jl);border-radius:16px;background:linear-gradient(180deg,#1a1712,#13110d);padding:14px 14px 12px}
 .jbd-card:hover,.jbd-card:focus-visible{border-color:#f0c86e;border-left-color:var(--jl);outline:none;box-shadow:0 0 0 2px rgba(240,200,110,.35)}
+.jbd-acts{display:flex;justify-content:flex-end;margin-top:10px}.jbd-edit{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(240,200,110,.6);background:rgba(20,18,14,.75);color:#f3d98f;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.jbd-edit:hover{background:rgba(240,200,110,.15)}
+.jbd-edbox{margin:12px 0 4px}.jbd-edbox>summary{cursor:pointer;font-weight:800;font-size:18px}
 .jbd-card.green{--jl:#3fae5a}.jbd-card.yellow{--jl:#e3b23c}.jbd-card.red{--jl:#e0483e}
 .jbd-row1{display:flex;gap:12px;align-items:flex-start}
 .jbd-light{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#111;background:var(--jl);box-shadow:0 0 16px -2px var(--jl)}
@@ -2025,7 +2028,7 @@ body{overflow-x:clip}
   </div>
   <nav class="cr-nav" id="cr-nav" aria-label="CRM sections">
     <button class="cr-tab" data-view="home" onclick="crView('home')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Home<span class="tbadge" id="pl-needs-badge">0</span></button>
-    <button class="cr-tab" data-view="jobs" onclick="crView('jobs')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Jobs</button>
+    <button class="cr-tab" data-view="jobs" onclick="crView('jobs')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Active Projects</button>
     <button class="cr-tab" data-view="pipeline" onclick="crView('pipeline')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Customers</button>
     <button class="cr-tab" data-view="calendar" onclick="crView('calendar')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></svg>Calendar</button>
     <button class="cr-tab" data-view="ask" onclick="crView('ask')"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5 5.1 1.9-5.1 1.9L12 17.4l-1.9-5.1L5 10.4l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Ask</button>
@@ -2134,7 +2137,7 @@ body{overflow-x:clip}
   <section class="view" id="view-co"><div id="co-box"><div class="pl-empty">Loading…</div></div></section>
   <section class="view" id="view-jobs">
     <nav class="cr-subnav" id="sn-jobs" aria-label="Sections"></nav>
-    <div class="sh"><div><div class="st">Jobs</div><div class="ss">Every signed job: where it stands, what's next, and what's waiting on the homeowner. A signed contract gets its schedule laid out on its own.</div></div></div>
+    <div class="sh"><div><div class="st">Active Projects</div><div class="ss">Every signed job: where it stands, what's next, and what's waiting on the homeowner. A signed contract gets its schedule laid out on its own.</div></div></div>
     <div id="jbd-box"></div>
     <div id="jb-subbar"></div>
     <div class="pl-list" id="jb-list"><div class="pl-empty">Loading…</div></div>
@@ -2561,7 +2564,7 @@ const CR_GUIDES={
   co:{icon:'🏢',steps:[
     ['Each company in the group','Every company has its own page: its name and what it does at the top, then its jobs, what’s being sold and its files. Its address, phone and email are under “Edit details”. The team, roles and permissions are the same for all of them.'],
     ['Its projects','Jobs going, projects being sold and finished projects for this company. Tap one to open it. “Add a project” here puts the new project under this company.'],
-    ['Pick a company anywhere','On Customers and Jobs, the Company box at the top shows just one company’s projects, or all of them.']]},
+    ['Pick a company anywhere','On Customers and Active Projects, the Company box at the top shows just one company’s projects, or all of them.']]},
   checkin:{icon:'📝',steps:[
     ['Your daily check-in','Every weekday at 3:30 you get an email to check in. Eagle I asks a few quick questions about your day: projects, what got done, anything stuck. About two minutes.'],
     ['Talk or type','Answer however is easier. Eagle I puts it on the right jobs for you as you go.','#ck-mode'],
@@ -2595,14 +2598,14 @@ const CR_GUIDES={
   mycal:{icon:'📱',steps:[['Your calendar on your phone','Add Eagle I to your phone’s calendar so your visits and job dates are there. The link is private to you: don’t share it.']]},
   activity:{icon:'📋',steps:[['Who changed what','Every change to the team, deletes, imports and settings, newest first. Pick a person to see only theirs.']]},
   home:{icon:'🏠',steps:[
-    ['Your dashboard','Everything starts here. Each box opens what it says. Your jobs with their lights are on Jobs; the list of what needs you is under My Priorities.','.dx'],
+    ['Your dashboard','Everything starts here. Each box opens what it says. Your projects with their lights are on Active Projects; the list of what needs you is under My Priorities.','.dx'],
     ['Ask Eagle I','Tap the gold circle to ask anything or talk out loud: “What’s late on Stogner?”, “Write the update for the Thomas job.”','.dx-ask'],
     ['My Priorities','How many things need you: urgent, needs attention, and follow-ups. Tap a line to open your list and work down it.','.dx-prio'],
     ['Today on the job','Green means today’s job photos or site report are in. Red means they aren’t yet. Tap to add them.','.dx-sts'],
     ['Tools for one project','Send plans for quotes, take quantities off a plan, a scope of work, a design picture or a site visit report. Each one asks which project first.','.dx-r2'],
     ['Upload a business card or vendor list','Tap “Upload Here” or drag a file onto the box. A business card or a list of subs goes into your sub list. Any other file works too: a receipt, plans, a permit or a contract goes into the right project.','.dx-up'],
-    ['Everything else','The bar at the bottom has Customers, Calendar, Jobs, Ask and Financials. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
-    ['Everything else','The bar at the bottom has Jobs, Calendar, Ask and Financials. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
+    ['Everything else','The bar at the bottom has Customers, Calendar, Active Projects, Ask and Financials. Ask is Eagle I on its own page, with your past chats; the ✦ button opens it over any screen. Settings, reports and help are under Account at the top.',null,()=>!crPm()],
+    ['Everything else','The bar at the bottom has Active Projects, Calendar, Ask and Financials. Ask opens Eagle I on its own page; the ✦ button opens it over any screen. A customer’s details are one tap away from their job. Help is under Account at the top.',null,()=>crPm()]]},
   needs:{icon:'📋',steps:[
     ['My Priorities','What needs you, most important first. When you finish one, tap ✓ Done and it goes away. Not now? Tap Later and it comes back tomorrow.','#hm-today'],
     ['Waiting for your approval','Eagle I does the work for you: emails to customers, subs and vendors, and more. Nothing goes out until you approve it. Tap ✓ Approve, ✎ Edit to change it first, or ✕ Reject. If you don’t answer, you get a reminder, then your backup is told. Every decision is in the Approval log.','#ap-box .ap',()=>!!document.querySelector('#ap-box .ap')],
@@ -2683,7 +2686,7 @@ function gdRender(){
   setTimeout(()=>{const ok=document.getElementById('gd-ok');if(ok)ok.focus({preventScroll:true});},50);
 }
 // Every guide in one place (Account → How Eagle I works), to read again any time.
-const GB_SCREENS=[['home','Home'],['needs','My Priorities'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Jobs, subs & vendors'],['estimates','Financials'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automatic emails'],['company','Company details'],['setup','Import & setup'],['reports','Reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
+const GB_SCREENS=[['home','Home'],['needs','My Priorities'],['pipeline','Customers'],['calendar','Calendar'],['jobs','Active Projects, subs & vendors'],['estimates','Financials'],['sops','SOPs (under Jobs)'],['ask','Ask Eagle I'],['checkin','Daily check-in'],['team','Team'],['auto','Automatic emails'],['company','Company details'],['setup','Import & setup'],['reports','Reports'],['refs','Referrals & partners'],['growth','Marketing & backlog'],['billing','Plan & billing'],['co','Our companies']];
 const GB_WINDOWS=[['deal','A customer','Tap any card in Customers'],['newdeal','Adding a customer','Customers → ＋ Add a project'],['estimate','An estimate','On a project → ＋ Construction estimate'],['price','Pricing a project from plans','On a project → 💰 Price this project'],['takeoff','Takeoff from plans','On a project → 📐 Takeoff from plans'],['design','Showing the new design','On a project → 🎨 Show them the new design'],['job','A job','Jobs → tap a job, or “Open the job” on a project'],['sub','A sub’s private page','Jobs → tap a sub or vendor'],['vendorlist','Adding many vendors from a file','Jobs → 📄 Upload a PDF or Excel sheet'],['sop','One SOP','Jobs → SOPs → open any SOP'],['caladd','Adding to the calendar','Calendar → ＋ Add'],['mycal','Your calendar on your phone','Account → My calendar & morning email'],['loop','Emails you’re copied on','On My Priorities, and on a project or a job → For your information'],['driveprojects','Projects found in your Drive','Company details → Google Drive'],['lookas','See as someone else','Account → Team → 👁 See as someone else'],['search','Search','🔍 at the top'],['bin','Recycle bin','Account → 🗑 Recycle bin'],['activity','Who changed what','Account → Team → 📋 Activity log'],
   ['calday','One day on the calendar','Calendar → tap a day'],['calitem','One thing on the calendar','Calendar → tap anything on it'],['nudge','A payment reminder','Home → My Priorities → an overdue invoice'],
   ['followup','Following up on an email','Home → My Priorities → no reply yet'],['ckday','One check-in','Daily check-in → an earlier day, or Team'],['handover','Handing over someone’s work','Team → a person → Hand over their work'],
@@ -2742,7 +2745,7 @@ function crMark(){
   const ic=document.querySelector('link[rel="icon"]');if(ic){ic.type=logo?'image/png':'image/svg+xml';ic.href=logo||'/lcg-mark.svg';}
 }
 // The switcher at the top of screens that share one place: Jobs and SOPs; the three reports.
-const CR_SUBNAV={jobs:[['jobs','🛠 Jobs & subs'],['ids','🪪 ID cards',()=>!crPm()],['sops','📋 SOPs',()=>!crPm()]],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
+const CR_SUBNAV={jobs:[['jobs','🛠 Active projects & subs'],['ids','🪪 ID cards',()=>!crPm()],['sops','📋 SOPs',()=>!crPm()]],reports:[['reports','📈 Weekly reports',()=>crCan('reports')],['emails','📧 Email tracking'],['refs','🤝 Referrals & partners',()=>!crPm()],['growth','📣 Marketing & backlog',()=>!crPm()]]};
 function crSubnav(v){
   const g=CR_SUBNAV[CR_TAB_OF[v]||v];const el=document.getElementById('sn-'+v);if(!g||!el)return;
   const items=g.filter(x=>!x[2]||x[2]());
@@ -5134,21 +5137,47 @@ const jbdDay=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'
 const jbdAgo=n=>n==null?'none on record':n===0?'today':n===1?'yesterday':n+' days ago';
 async function jbdLoad(){
   const box=document.getElementById('jbd-box');if(!box)return;
-  if(!JBD.data)box.innerHTML='<div class="jbd"><h2 class="jbd-h">Your jobs</h2><div class="sm">Loading…</div></div>';
-  try{JBD.data=await plApi('/api/crm/job-board');}catch(e){box.innerHTML=`<div class="jbd"><h2 class="jbd-h">Your jobs</h2><div class="pl-empty">${uxEsc(e.message)}</div></div>`;return;}
+  if(!JBD.data)box.innerHTML='<div class="jbd"><h2 class="jbd-h">Active projects</h2><div class="sm">Loading…</div></div>';
+  try{JBD.data=await plApi('/api/crm/job-board');}catch(e){box.innerHTML=`<div class="jbd"><h2 class="jbd-h">Active projects</h2><div class="pl-empty">${uxEsc(e.message)}</div></div>`;return;}
   jbdRender();
 }
 function jbdRender(){
   const box=document.getElementById('jbd-box'),d=JBD.data;if(!box||!d)return;
   const c=d.counts;
-  if(!c.total){box.innerHTML=d.all?'<div class="jbd"><h2 class="jbd-h">Your jobs</h2><div class="pl-empty">No signed or active jobs right now. Jobs show here once they’re signed.</div></div>':'';return;}
+  if(!c.total){box.innerHTML=d.all?'<div class="jbd"><h2 class="jbd-h">Active projects</h2><div class="pl-empty">No signed or active jobs right now. Jobs show here once they’re signed.</div></div>':'';return;}
   if(JBD.filter&&!c[JBD.filter])JBD.filter='';
   const chip=(k,label)=>`<button class="jbd-chip" aria-pressed="${JBD.filter===k}" onclick="JBD.filter=JBD.filter==='${k}'?'':'${k}';jbdRender()">${k?`<span class="jbd-light" style="--jl:${{red:'#e0483e',yellow:'#e3b23c',green:'#3fae5a'}[k]};width:24px;height:24px;font-size:14px">${JBD_L[k][0]}</span>`:''}${label}</button>`;
   const shown=d.jobs.filter(j=>!JBD.filter||j.light===JBD.filter);
-  box.innerHTML=`<div class="jbd"><div class="jbd-top"><h2 class="jbd-h">Your jobs <span class="sm" style="font-family:inherit">(${c.total} active)</span></h2>
+  box.innerHTML=`<div class="jbd"><div class="jbd-top"><h2 class="jbd-h">Active projects <span class="sm" style="font-family:inherit">(${c.total})</span></h2>
     <div class="jbd-chips">${c.red?chip('red',`${c.red} urgent`):''}${c.yellow?chip('yellow',`${c.yellow} need attention`):''}${c.green?chip('green',`${c.green} all good`):''}${d.all?'<button class="jbd-chip" onclick="jbdBrief()">📋 This week’s summary</button>':''}</div></div>
-    <p class="hm-explain" style="margin:0 0 10px"><b style="color:#7fd896">Green</b> all good · <b style="color:#f3cf72">yellow</b> needs attention · <b style="color:#ff8f86">red</b> urgent. Tap a job to see why.</p>
+    <p class="hm-explain" style="margin:0 0 10px"><b style="color:#7fd896">Green</b> all good · <b style="color:#f3cf72">yellow</b> needs attention · <b style="color:#ff8f86">red</b> urgent. Tap a project to see it, or ✏️ Edit details to change its name, client, address or price.</p>
     <div class="jbd-list">${shown.map(j=>jbdCard(j)).join('')}</div></div>`;
+}
+// The project's main information, changed right from its card (the same save as Customers: PATCH /deals/:id).
+function jbdEditBox(x,open){
+  const money=crCan('money'),team=CR.team&&CR.team.length>1;
+  return `<details class="pl-pb jbd-edbox" id="jbd-ed"${open?' open':''}><summary>✏️ Project details <span class="sm">${open?'':'(tap to change)'}</span></summary>
+    <div class="pl-form" style="margin-top:8px">
+      ${plField('jbe-title','Project name',x.title,{full:true})}
+      ${plField('jbe-name','Client',x.contact_name)}${plField('jbe-phone','Phone',x.contact_phone,{type:'tel',mode:'tel'})}
+      ${plField('jbe-email','Email',x.contact_email,{type:'email',mode:'email',full:true})}
+      ${plField('jbe-address','Property address',x.property_address,{full:true})}
+      ${money?plField('jbe-value','Contract value',x.value==null?'':Math.round(x.value),{mode:'decimal',ph:'e.g. 85k'}):''}
+      <div class="${money?'':'full'}"><label for="jbe-type">Type of project</label><select id="jbe-type">${plTypeOptions(x.project_type||'')}</select></div>
+      ${team?`<div class="full"><label for="jbe-pm">Project manager</label><select id="jbe-pm">${crPmOptions(x.pm_user_id)}</select></div>`:''}
+    </div>
+    <div class="vd-mbtns"><button class="btn btn-blue" onclick="jbdSaveEdit('${x.id}',this)">Save changes</button></div>
+    <div class="sm" id="jbe-msg" role="status" aria-live="polite"></div></details>`;
+}
+async function jbdSaveEdit(id,btn){
+  const g=k=>{const e=document.getElementById(k);return e?e.value:undefined;};
+  const body={title:g('jbe-title'),name:g('jbe-name'),phone:g('jbe-phone'),email:g('jbe-email'),address:g('jbe-address'),projectType:g('jbe-type')||null};
+  if(g('jbe-value')!==undefined)body.value=g('jbe-value');
+  if(g('jbe-pm')!==undefined)body.pmUserId=g('jbe-pm')||null;
+  const msg=document.getElementById('jbe-msg');btn.disabled=true;msg.textContent='Saving…';
+  try{await plApi('/api/crm/deals/'+id,{method:'PATCH',body});msg.textContent='Saved.';btn.disabled=false;
+    showNotif('Saved','The project details are updated.');jbdLoad();if(typeof plLoad==='function')plLoad().catch(()=>{});}
+  catch(e){msg.textContent=e.message;btn.disabled=false;}
 }
 // The leadership brief (lib/crmLeadership.js): the same summary Moran and Samantha get on Monday mornings.
 async function jbdBrief(){
@@ -5166,27 +5195,32 @@ function jbdCard(j,go){
   const cli=cl.unanswered?`Email unanswered`:cl.last?`${jbdAgo(cl.daysSince)}`:'None on record';
   const lvl=key=>{const x=j.reasons.filter(q=>q.key===key);return x.some(q=>q.level==='red')?'bad':x.length?'warn':'';};
   const why=j.reasons.slice(0,3);
-  return `<button class="jbd-card ${j.light}" onclick="${go||`jbdOpen('${j.id}')`}" aria-label="${uxEsc(j.title)}: ${JBD_L[j.light][1]}. Tap for details."><i class="pl-ph" style="background-image:url('${phOf(j)}')" aria-hidden="true"></i>
+  const open=go||`jbdOpen('${j.id}')`;
+  return `<div class="jbd-card ${j.light}" role="button" tabindex="0" onclick="${open}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();${open}}" aria-label="${uxEsc(j.title)}: ${JBD_L[j.light][1]}. Tap for details."><i class="pl-ph" style="background-image:url('${phOf(j)}')" aria-hidden="true"></i>
     <div class="jbd-row1"><span class="jbd-light" aria-hidden="true">${JBD_L[j.light][0]}</span><div style="min-width:0">
       <div class="jbd-name">${uxEsc(j.title)}</div><div class="jbd-sub">${uxEsc([j.clientName,j.pm?('PM: '+j.pm):'',j.stage==='signed'?'Signed, not started':''].filter(Boolean).join(' · '))}</div>
       <div class="jbd-state">${JBD_L[j.light][1]}</div></div></div>
     <div class="jbd-facts">${f('Schedule',sched+(s.percent!=null?` · ${s.percent}% done`:''),s.status==='behind'?lvl('schedule')||'warn':'')}${f('Change orders',cos,co.waiting||co.drafts?lvl('cos'):'')}${f('Reports',reps,lvl('reports'))}${f('Issues',iss,lvl('issues'))}${f('Client contact',cli,lvl('client'))}${s.finish?f('Finish',jbdDay(s.newFinish||s.finish)):''}</div>
     ${why.length?`<ul class="jbd-why">${why.map(q=>`<li class="${q.level}">${uxEsc(q.text)}</li>`).join('')}</ul>${j.reasons.length>3?`<div class="jbd-more">+ ${j.reasons.length-3} more</div>`:''}`:''}
-  </button>`;
+    <div class="jbd-acts"><button class="jbd-edit" onclick="event.stopPropagation();jbdOpen('${j.id}',true)">✏️ Edit details</button></div>
+  </div>`;
 }
-async function jbdOpen(id){
+async function jbdOpen(id,edit){
   uxOpen('<div class="sm">Loading…</div>');
-  let d;try{d=await plApi('/api/crm/job-board/'+id);}catch(e){uxOpen(`<div class="pl-empty">${uxEsc(e.message)}</div><div class="vd-mbtns"><button class="btn btn-blue" onclick="uxClose()">Close</button></div>`);return;}
+  let d,x=null;try{[d,x]=await Promise.all([plApi('/api/crm/job-board/'+id),plApi('/api/crm/deals/'+id).then(r=>r.deal).catch(()=>null)]);}catch(e){uxOpen(`<div class="pl-empty">${uxEsc(e.message)}</div><div class="vd-mbtns"><button class="btn btn-blue" onclick="uxClose()">Close</button></div>`);return;}
   const j=d.job,L=JBD_L[j.light];
   const list=(items,empty)=>items.length?`<ul>${items.join('')}</ul>`:`<div class="sm">${empty}</div>`;
   const li=t=>`<li>${t}</li>`;
   const money=n=>n==null?'':(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0});
   uxOpen(`<div class="jbd-d"><div class="jbd-row1"><span class="jbd-card ${j.light}" style="all:unset;--jl:${{red:'#e0483e',yellow:'#e3b23c',green:'#3fae5a'}[j.light]}"><span class="jbd-light" aria-hidden="true">${L[0]}</span></span><div>
       <div class="jbd-name" style="font-size:22px">${uxEsc(j.title)}</div><div class="jbd-sub">${uxEsc([j.clientName,j.pm?'PM: '+j.pm:'No PM assigned',j.address].filter(Boolean).join(' · '))}</div><div class="jbd-state" style="color:${{red:'#ff8f86',yellow:'#f3cf72',green:'#7fd896'}[j.light]}">${L[1]}</div></div></div>
-    ${j.reasons.length?`<h3>Why</h3><ul class="jbd-why">${j.reasons.map(q=>`<li class="${q.level}">${uxEsc(q.text)}</li>`).join('')}</ul>`:'<h3>Why</h3><div class="sm">Nothing needs you on this job.</div>'}
+    ${x?jbdEditBox(x,edit):''}
     <h3>Schedule</h3><div class="sm" style="margin:0 0 6px">${uxEsc(j.schedule.text)}${j.schedule.percent!=null?` · ${j.schedule.percent}% of the schedule done`:''}${j.schedule.finish?` · finish ${jbdDay(j.schedule.newFinish||j.schedule.finish)}`:''}${j.schedule.why?` · why: ${uxEsc(j.schedule.why)}`:''}</div>
     ${list(d.schedule.map(s=>li(`${uxEsc(s.title)}: ${jbdDay(s.start)}${s.end!==s.start?' to '+jbdDay(s.end):''}${s.status==='doing'?' (underway)':''}`)),'Nothing on the schedule in the next two weeks.')}
-    <h3>Daily updates</h3>${list(d.updates.map(u=>li(`${jbdDay(u.day)}: ${u.status==='done'?uxEsc(u.headline||'Sent')+(u.photos?` (${u.photos} photos)`:''):'<b style="color:#ff8f86">not sent</b>'}`)),j.pmUserId?'None yet.':'No PM is assigned, so no daily updates are asked for.')}
+    <div class="vd-mbtns" style="margin:4px 0 0"><button class="btn-xs" onclick="uxClose();dbJobAt('${j.id}','jb-gchart')">📊 Open the full schedule</button></div>
+    <h3>Daily log</h3>${list(d.updates.map(u=>li(`${jbdDay(u.day)}: ${u.status==='done'?uxEsc(u.headline||'Sent')+(u.photos?` (${u.photos} photos)`:''):'<b style="color:#ff8f86">not sent</b>'}`)),j.pmUserId?'None yet.':'No PM is assigned, so no daily updates are asked for.')}
+    <div class="vd-mbtns" style="margin:4px 0 0"><button class="btn-xs" onclick="uxClose();dbJobAt('${j.id}',crPm()?'jb-gantt':'jb-log')">📝 Write today’s log</button></div>
+    ${j.reasons.length?`<h3>Why</h3><ul class="jbd-why">${j.reasons.map(q=>`<li class="${q.level}">${uxEsc(q.text)}</li>`).join('')}</ul>`:'<h3>Why</h3><div class="sm">Nothing needs you on this job.</div>'}
     <h3>Change orders</h3>${list(d.changeOrders.map(c=>li(`#${c.number} ${uxEsc(c.title)} ${money(c.amount)}: ${c.status==='sent'?`waiting for the client since ${jbdDay(c.sent_at)}${c.workStarted?' <b style="color:#ff8f86">(work already started)</b>':''}`:c.status==='draft'?'being written':c.status}`)),'No change orders.')}
     <h3>Open issues</h3>${list(d.issues.map(i=>li(`${uxEsc(i.text)} <span class="sm">(since ${jbdDay(i.since)}${i.plan?'; plan: '+uxEsc(i.plan):'; no plan yet'})</span>`)),'None open.')}
     ${d.commitments.length?`<h3>The PM said they would</h3>${list(d.commitments.map(c=>li(`${uxEsc(c.text)}${c.due_day?` (by ${jbdDay(c.due_day)})`:''}`)),'')}`:''}
@@ -5222,7 +5256,7 @@ async function hmLoad(){
   // Jump to: every other tab
   // Jump to: the other screens (the tabs, plus what's in the Account menu)
   const J=[['pipeline','Customers',crPm()?'Every customer on your projects':'Everyone you’re selling to','/portfolio/levish-properties.jpg',true],['calendar','Calendar','Visits, phases, deliveries','/portfolio/group-blueprint.jpg',true],
-    ['jobs','Jobs','Schedules, subs and files','/crm-art/setup-vendors.jpg',true],['estimates','Financials','Draws, invoices and estimates','/portfolio/levi-homes.jpg',crCan('money')||crCan('estimates')],
+    ['jobs','Active Projects','Schedules, subs and files','/crm-art/setup-vendors.jpg',true],['estimates','Financials','Draws, invoices and estimates','/portfolio/levi-homes.jpg',crCan('money')||crCan('estimates')],
     ['sops','SOPs','How every job is done','/portfolio/group-blueprint.jpg',true],['checkin','Check-ins','What everyone did today','/crm-art/setup-projects.jpg',true],
     [crCan('reports')?'reports':'refs','Reports','Weekly reports, referrals, marketing','/crm-art/tip-house.jpg',!crPm()],['ask','Ask Eagle I','Ask anything, or talk','/crm-art/setup-emails.jpg',true]];
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;
@@ -6744,10 +6778,10 @@ const JB_SECS={
   'Permits':'City permits and inspections for this job.',
   'Purchase orders':'Materials ordered from suppliers.'
 };
-const JB_ORDER=['jb-gchart','jb-gantt','Change orders','jc-catch','Payment schedule','Who’s working at the house','Client survey','Schedule','Daily log','jb-punch','jb-photos','Project files','Permits',
+const JB_ORDER=['jb-gantt','jb-gchart','Schedule','Change orders','jc-catch','Payment schedule','Who’s working at the house','Client survey','Daily log','jb-punch','jb-photos','Project files','Permits',
   'Money on this job','Where this job is heading','Selections','Purchase orders','jb-loop'];
 // PMs: the parts they run the job with; the rest under "More for this job"; the owner's and office's parts not shown.
-const JB_PM_MAIN=['jb-gchart','jb-gantt','Change orders','jc-catch','Payment schedule','Who’s working at the house','jb-punch','Project files','Permits'];
+const JB_PM_MAIN=['jb-gantt','jb-gchart','Schedule','Change orders','jc-catch','Payment schedule','Who’s working at the house','jb-punch','Project files','Permits'];
 const JB_PM_HIDE=['Money on this job','Where this job is heading','Client survey','Daily log','jb-photos','jb-loop'];
 function jbPmTrim(box){
   const secs=[...box.querySelectorAll(':scope > details.jb-sec')];
@@ -6756,7 +6790,7 @@ function jbPmTrim(box){
   if(!more.length||box.querySelector('.jb-more'))return;
   const m=document.createElement('details');m.className='jb-sec jb-more';m.dataset.sec='jb-more';
   if(JB.open&&JB.open.has('jb-more'))m.open=true;m.addEventListener('toggle',()=>{if(!JB.open)return;if(m.open)JB.open.add('jb-more');else JB.open.delete('jb-more');});
-  m.innerHTML='<summary><span class="jb-st">More for this job</span><span class="jb-sl">The schedule list, selections and purchase orders. You rarely need these.</span></summary><div class="jb-body"></div>';
+  m.innerHTML='<summary><span class="jb-st">More for this job</span><span class="jb-sl">Selections and purchase orders. You rarely need these.</span></summary><div class="jb-body"></div>';
   const last=secs.filter(d=>!more.includes(d)).pop()||more[more.length-1];last.after(m);const b=m.querySelector('.jb-body');more.forEach(d=>b.appendChild(d));
 }
 function jbFold(){
