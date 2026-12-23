@@ -1947,7 +1947,13 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .mt-bar{display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid rgba(226,184,94,.25);background:rgba(0,0,0,.45)}
 .mt-help{margin:8px 18px;padding:12px 14px;border-radius:12px;background:#3a2a12;border:1px solid #e2b85e;color:#fff6e2;font-size:16px;line-height:1.4}.mt-help b{display:block;font-size:17px;margin-bottom:3px}.mt-help .sm{margin-top:6px;color:#e8d6ad;font-size:15px}
 .mt-type{display:flex;gap:8px;padding:0 18px 14px;background:rgba(0,0,0,.45)}.mt-type input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid rgba(226,184,94,.45);background:#1b1a17;color:#fff6e2;font-size:17px;padding:0 14px}.mt-type button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#e2b85e;color:#1c1a16;font-weight:700;font-size:16px}
-@media (max-width:820px){.mt-help{margin:0 12px 8px}.mt-type{padding:0 12px 12px}}
+.mt-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px;background:rgba(0,0,0,.45)}.mt-chips:empty{display:none}
+.mt-chips button{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid rgba(226,184,94,.55);background:#1b1a17;color:#fff6e2;font:inherit;font-size:17px;cursor:pointer}
+.mt-chips button:hover,.mt-chips button:focus-visible{border-color:#f2d690;background:#2a2519}
+.mt-chips .yes{background:#d4af61;color:#1a1407;border-color:#d4af61;font-weight:700}.mt-chips .yes:hover{background:#f2d690}
+.mt-tip{padding:0 18px 12px;background:rgba(0,0,0,.45);color:#e8d6ad;font-size:16px;line-height:1.4}.mt-tip button{margin-left:6px}
+.mt.typing .mt-type input{min-height:60px;font-size:19px;border-color:#d4af61}.mt.typing .mt-type button{min-height:60px}
+@media (max-width:820px){.mt-help{margin:0 12px 8px}.mt-type{padding:0 12px 12px}.mt-chips{padding:8px 12px}.mt-chips button{font-size:16px;padding:0 13px}.mt-tip{padding:0 12px 10px}}
 .mt-orb{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c4,#e2b85e 45%,#8a6420);box-shadow:0 0 0 0 rgba(226,184,94,.5);cursor:pointer;border:0}
 .mt-orb.listening,.mt-orb.hearing{animation:mtRing 1.6s ease-out infinite}
 .mt-orb.hearing{box-shadow:0 0 0 6px rgba(226,184,94,.35)}
@@ -8400,8 +8406,8 @@ function vcReport(where,v,extra){try{if(!v||!v.stats)return;const st=v.stats;crS
 async function mtPrep(){
   if(MT.v||!window.EagleVoice||!EagleVoice.can())return MT.v;
   MT.v=await EagleVoice.create({lang:tkLang,pauseMs:1400,idleMs:10*60000,
-    onState:s=>{mtState();mtQuiet(s);},onHeard:t=>{MT.heardAny=true;mtHelp(null);mtLive(t);},onUtterance:t=>mtHeard(t),
-    onError:k=>{MT.muted=true;mtState();mtHelp(k);vcReport('meeting',MT.v,'error '+k);},
+    onState:s=>{mtState();mtQuiet(s);},onHeard:t=>{MT.heardAny=true;mtHelp(null);mtLive(t);mtTypeSave(false);},onUtterance:t=>mtHeard(t),
+    onError:k=>{MT.muted=true;mtState();mtHelp(k);vcReport('meeting',MT.v,'error '+k);if(k!=='install'){mtTypeSave(true);mtTypeMode(true);}},
     onIdle:()=>{if(MT.on&&!MT.busy&&!MT.v.speaking){MT.v.pause();MT.muted=true;mtState();}}});
   return MT.v;
 }
@@ -8422,6 +8428,7 @@ function mtQuiet(s){
     const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent);
     el.innerHTML=`<b>I’m not hearing anything yet.</b><div>Check that the microphone is allowed for myeaglei.com (the lock next to the address), and that the right microphone is on.${safari&&/Macintosh/.test(navigator.userAgent)?' On a Mac with Safari, Dictation must be on (System Settings → Keyboard), or use Chrome.':''}</div><div class="sm">You can also type in the box at the bottom.</div><div class="vd-mbtns" style="margin-top:8px"><button class="btn-xs p" onclick="vcMicTest()">🎤 Test my microphone</button><button class="btn-xs" onclick="mtHelp(null)">OK</button></div>`;el.hidden=false;
     vcReport('meeting',MT.v,'nothing heard for 20 seconds');
+    mtTypeSave(true);mtTypeMode(true);
   },20000);
 }
 function mtTyped(e){e.preventDefault();const i=document.getElementById('mt-in');const t=i.value.trim();if(!t)return;i.value='';if(MT.v&&MT.v.speaking)MT.v.hush();mtHeard(t);}
@@ -8435,7 +8442,9 @@ function mtBuild(){
     <section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section></div>
     <div class="mt-help" id="mt-help" hidden></div>
     <div class="mt-bar"><button class="mt-orb" id="mt-orb" onclick="mtTap()" aria-label="Talk"></button><div class="mt-say"><div class="mt-st" id="mt-st">Starting…</div><div class="mt-live" id="mt-live" aria-live="polite"></div></div></div>
-    <form class="mt-type" onsubmit="mtTyped(event)"><input id="mt-in" type="text" autocomplete="off" placeholder="Or type here…" aria-label="Type to Eagle I"><button type="submit">Send</button></form>`;
+    <div class="mt-chips" id="mt-chips"></div>
+    <form class="mt-type" onsubmit="mtTyped(event)"><input id="mt-in" type="text" autocomplete="off" placeholder="Or type here…" aria-label="Type to Eagle I"><button type="submit">Send</button></form>
+    <div class="mt-tip" id="mt-tip" hidden></div>`;
   document.body.appendChild(d);
 }
 function mtTab(c){document.querySelectorAll('#mt .mt-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));document.getElementById('mt-work').classList.toggle('on',c==='work');document.getElementById('mt-talk').classList.toggle('on',c==='talk');}
@@ -8456,7 +8465,7 @@ async function mtStart(practice){
   const mb=document.getElementById('mt-mute');mb.textContent='🎙 Mute';mb.hidden=false;const eb=document.querySelector('#mt .mt-end');eb.textContent='End meeting';eb.onclick=mtEnd;
   const v=MT.v||await mtPrep();
   if(!v){mtClose();showNotif('Could not start the microphone','Try again, or use Chrome or Safari.');return;}
-  v.start();mtWake(true);
+  v.start();mtWake(true);mtTypeMode(mtTypeSaved(),true);
   clearInterval(MT.clock);MT.clock=setInterval(mtClock,20000);mtClock();
   mtSet('thinking','Getting your day ready…');
   try{
@@ -8473,12 +8482,41 @@ async function mtStart(practice){
 }
 function mtClock(){const el=document.getElementById('mt-clock');if(!el||!MT.on)return;const n=Math.round((Date.now()-MT.t0)/60000);el.textContent=n<1?'Just started':n+' min';}
 function mtSet(cls,text){const o=document.getElementById('mt-orb'),s=document.getElementById('mt-st');if(o)o.className='mt-orb '+cls;if(s)s.textContent=text;}
+// Big buttons for the things said most, so a meeting runs on taps too.
+function mtChips(){
+  const el=document.getElementById('mt-chips');if(!el)return;
+  if(!MT.on||MT.over||MT.ending){el.innerHTML='';return;}
+  const b=(k,t,c)=>`<button type="button"${c?' class="'+c+'"':''} onclick="mtChip('${k}')">${t}</button>`;
+  el.innerHTML=(MT.pending?b('yes','✓ Yes, do it','yes')+b('no','✕ No'):'')+b('today','What needs me today?')+b('next','Next project')+b('end','Wrap up');
+}
+function mtChip(k){
+  if(!MT.on||MT.over)return;
+  if(MT.v&&MT.v.speaking)MT.v.hush();
+  if(k==='end'){mtMsg('u','Let’s wrap up.');mtEnd();return;}
+  mtHeard({yes:'Yes',no:'No',today:'What needs me today?',next:'Let’s go to the next project.'}[k]);
+}
+// Typing mode: on a device where listening doesn't work, the meeting runs on typing and taps,
+// Eagle I still talks, and this device remembers it for 3 days (or until a word is heard).
+function mtTypeSaved(){try{return Date.now()-(+localStorage.getItem('eiMeetType')||0)<3*864e5;}catch(e){return false;}}
+function mtTypeSave(on){try{on?localStorage.setItem('eiMeetType',String(Date.now())):localStorage.removeItem('eiMeetType');}catch(e){}}
+function mtTypeMode(on,quiet){
+  const m=document.getElementById('mt'),tip=document.getElementById('mt-tip'),i=document.getElementById('mt-in');if(!m||!tip||!i)return;
+  MT.typing=!!on;m.classList.toggle('typing',MT.typing);
+  if(!MT.typing){tip.hidden=true;i.placeholder='Or type here…';return;}
+  if(MT.v){MT.v.pause();}MT.muted=true;mtState();
+  const ua=navigator.userAgent,mac=/Macintosh/.test(ua)&&!('ontouchend' in document),ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),win=/Windows/.test(ua);
+  const how=mac?'To talk instead, click in the box and press the <b>fn</b> (🌐) key twice: your Mac writes down what you say.':ios?'To talk instead, tap the 🎤 on the keyboard.':win?'To talk instead, click in the box and press the <b>Windows key + H</b>.':'You can also use your keyboard’s microphone.';
+  tip.innerHTML=`<b>Typing mode:</b> type or tap below. <button class="fold-b" type="button" aria-expanded="false" onclick="const m=this.nextElementSibling,o=m.hidden;m.hidden=!o;this.textContent=o?'less':'ⓘ more';this.setAttribute('aria-expanded',String(o))">ⓘ more</button><span hidden> This device can’t turn your voice into words right now. Eagle I still talks to you. ${how}</span> <button class="btn-xs" type="button" onclick="mtVoiceAgain()">🎙 Try my voice again</button>`;tip.hidden=false;
+  i.placeholder='Type here, then press Enter';if(!quiet||matchMedia('(pointer:fine)').matches)setTimeout(()=>i.focus(),50);
+}
+function mtVoiceAgain(){mtTypeSave(false);mtTypeMode(false);mtHelp(null);MT.heardAny=false;if(MT.v){MT.muted=false;MT.v.resume();}mtState();mtQuiet(MT.v&&MT.v.state);}
 function mtState(){
+  mtChips();
   if(!MT.on||!MT.v)return;const s=MT.v.state;
   const mb=document.getElementById('mt-mute');if(mb)mb.textContent=MT.muted?'🎙 Unmute':'🎙 Mute';
   if(MT.over)return MT.v.speaking?mtSet('speaking','Reading the summary. Tap the circle to stop.'):mtSet('paused','Meeting over');
-  if(MT.muted&&!MT.v.speaking)return mtSet('paused',MT.ending?'Wrapping up…':'Microphone off. Tap the circle to talk again.');
-  if(s==='speaking')return mtSet('speaking','Talking… just speak to cut in');
+  if(MT.muted&&!MT.v.speaking)return mtSet('paused',MT.ending?'Wrapping up…':MT.busy?'Working on it…':MT.typing?'Your turn: type or tap below.':'Microphone off. Tap the circle to talk again.');
+  if(s==='speaking'||MT.v.speaking)return mtSet('speaking',MT.typing?'Talking… tap the circle to stop':'Talking… just speak to cut in');
   if(s==='hearing')return mtSet('hearing','Listening…');
   if(MT.busy||MT.ending)return mtSet('thinking',MT.ending?'Wrapping up…':'Working on it…');
   mtSet('listening','Listening. Just talk.');
@@ -8493,6 +8531,7 @@ function mtMsg(role,text){
 function mtSay(text){if(MT.on&&MT.v&&text)return MT.v.say(text);return Promise.resolve({});}
 function mtTap(){
   const v=MT.v;if(!MT.on||!v)return;
+  if(MT.typing&&!v.speaking){document.getElementById('mt-in').focus();return;}
   if(MT.over){if(v.speaking)v.hush();return;}
   if(MT.muted){MT.muted=false;v.resume();document.getElementById('mt-mute').textContent='🎙 Mute';mtState();return;}
   if(v.speaking){v.hush();return;}
