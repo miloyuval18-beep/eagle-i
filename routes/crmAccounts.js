@@ -126,6 +126,9 @@ async function googleCallback(req, res, next) {
     await start(req, r);
     res.redirect(whereTo(r.as));
   } catch (err) {
+    // Kept, so a "the link doesn't work" can be looked up: who, what they were doing, Google's reason.
+    const who = err.who ? (await require('../db').query(`SELECT id, tenant_id FROM users WHERE lower(email) = $1 AND app IN ('crm', 'both')`, [err.who]).catch(() => ({ rows: [] }))).rows[0] : null;
+    require('../lib/crmErrors').record({ source: 'server', message: 'Google sign-in didn’t finish: ' + err.message, detail: `Account: ${err.who || 'unknown'}\nDoing: ${err.kind || 'unknown'}${req.query.error ? '\nGoogle said: ' + req.query.error : ''}`, path: '/crm/google ' + (err.kind || ''), tenantId: who ? who.tenant_id : null, userId: who ? who.id : null }).catch(() => {});
     res.redirect('/crm/login?google_error=' + encodeURIComponent(err.message));
   }
 }
