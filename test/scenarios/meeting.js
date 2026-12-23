@@ -94,7 +94,15 @@ const use = (name, input, text = '', id = 'tu_' + Math.random().toString(36).sli
     assert.equal(Number((await crm.getDeal(t, other.id)).value), 30000);
     assert.equal((await crm.getDeal(t, deal.id)).title, 'Ruiz kitchen and bath');
 
-    // 6. The voice engine: the browser's unless another is set up and ready.
+    // 6. The meeting's start note reads as "Meeting started" in the chat and doesn't name it.
+    const th6 = await A.createThread(ctx);
+    script = [say('Morning.')];
+    await A.runTurn(ctx, { threadId: th6.id, text: '(The meeting just started.)', meeting: true });
+    const t6 = await A.threadView(ctx, th6.id);
+    assert.equal(t6.thread.title, null, 'not named after the start note');
+    assert.equal(t6.messages[0].text, '🤝 Meeting started');
+
+    // 7. The voice engine: the browser's unless another is set up and ready.
     assert.equal(voice.config().engine, 'browser');
     process.env.VOICE_ENGINE = 'someday-realtime';
     assert.equal(voice.current(), 'browser', 'an engine that isn’t there falls back');

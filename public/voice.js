@@ -43,7 +43,7 @@
     const cb = (k, ...a) => { try { if (o[k]) o[k](...a); } catch (e) { console.error(e); } };
     let on = false, paused = false, rec = null, gen = 0, state = 'idle';
     let speaking = false, own = new Set(), ownUntil = 0, sayGen = 0, queue = Promise.resolve();
-    let heard = '', quietTimer = null, idleTimer = null, lastStart = 0, fails = 0;
+    let heard = '', quietTimer = null, idleTimer = null, lastStart = 0, fails = 0, drop = '';
 
     const set = (s) => { if (state !== s) { state = s; cb('onState', s); } };
     const idleReset = () => { clearTimeout(idleTimer); if (idleMs && on) idleTimer = setTimeout(() => cb('onIdle'), idleMs); };
@@ -54,7 +54,12 @@
       const mine = w.filter(x => own.has(x)).length;
       return mine / w.length >= 0.6;
     }
-    function cutIn() {
+    function cutIn(text) {
+      // The recognizer often hears the end of its own sentence first, then the person:
+      // leave out a run of 3+ of its own words at the start ("…send it" + "no, wait").
+      const raw = text.split(' '); let k = 0;
+      while (k < raw.length && !CUT.test(raw[k]) && norm(raw[k]).every(x => own.has(x))) k++;
+      drop = k >= 3 && k < raw.length ? raw.slice(0, k).join(' ') : '';
       hush();
       cb('onCutIn');
       set('hearing');
@@ -74,12 +79,13 @@
       let text = '';
       for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript + ' ';
       text = text.replace(/\s+/g, ' ').trim();
+      if (drop && text.startsWith(drop)) text = text.slice(drop.length).trim();
       if (!text) return;
       if (speaking) {
         const w = norm(text);
         // Its own words coming back: start a clean listen once that bit is done.
         if (echo(text) && !(CUT.test(text.trim()) && w.length <= 3 && !w.every(x => own.has(x)))) { if (e.results[e.results.length - 1].isFinal) restart(); return; }
-        if (w.length >= 2 || CUT.test(text.trim())) cutIn(); else return;
+        if (w.length >= 2 || CUT.test(text.trim())) { cutIn(text); if (drop && text.startsWith(drop)) text = text.slice(drop.length).trim(); } else return;
       } else if (Date.now() < ownUntil && echo(text)) { restart(); return; }
       heard = text;
       set('hearing');
@@ -91,12 +97,12 @@
     function begin() {
       if (!on || paused || rec) return;
       const R = SRC(); if (!R) { cb('onError', 'unsupported'); return; }
-      const my = ++gen;
+      const my = ++gen; drop = '';
       const r = rec = new R();
       r.lang = lang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
       r.onresult = (e) => onResult(e, my);
       r.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { on = false; cb('onError', 'mic'); set('idle'); }
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { on = false; cb('onError', 'mic'); set('idle'); }
       };
       r.onend = () => {
         if (my !== gen) return;
@@ -112,7 +118,7 @@
       lastStart = Date.now();
       try { r.start(); if (!speaking && !heard) set('listening'); } catch (e) { rec = null; setTimeout(begin, 300); }
     }
-    function restart() { const r = rec; rec = null; gen++; if (r) { try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); }
+    function restart() { const r = rec; rec = null; gen++; drop = ''; if (r) { try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); }
 
     // ---- speaking ----
     function deviceSay(text, alive) {
@@ -147,7 +153,7 @@
     function afterSpeak() {
       speaking = false; ownUntil = Date.now() + 1200;
       setTimeout(() => { if (!speaking && Date.now() >= ownUntil) own = new Set(); }, 1300);
-      if (state === 'speaking') set(heard ? 'hearing' : on ? 'listening' : 'idle');
+      if (state === 'speaking') set(heard ? 'hearing' : on && !paused ? 'listening' : 'idle');
     }
     function hush() {
       sayGen++; queue = Promise.resolve();

@@ -220,7 +220,7 @@ body.on-start .ai-fab{display:none}
 .ai-chip:hover{border-color:#2a6f97;transform:translateY(-1px)}
 .ai-msg{display:flex;margin:10px 0}
 .ai-msg.me{justify-content:flex-end}
-.ai-b{max-width:86%;padding:10px 13px;border-radius:16px;font-size:17.5px;line-height:1.5;overflow-wrap:anywhere}
+.ai-b{max-width:86%;padding:10px 13px;border-radius:16px;font-size:17.5px;line-height:1.5;overflow-wrap:break-word;word-break:break-word}
 .ai-msg.me .ai-b{background:linear-gradient(135deg,#1f4e79,#2a6f97);color:#fff;border-bottom-right-radius:5px}
 .ai-msg.bot .ai-b{background:var(--bg2);border:1px solid #e1e7ec;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(20,32,43,.05)}
 .ai-b ul{margin:4px 0 4px 18px}.ai-b li{margin:2px 0}.ai-b p+p{margin-top:8px}.ai-b code{background:#eef1f4;border-radius:4px;padding:0 4px;font-size:16px}
@@ -7909,7 +7909,7 @@ function aiCard(a){
 }
 async function aiDecide(id,approve,btn){
   btn.disabled=true;btn.textContent=approve?'Sending…':'…';
-  try{const r=await plApi('/api/crm/assistant/actions/'+id,{body:{approve}});if(MT.on&&MT.waiting[id]&&r.status){if(r.status==='done'&&approve)MT.done.push((AI.cards[id]||{}).title+' (sent)');delete MT.waiting[id];if(MT.pending===id)MT.pending=null;}const el=document.getElementById('aic-'+id);if(el)el.outerHTML=aiCard({id,status:r.status,result:r.result,summary:AI.cards[id]||{}});if(approve)showNotif('Sent',r.result&&r.result.text||'');}
+  try{const r=await plApi('/api/crm/assistant/actions/'+id,{body:{approve}});if(MT.on&&MT.waiting[id]&&r.status){if(r.status==='done'&&approve)MT.done.push({label:((AI.cards[id]||{}).title||'It')+' (sent)'});delete MT.waiting[id];if(MT.pending===id)MT.pending=null;}const el=document.getElementById('aic-'+id);if(el)el.outerHTML=aiCard({id,status:r.status,result:r.result,summary:AI.cards[id]||{}});if(approve)showNotif('Sent',r.result&&r.result.text||'');}
   catch(e){showNotif('Could not send',e.message);btn.disabled=false;btn.textContent='Try again';}
 }
 AI.cards={};
@@ -8059,7 +8059,7 @@ function tkApply(){
   t.hidden=!talk;c.style.display=talk?'none':'';
   if(talk&&!TALK.host&&window.EagleTalk&&EagleTalk.host)TALK.host=EagleTalk.host(t);
   if(talk)tkEngine();
-  m.hidden=!tkCan();m.textContent=talk?'⌨️ Type':'🎙 Talk';const mb=document.getElementById('ai-meet-b');if(mb)mb.hidden=!(window.EagleVoice&&EagleVoice.can())||!!(CR.me&&CR.me.viewOnly);m.setAttribute('aria-label',talk?'Switch to typing':'Switch to talking');
+  m.hidden=!tkCan();m.textContent=talk?'⌨️ Type':'🎙 Talk';const mb=document.getElementById('ai-meet-b');if(mb)mb.hidden=!(window.EagleVoice&&EagleVoice.can())||!!(CR.me&&CR.me.viewOnly)||!!(AI.home&&!AI.home.ai);m.setAttribute('aria-label',talk?'Switch to typing':'Switch to talking');
   if(!talk)tkStop();
 }
 function tkToggle(){AI.mode=AI.mode==='talk'?'text':'talk';tkApply();if(AI.mode==='text')setTimeout(()=>document.getElementById('ai-in').focus(),50);}
@@ -8127,6 +8127,16 @@ function tkSpeak(text){return TALK.v&&TALK.on?TALK.v.say(text):Promise.resolve({
 const TK_YES=/^(yes|yeah|yep|yup|sure|ok|okay|go ahead|send it|do it|please|please do|sounds good|correct|that's right|sí|si|claro|dale)\b/i;
 const TK_NO=/^(no|nope|nah|don't|do not|cancel|not now|wait|hold on|stop that)\b/i;
 const TK_BYE=/^(that's all|that is all|that's it|goodbye|bye|i'm done|im done|end|stop|nothing else|no thanks|eso es todo|adiós|adios)\b/i;
+// Is that just a yes or a no to the card? ("no, change the subject" is neither: it goes to Eagle I.)
+const TK_YW=new Set("yes yeah yep yup sure ok okay go ahead send it do please sounds good correct that's right fine looks perfect great absolutely for thanks thank you now sí si claro dale".split(' '));
+const TK_NW=new Set("no nope nah don't dont do not send it cancel that thanks thank you never mind now yet hold on wait stop please leave skip it's ok okay".split(' '));
+function tkAnswer(said){
+  const w=String(said||'').toLowerCase().replace(/[^a-záéíóúñü' ]+/g,' ').trim().split(/\s+/).filter(Boolean);if(!w.length)return null;
+  const t=w.join(' ');
+  if(TK_YES.test(t)&&w.every(x=>TK_YW.has(x)))return 'yes';
+  if(TK_NO.test(t)&&w.every(x=>TK_NW.has(x)))return 'no';
+  return null;
+}
 // Yes or no out loud to a card (“Want me to send it?”); shared with the meeting room.
 // → { msg (to say), status ('done', 'cancelled', 'failed' or null when it didn't go through) }
 async function tkAnswerCard(id,yes){
@@ -8140,10 +8150,11 @@ async function tkHeard(said){
   const live=document.getElementById('tk-live');if(live)live.textContent='';
   // Said while it was still working: kept and answered next.
   if(AI.busy){TALK.q=(TALK.q?TALK.q+' ':'')+said;return;}
-  if(TALK.pending&&(TK_YES.test(said)||TK_NO.test(said))){
+  const ans=TALK.pending?tkAnswer(said):null;
+  if(ans){
     const id=TALK.pending;TALK.pending=null;aiBubble('user',uxEsc(said));
     TALK.working=true;tkStatus('thinking','Working on it…');
-    const {msg}=await tkAnswerCard(id,TK_YES.test(said));
+    const {msg}=await tkAnswerCard(id,ans==='yes');
     TALK.working=false;tkSpeak(msg+' Anything else?');return;
   }
   if(TK_BYE.test(said)&&said.split(/\s+/).length<=4){aiBubble('user',uxEsc(said));await tkSpeak('Okay. Talk soon.');tkStop('Tap to talk');return;}
@@ -8163,7 +8174,7 @@ async function tkHeard(said){
    "Let's wrap up" (or End meeting) ends it with a short summary and the meeting notes.
    The conversation is kept as a chat (Ask Eagle I → Chats). The voice is public/voice.js,
    so another voice service can take over later without changing this. */
-const MT={on:false,v:null,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:0,clock:null,ending:false,endAfter:false,muted:false};
+const MT={gen:0,over:false,titles:{},kinds:{},ans:null,lock:null,on:false,v:null,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:0,clock:null,ending:false,endAfter:false,muted:false};
 const MT_END=/^(okay |ok |alright |so )?(let'?s wrap( it| this)? up|wrap (it |this )?up|end (the |this )?meeting|that'?s (all|it|everything) for (today|now)|we'?re done( for (today|now))?|finish (the |this )?meeting|let'?s end (it|here|the meeting)|terminemos|terminar la reuni[oó]n)\b/i;
 const MT_LOOK=new Set(['search_crm','get_deal','list_deals','team_members','team_activity','needs_you','upcoming','calendar','money','list_vendors','search_emails','read_email','sub_prices','job_margins','win_rates','lead_sources','next_move','job_outlook','check_estimate','win_loss','coaching','read_file','list_bids','list_permits','pricing_status','weekly_report','drive_search','drive_read']);
 async function mtPrep(){
@@ -8195,19 +8206,21 @@ async function mtStart(){
   if(document.querySelector('.tk-choose'))uxClose();TALK.asked=true;
   if(document.getElementById('ai-panel').classList.contains('open')&&!document.getElementById('ai-panel').classList.contains('inline'))aiClose();
   mtBuild();
-  Object.assign(MT,{on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
+  MT.gen++;Object.assign(MT,{over:false,ans:null,kinds:{},on:true,thread:null,busy:false,q:null,pending:null,steps:{},done:[],waiting:{},deal:null,dealVals:{},t0:Date.now(),ending:false,endAfter:false,muted:false});
   const m=document.getElementById('mt');m.classList.add('on');document.body.style.overflow='hidden';
   document.getElementById('mt-main').innerHTML=`<section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"><div class="mt-empty">Everything we do together shows up here as it happens: the project we're on, numbers changing, drafts, and emails waiting for your OK.</div></div></section><section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section>`;
   document.querySelector('#mt .mt-tabs').style.display='';mtTab('work');
   const mb=document.getElementById('mt-mute');mb.textContent='🎙 Mute';mb.hidden=false;const eb=document.querySelector('#mt .mt-end');eb.textContent='End meeting';eb.onclick=mtEnd;
   const v=MT.v||await mtPrep();
   if(!v){mtClose();showNotif('Could not start the microphone','Try again, or use Chrome or Safari.');return;}
-  v.start();
+  v.start();mtWake(true);
   clearInterval(MT.clock);MT.clock=setInterval(mtClock,20000);mtClock();
   mtSet('thinking','Getting your day ready…');
   try{
     MT.thread=(await plApi('/api/crm/assistant/threads',{body:{}})).thread.id;
-    plApi('/api/crm/assistant/threads/'+MT.thread,{method:'PATCH',body:{title:'Meeting, '+new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}}).catch(()=>{});
+    // Named before the first message, or that message becomes its name.
+    await plApi('/api/crm/assistant/threads/'+MT.thread,{method:'PATCH',body:{title:'Meeting, '+new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}}).catch(()=>{});
+    if(!MT.on)return;
   }catch(e){showNotif('Could not start the meeting',e.message);mtClose();return;}
   mtSend('(The meeting just started.)',true);
 }
@@ -8215,6 +8228,8 @@ function mtClock(){const el=document.getElementById('mt-clock');if(!el||!MT.on)r
 function mtSet(cls,text){const o=document.getElementById('mt-orb'),s=document.getElementById('mt-st');if(o)o.className='mt-orb '+cls;if(s)s.textContent=text;}
 function mtState(){
   if(!MT.on||!MT.v)return;const s=MT.v.state;
+  const mb=document.getElementById('mt-mute');if(mb)mb.textContent=MT.muted?'🎙 Unmute':'🎙 Mute';
+  if(MT.over)return MT.v.speaking?mtSet('speaking','Reading the summary. Tap the circle to stop.'):mtSet('paused','Meeting over');
   if(MT.muted&&!MT.v.speaking)return mtSet('paused',MT.ending?'Wrapping up…':'Microphone off. Tap the circle to talk again.');
   if(s==='speaking')return mtSet('speaking','Talking… just speak to cut in');
   if(s==='hearing')return mtSet('hearing','Listening…');
@@ -8231,6 +8246,7 @@ function mtMsg(role,text){
 function mtSay(text){if(MT.on&&MT.v&&text)return MT.v.say(text);return Promise.resolve({});}
 function mtTap(){
   const v=MT.v;if(!MT.on||!v)return;
+  if(MT.over){if(v.speaking)v.hush();return;}
   if(MT.muted){MT.muted=false;v.resume();document.getElementById('mt-mute').textContent='🎙 Mute';mtState();return;}
   if(v.speaking){v.hush();return;}
   if(v.state==='hearing')v.flush();
@@ -8243,18 +8259,30 @@ function mtMute(){
 function mtHeard(said){
   if(!MT.on||MT.ending)return;
   mtLive('');
-  const short=said.trim().split(/\s+/).length<=4;
-  if(MT.pending&&short&&(TK_YES.test(said)||TK_NO.test(said))&&!MT.busy){
-    mtMsg('u',said);const id=MT.pending,yes=TK_YES.test(said);MT.pending=null;MT.busy=true;mtState();
-    tkAnswerCard(id,yes).then(({msg,status})=>{MT.busy=false;const t=(AI.cards[id]||{}).title||'It';if(status){delete MT.waiting[id];if(status==='done')MT.done.push(t+(yes?' (sent)':''));}else MT.pending=id;mtMsg('a',msg);mtSay(msg+(status?' What’s next?':''));mtState();});
-    return;
+  const ans=MT.pending?tkAnswer(said):null;
+  if(ans){
+    mtMsg('u',said);
+    // Still finishing the last thing: answer the card right after.
+    if(MT.busy){MT.ans=[MT.pending,ans==='yes'];return;}
+    mtAnswer(MT.pending,ans==='yes');return;
   }
-  if(MT_END.test(said.trim())){mtMsg('u',said);mtEnd();return;}
+  if(MT_END.test(said.trim())&&said.trim().split(/\s+/).length<=8){mtMsg('u',said);mtEnd();return;}
   mtMsg('u',said);
   mtSend(said,true);
 }
+function mtAnswer(id,yes){
+  const g=MT.gen;MT.pending=null;MT.busy=true;mtState();
+  tkAnswerCard(id,yes).then(({msg,status})=>{
+    if(g!==MT.gen||!MT.on)return;MT.busy=false;const t=(AI.cards[id]||{}).title||'It';
+    if(status){delete MT.waiting[id];if(status==='done'&&yes)MT.done.push({label:t+' (sent)'});}else MT.pending=id;
+    mtMsg('a',msg);mtSay(msg+(status?' What’s next?':''));
+    if(MT.q){const q=MT.q;MT.q=null;mtSend(q,true);return;}
+    mtState();
+  });
+}
 async function mtSend(text,hidden){
   if(!MT.thread)return;
+  const g=MT.gen;
   if(MT.busy){MT.q=(MT.q?MT.q+' ':'')+text;return;}
   MT.busy=true;if(!hidden)mtMsg('u',text);mtState();
   let done=null;
@@ -8264,17 +8292,19 @@ async function mtSend(text,hidden){
     const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
     for(;;){const {value,done:end}=await reader.read();if(end)break;buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i);buf=buf.slice(i+1);if(!ln.trim())continue;const ev=JSON.parse(ln);
-        if(ev.type==='done')done=ev;else if(ev.type==='error')throw new Error(ev.message);else mtEvent(ev);}}
-  }catch(e){mtMsg('a','Sorry, that didn’t work: '+e.message);mtSay('Sorry, that didn’t work. '+e.message);}
+        if(g!==MT.gen)continue;if(ev.type==='done')done=ev;else if(ev.type==='error')throw new Error(ev.message);else mtEvent(ev);}}
+  }catch(e){if(g===MT.gen&&MT.on){mtMsg('a','Sorry, that didn’t work: '+e.message);mtSay('Sorry, that didn’t work. '+e.message);}}
+  if(g!==MT.gen||!MT.on)return;
   MT.busy=false;
-  if(!MT.on)return;
   if(done){
     if(done.text){mtMsg('a',done.text);}
     const p=(done.actions||[]).find(a=>a.status==='pending');if(p)MT.pending=p.id;
   }
   if(MT.ending&&!MT.endAfter){mtNotes(done&&done.text);return;}
-  if(done&&done.text)mtSay(done.text);
   if(MT.endAfter){MT.endAfter=false;MT.ending=false;mtEnd();return;}
+  if(done&&done.text)mtSay(done.text);
+  // A yes or no said while it was finishing: answer the card now.
+  if(MT.ans){const [id,yes]=MT.ans;MT.ans=null;if(MT.pending===id||MT.waiting[id]){mtAnswer(id,yes);return;}}
   if(MT.q){const q=MT.q;MT.q=null;mtSend(q,true);return;}
   mtState();
 }
@@ -8301,14 +8331,21 @@ function mtEvent(ev){
       r.innerHTML=(sh.changed||[]).map(c=>`<div class="ch">${uxEsc(c.what)}: <s>${uxEsc(c.from)}</s> → <em>${uxEsc(c.to)}</em></div>`).join('')
         +(MT_LOOK.has(s.tool)||(sh.changed||[]).length?'':mtLines(sh.lines))+(sh.body?`<div class="pv">${uxEsc(sh.body)}</div>`:'');
     }
-    if(ev.ok&&!MT_LOOK.has(s.tool))MT.done.push(s.label);
+    if(ev.ok&&!MT_LOOK.has(s.tool))MT.done.push({label:s.label,deal:ev.deal||s.deal,ch:((ev.show&&ev.show.changed)||[]).map(c=>c.what+' '+c.from+' → '+c.to).join('; ')});
     const d=ev.deal||s.deal;
     if(d&&(!MT_LOOK.has(s.tool)||d!==MT.deal))mtDeal(d);
     return;
   }
   if(ev.type==='action'){
-    AI.cards[ev.id]=ev.summary||{};MT.waiting[ev.id]=(ev.summary||{}).title||'Waiting for your OK';MT.pending=ev.id;
     const s=MT.steps[ev.step];
+    // A new draft of the same thing (they asked for a change): the old card goes.
+    const dl=s&&s.deal;
+    for(const [old,k] of Object.entries(MT.kinds))if(MT.waiting[old]&&k.kind===ev.kind&&k.deal===dl){
+      delete MT.waiting[old];if(MT.pending===old)MT.pending=null;
+      plApi('/api/crm/assistant/actions/'+old,{body:{approve:false}}).then(r=>document.querySelectorAll('#aic-'+old).forEach(el=>{el.outerHTML=aiCard({id:old,status:r.status,result:{text:'Replaced by the new draft.'},summary:AI.cards[old]||{}});})).catch(()=>{});
+    }
+    MT.kinds[ev.id]={kind:ev.kind,deal:dl};
+    AI.cards[ev.id]=ev.summary||{};MT.waiting[ev.id]=(ev.summary||{}).title||'Waiting for your OK';MT.pending=ev.id;
     const card=aiCard({id:ev.id,status:'pending',summary:ev.summary||{}});
     if(s){s.el.classList.remove('run');s.el.classList.add('ok');s.el.querySelector('.ic').textContent='✉';s.el.querySelectorAll(':scope>.ln').forEach(n=>n.remove());s.el.querySelector('.res').innerHTML=card;}
     else{const f=mtFeed();if(f)f.insertAdjacentHTML('afterbegin',`<div class="mt-step ok">${card}</div>`);}
@@ -8324,7 +8361,7 @@ async function mtDeal(id){
     const MTST={new:'New lead',qualified:'Qualified',site_visit:'Site visit',design_agreement:'Design agreement',in_design:'In design',proposal:'Proposal',signed:'Contract signed',production:'In production',complete:'Complete',lost:'Lost'};
     const pst=plStage(x.stage),st=(pst.label&&pst.label!==x.stage?pst.label:MTST[x.stage])||x.stage||'';
     const vals={value:x.value==null?'Not set':'$'+Number(x.value).toLocaleString('en-US',{maximumFractionDigits:0}),stage:st,pm:x.pm_name||'Nobody yet'};
-    const old=MT.dealVals[id]||{};MT.dealVals[id]=vals;
+    const old=MT.dealVals[id]||{};MT.dealVals[id]=vals;MT.titles[id]=x.title||'';
     const k=(key,label)=>`<div><small>${label}</small><b class="${old[key]&&old[key]!==vals[key]?'flash':''}">${uxEsc(vals[key])}</b></div>`;
     const open=(r.tasks||[]).filter(t=>!t.done_at&&!t.completed_at&&t.status!=='done').length;
     el.innerHTML=`<div class="mt-deal"><div class="n">${uxEsc(x.title||'')}</div><div class="s">${uxEsc([x.contact_name,x.property_address].filter(Boolean).join(' · '))}</div>
@@ -8342,10 +8379,10 @@ function mtEnd(){
   mtSend('(The meeting is ending.)',true);
 }
 function mtNotes(summary){
-  clearInterval(MT.clock);
+  clearInterval(MT.clock);MT.over=true;mtWake(false);
   const mins=Math.max(1,Math.round((Date.now()-MT.t0)/60000));
   const waiting=Object.entries(MT.waiting);
-  const done=[...new Set(MT.done)];
+  const done=[...new Set(MT.done.map(d=>typeof d==='string'?d:d.label+(d.deal&&MT.titles[d.deal]?': '+MT.titles[d.deal]:'')+(d.ch?' ('+d.ch+')':'')))];
   document.querySelector('#mt .mt-tabs').style.display='none';
   document.getElementById('mt-mute').hidden=true;const eb=document.querySelector('#mt .mt-end');eb.textContent='Close';eb.onclick=mtClose;
   document.getElementById('mt-clock').textContent=mins+' min';
@@ -8356,16 +8393,21 @@ function mtNotes(summary){
     ${waiting.length?`<div class="mt-h" style="margin-top:18px">Waiting for your OK</div>${waiting.map(([id])=>aiCard({id,status:'pending',summary:AI.cards[id]||{}})).join('')}`:''}
     <div class="vd-mbtns" style="margin-top:22px"><button class="btn btn-blue" onclick="mtOpenChat()">Open this meeting in Ask Eagle I</button><button class="btn-xs" onclick="mtClose()">Close</button></div>
     <div class="sm" style="margin-top:10px;color:#bfae86">The whole conversation is kept in your chats.</div></div></section>`;
-  mtSet('paused','Meeting over');mtLive('');
+  mtState();mtLive('');
   if(summary&&MT.v){MT.v.say(summary).then(()=>{if(MT.v&&MT.ending)MT.v.stop();});}else if(MT.v)MT.v.stop();
 }
 function mtOpenChat(){const id=MT.thread;mtClose();crView('ask');if(id)setTimeout(()=>aiLoad(id),300);}
 function mtClose(){
-  MT.on=false;MT.ending=false;clearInterval(MT.clock);
+  MT.on=false;MT.ending=false;MT.over=false;MT.gen++;mtWake(false);clearInterval(MT.clock);
   if(MT.v)MT.v.stop();
   const m=document.getElementById('mt');if(m)m.classList.remove('on');document.body.style.overflow='';
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MT.on&&!document.querySelector('.vd-modal[style*="flex"]'))mtEnd();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MT.on&&!document.querySelector('.vd-modal[style*="flex"]'))(MT.over?mtClose:mtEnd)();});
+// Keep the screen on during a meeting: a phone that goes to sleep stops listening.
+async function mtWake(on){
+  try{if(on){if(!MT.lock&&navigator.wakeLock)MT.lock=await navigator.wakeLock.request('screen');}else if(MT.lock){const l=MT.lock;MT.lock=null;await l.release();}}catch(e){MT.lock=null;}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&MT.on&&!MT.over){MT.lock=null;mtWake(true);}});
 function aiMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
   const btn=document.getElementById('ai-mic');

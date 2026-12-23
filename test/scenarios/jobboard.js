@@ -71,7 +71,8 @@ const prevWork = (day, n) => { let d = day, k = 0; while (k < n) { d = addDays(d
     assert.equal(y.changeOrders.waiting, 1); assert.equal(y.reports.missedDaily, 1); assert.equal(y.issues.open, 1);
     const r = by['Red job'];
     assert.equal(r.light, 'red');
-    for (const re of [/Behind 5 days, can’t make it up/, /2 daily updates missed/, /Injury/, /Client email unanswered for 2 days: “When is the tile going in\?”/, /Work started on change order #\d+ before the client signed/]) assert.ok(r.reasons.some(x => x.level === 'red' && re.test(x.text)), String(re));
+    assert.ok(r.reasons.some(x => x.level === 'yellow' && /2 daily updates missed/.test(x.text)), 'missed updates are yellow, never red');
+    for (const re of [/Behind 5 days, can’t make it up/, /Injury/, /Client email unanswered for 2 days: “When is the tile going in\?”/, /Work started on change order #\d+ before the client signed/]) assert.ok(r.reasons.some(x => x.level === 'red' && re.test(x.text)), String(re));
     assert.equal(r.reasons[0].level, 'red', 'worst first');
     const q = by['Quiet job'];
     assert.equal(q.light, 'red'); assert.ok(q.reasons.some(x => /No contact with the client in 15 days/.test(x.text))); assert.ok(q.reasons.some(x => /Failed inspection: Framing inspection/.test(x.text)));
