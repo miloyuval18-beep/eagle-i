@@ -46,6 +46,12 @@
     // What happened, for the "can't hear you" help and the voice check sent to Eagle I.
     const stats = { starts: 0, ends: 0, results: 0, heard: 0, utterances: 0, echo: 0, cutIns: 0, stuck: 0, errors: {}, lastError: null, since: Date.now() };
     let errRun = 0;
+    // Chrome can also listen on the computer itself (no speech service needed). Used when it's
+    // installed, and offered when the speech service can't be reached ("install" error).
+    let local = false;
+    const R0 = SRC();
+    const localStatus = () => (R0 && R0.available ? R0.available({ langs: [lang()], processLocally: true }).catch(() => 'unavailable') : Promise.resolve('unavailable'));
+    localStatus().then(st => { if (st === 'available') { local = true; stats.local = true; } });
     let heard = '', quietTimer = null, idleTimer = null, lastStart = 0, fails = 0, drop = '';
 
     const set = (s) => { if (state !== s) { state = s; cb('onState', s); } };
@@ -109,6 +115,7 @@
       const my = ++gen; drop = '';
       const r = rec = new R();
       r.lang = lang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+      if (local) { try { r.processLocally = true; } catch (e) {} }
       r.onresult = (e) => onResult(e, my);
       // not-allowed: the microphone is blocked for the site. service-not-allowed: the device's
       // speech recognition is off (on a Mac with Safari: Dictation). audio-capture: no
@@ -118,6 +125,16 @@
         const k = e.error || 'unknown'; stats.errors[k] = (stats.errors[k] || 0) + 1; stats.lastError = k;
         if (k === 'no-speech' || k === 'aborted') return;
         if (k === 'not-allowed' || k === 'service-not-allowed') { on = false; cb('onError', k === 'not-allowed' ? 'mic' : 'service'); set('idle'); return; }
+        // The speech service can't be reached: listen on the computer instead, or offer to set that up.
+        if (k === 'network' && !local && R0 && R0.available) {
+          const was = on; on = false;
+          localStatus().then(st => {
+            if (st === 'available') { local = true; stats.local = true; on = was; errRun = 0; if (on && !paused) setTimeout(begin, 60); }
+            else if (st === 'downloadable' || st === 'downloading') { stats.needsInstall = st; cb('onError', 'install'); set('idle'); }
+            else { cb('onError', 'network'); set('idle'); }
+          });
+          return;
+        }
         if (++errRun >= 3) { on = false; cb('onError', k === 'audio-capture' ? 'nomic' : k === 'network' ? 'network' : 'other'); set('idle'); }
       };
       r.onend = () => {
@@ -199,6 +216,14 @@
       pause() { paused = true; clearTimeout(quietTimer); heard = ''; const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } if (!speaking) set('idle'); },
       resume() { if (!on) return this.start(); paused = false; idleReset(); begin(); },
       say, hush,
+      // One-time setup so Chrome can listen on this computer (Google's download, from a tap).
+      async installLocal() {
+        if (!R0 || !R0.install) return false;
+        const ok = await R0.install({ langs: [lang()], processLocally: true }).catch(() => false);
+        if (ok || (await localStatus()) === 'available') { local = true; stats.local = true; return true; }
+        return false;
+      },
+      get local() { return local; },
       // Send what they've said so far now (a "done" tap) instead of waiting for the pause.
       flush() { if (heard) finish(); }
     };

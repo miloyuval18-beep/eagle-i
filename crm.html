@@ -8126,7 +8126,7 @@ async function tkEngine(){
     onState:s=>{if(!TALK.on)return;if(s==='speaking')tkStatus('speaking','Speaking… just talk to cut in');else if(s==='hearing')tkStatus('listening','Listening…');else if(AI.busy||TALK.working)tkStatus('thinking','Thinking…');else tkStatus('listening','Listening… just talk');},
     onHeard:t=>{const l=document.getElementById('tk-live');if(l)l.textContent=t;},
     onUtterance:t=>tkHeard(t),
-    onError:k=>{const [t,b]=vcWhy(k);showNotif(t,b);tkStop(t);vcReport('talk',TALK.v,'error '+k);},
+    onError:k=>{const [t,b]=vcWhy(k);tkStop(t);vcReport('talk',TALK.v,'error '+k);if(k==='install')uxOpen(uxHead(t,b)+`<div class="vd-mbtns"><button class="btn btn-blue" onclick="vcInstall(TALK.v,this,()=>{uxClose();tkTap();})">Set up listening</button><button class="btn-xs" onclick="uxClose()">Not now</button></div>`);else showNotif(t,b);},
     onIdle:()=>{if(TALK.on&&!AI.busy&&TALK.state!=='speaking')tkStop('Tap to talk');}});
   return TALK.v;
 }
@@ -8212,10 +8212,19 @@ function mtCards(h){
 function vcWhy(k){
   const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent),mac=/Macintosh/.test(navigator.userAgent),ios=/iPhone|iPad/.test(navigator.userAgent);
   if(k==='service')return ['Speech recognition is turned off on this device',mac&&safari?'On a Mac with Safari: open System Settings → Keyboard and turn on Dictation, then try again. Or use Chrome.':ios?'On iPhone: Settings → General → Keyboard → turn on Enable Dictation, and allow Speech Recognition for Safari.':'Turn on speech recognition (dictation) in the device settings, or try Chrome.'];
+  if(k==='install')return ['This computer needs a one-time setup to hear you','Chrome’s speech service isn’t answering, but Chrome can listen right on this computer. Tap “Set up listening” below: Google downloads it once (about a minute), then talking works.'];
   if(k==='nomic')return ['No microphone found','Plug in or turn on a microphone, or check which microphone the computer uses (Sound settings).'];
   if(k==='network')return ['Can’t reach the speech service','Check the internet connection and try again.'];
   if(k==='mic')return ['The microphone is blocked for Eagle I',ios?'On iPhone: Settings → Safari → Microphone → Allow, then reload the page.':'Click the lock (or the microphone icon) next to myeaglei.com in the address bar, set Microphone to Allow, then reload the page.'];
   return ['The microphone stopped working','Tap the circle to try again. You can also type below.'];
+}
+// The one-time setup for listening on this computer (public/voice.js installLocal), from a tap.
+async function vcInstall(v,btn,after){
+  if(!v||!v.installLocal)return;
+  if(btn){btn.disabled=true;btn.textContent='Setting up… (about a minute)';}
+  const ok=await v.installLocal();
+  if(ok){showNotif('Listening is set up','Talk any time now.');after&&after();}
+  else{if(btn){btn.disabled=false;btn.textContent='Try again';}showNotif('Couldn’t set it up','Check the internet connection and try again, or type instead.');vcReport('setup',v,'local install failed');}
 }
 // What the voice did, sent to Eagle I when it couldn't hear anything (to find the cause).
 function vcReport(where,v,extra){try{if(!v||!v.stats)return;const st=v.stats;crSendErr('Voice check ('+where+'): '+(extra||'nothing was heard'),JSON.stringify({...st,secs:Math.round((Date.now()-st.since)/1000),engine:v.engine,state:v.state}));}catch(e){}}
@@ -8232,7 +8241,7 @@ function mtHelp(k){
   const el=document.getElementById('mt-help');if(!el)return;
   if(!k){el.hidden=true;return;}
   const [t,b]=vcWhy(k);
-  el.innerHTML=`<b>${uxEsc(t)}</b><div>${uxEsc(b)}</div><div class="sm">You can also type in the box at the bottom.</div><button class="btn-xs" style="margin-top:8px" onclick="mtHelp(null)">OK</button>`;el.hidden=false;
+  el.innerHTML=`<b>${uxEsc(t)}</b><div>${uxEsc(b)}</div>${k==='install'?'<button class="btn btn-blue" style="margin-top:10px" onclick="vcInstall(MT.v,this,()=>{mtHelp(null);MT.muted=false;MT.v.start();mtState();})">Set up listening</button>':''}<div class="sm">You can also type in the box at the bottom.</div><button class="btn-xs" style="margin-top:8px" onclick="mtHelp(null)">OK</button>`;el.hidden=false;
 }
 // Listening for a while after it finished talking, and nothing at all came through.
 function mtQuiet(s){
