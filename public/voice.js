@@ -52,6 +52,19 @@
     const R0 = SRC();
     const localStatus = () => (R0 && R0.available ? R0.available({ langs: [lang()], processLocally: true }).catch(() => 'unavailable') : Promise.resolve('unavailable'));
     localStatus().then(st => { if (st === 'available') { local = true; stats.local = true; } });
+    // The way of listening that worked in the microphone test is remembered on this device
+    // (crm.html vcMicTest): eiVoiceLocal '1' on this computer / '0' Google's service;
+    // eiVoiceTrack '1' hand the listener the microphone the page opened / '0' let it open its own.
+    // On some Macs the on-device listener can't open the microphone itself and hears only
+    // silence, so with on-device listening the page's microphone is handed over by default.
+    const pref = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const useLocal = () => pref('eiVoiceLocal') === '0' ? false : local;
+    const useTrack = () => pref('eiVoiceTrack') === '1' || (useLocal() && pref('eiVoiceTrack') !== '0');
+    let mic = null, micWait = null;
+    const micTrack = () => { const t = mic && mic.getAudioTracks()[0]; return t && t.readyState === 'live' ? t : null; };
+    const openMic = () => micWait || (micWait = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(st => { mic = st; micWait = null; return st; }).catch(e => { micWait = null; stats.micErr = e.name; throw e; }));
+    const closeMic = () => { if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; } };
     let heard = '', quietTimer = null, idleTimer = null, lastStart = 0, fails = 0, drop = '';
 
     const set = (s) => { if (state !== s) { state = s; cb('onState', s); } };
@@ -112,10 +125,14 @@
     function begin() {
       if (!on || paused || rec) return;
       const R = SRC(); if (!R) { cb('onError', 'unsupported'); return; }
+      // Hand over the page's microphone: open it first if it isn't yet.
+      const wantTrack = useTrack() && !stats.micErr;
+      if (wantTrack && !micTrack()) { openMic().then(() => begin(), () => begin()); return; }
       const my = ++gen; drop = '';
       const r = rec = new R();
       r.lang = lang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
-      if (local) { try { r.processLocally = true; } catch (e) {} }
+      if (useLocal()) { try { r.processLocally = true; } catch (e) {} }
+      stats.mode = (useLocal() ? 'local' : 'cloud') + (wantTrack ? '+track' : '');
       r.onresult = (e) => onResult(e, my);
       // not-allowed: the microphone is blocked for the site. service-not-allowed: the device's
       // speech recognition is off (on a Mac with Safari: Dictation). audio-capture: no
@@ -126,7 +143,7 @@
         if (k === 'no-speech' || k === 'aborted') return;
         if (k === 'not-allowed' || k === 'service-not-allowed') { on = false; cb('onError', k === 'not-allowed' ? 'mic' : 'service'); set('idle'); return; }
         // The speech service can't be reached: listen on the computer instead, or offer to set that up.
-        if (k === 'network' && !local && R0 && R0.available) {
+        if (k === 'network' && !useLocal() && R0 && R0.available) {
           const was = on; on = false;
           localStatus().then(st => {
             if (st === 'available') { local = true; stats.local = true; on = was; errRun = 0; if (on && !paused) setTimeout(begin, 60); }
@@ -150,7 +167,7 @@
         }
       };
       lastStart = Date.now(); stats.starts++;
-      try { r.start(); if (!speaking && !heard) set('listening'); } catch (e) { rec = null; setTimeout(begin, 300); }
+      try { const t = wantTrack ? micTrack() : null; if (t) r.start(t); else r.start(); if (!speaking && !heard) set('listening'); } catch (e) { rec = null; setTimeout(begin, 300); }
     }
     function restart() { const r = rec; rec = null; gen++; drop = ''; if (r) { try { r.onend = null; r.abort(); } catch (e) {} } if (on && !paused) setTimeout(begin, 60); }
 
@@ -210,9 +227,12 @@
         // A tap is what lets a phone speak: open the voice now.
         try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
         try { if (window.EagleTalk) EagleTalk.cloud.unlock(); } catch (e) {}
+        if (useTrack()) openMic().catch(() => {}); // from the tap itself
         on = true; paused = false; idleReset(); begin();
       },
-      stop() { on = false; clearTimeout(quietTimer); clearTimeout(idleTimer); heard = ''; hush(); const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } set('idle'); },
+      stop() { on = false; clearTimeout(quietTimer); clearTimeout(idleTimer); heard = ''; hush(); const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } closeMic(); set('idle'); },
+      // Listen again with the way remembered on this device (after the microphone test).
+      relisten() { errRun = 0; stats.micErr = null; if (on && !paused) restart(); },
       pause() { paused = true; clearTimeout(quietTimer); heard = ''; const r = rec; rec = null; gen++; if (r) { try { r.abort(); } catch (e) {} } if (!speaking) set('idle'); },
       resume() { if (!on) return this.start(); paused = false; idleReset(); begin(); },
       say, hush,

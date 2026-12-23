@@ -1341,6 +1341,8 @@ option{background:#15130f;color:var(--ink)}
 .jbd-card:hover,.jbd-card:focus-visible{border-color:#f0c86e;border-left-color:var(--jl);outline:none;box-shadow:0 0 0 2px rgba(240,200,110,.35)}
 .jbd-acts{display:flex;justify-content:flex-end;margin-top:10px}.jbd-edit{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(240,200,110,.6);background:rgba(20,18,14,.75);color:#f3d98f;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.jbd-edit:hover{background:rgba(240,200,110,.15)}
 .jbd-edbox{margin:12px 0 4px}
+.vt-bar{height:22px;border-radius:11px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 10px}.vt-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fae5a,#e2b85e);transition:width .08s}
+.vt-st{font-size:17px;line-height:1.45}.vt-heard{font-size:20px;font-weight:700;color:#fff6e2;min-height:30px;margin:10px 0}
 .jbg-count{margin:14px 0 6px;font-size:16px;font-weight:700;color:#e8d6ad;letter-spacing:.02em}
 .jbg-dots{display:flex;gap:6px;margin-bottom:12px}.jbg-dots span{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}.jbg-dots span.now{background:var(--c)}.jbg-dots span.done{background:rgba(127,216,150,.7)}
 .jbg-card{border:1.5px solid var(--c);border-left-width:6px;border-radius:14px;padding:16px;background:rgba(20,18,14,.7)}
@@ -8320,6 +8322,60 @@ function vcWhy(k){
   if(k==='mic')return ['The microphone is blocked for Eagle I',ios?'On iPhone: Settings → Safari → Microphone → Allow, then reload the page.':'Click the lock (or the microphone icon) next to myeaglei.com in the address bar, set Microphone to Allow, then reload the page.'];
   return ['The microphone stopped working','Tap the circle to try again. You can also type below.'];
 }
+/* 🎤 Test my microphone: a live sound bar and the words heard. Tries each way of listening
+   (on this computer or Google's service; handing over the page's microphone or not) until one
+   hears words, and remembers that way on this device (public/voice.js useLocal/useTrack). */
+function vcMicTest(){
+  uxOpen(uxHead('🎤 Test my microphone','Tap Start, then talk normally, like “testing one two three”.')+`
+    <div class="vt-bar" aria-hidden="true"><i id="vt-lvl"></i></div>
+    <div class="vt-st" id="vt-st">The bar moves when the microphone picks up sound.</div>
+    <div class="vt-heard" id="vt-heard" aria-live="polite"></div>
+    <div class="vd-mbtns" id="vt-btns"><button class="btn btn-blue" onclick="vcMicRun(this)">Start</button><button class="btn" onclick="vcMicDone()">Close</button></div>`);
+}
+let VT=null;
+function vcMicDone(){if(VT)VT.stop();uxClose();}
+async function vcMicRun(btn){
+  btn.disabled=true;btn.textContent='Listening…';
+  const st=document.getElementById('vt-st'),hd=document.getElementById('vt-heard'),lv=document.getElementById('vt-lvl');
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){st.textContent='This browser can’t listen. Try Chrome.';return;}
+  const meeting=MT.on&&MT.v;if(meeting)MT.v.pause();
+  const log=[];let stream,ctx,stop=false,peak=0,live=0;VT={stop:()=>{stop=true;}};
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
+  catch(e){st.innerHTML='<b>The microphone is blocked or missing.</b> '+uxEsc(vcWhy(e.name==='NotFoundError'?'nomic':'mic')[1]);btn.disabled=false;btn.textContent='Try again';if(meeting)MT.v.resume();return;}
+  ctx=new AudioContext();const an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(2048);
+  const meter=setInterval(()=>{an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;const v=Math.sqrt(q/buf.length);live=Math.max(live,v);peak=Math.max(peak,v);if(lv)lv.style.width=Math.min(100,v*900)+'%';},80);
+  const loc=R.available?await R.available({langs:['en-US'],processLocally:true}).catch(()=>''):'';
+  const ways=[...(loc==='available'?[[1,1],[1,0]]:[]),[0,0],[0,1]];
+  let won=null;
+  for(let i=0;i<ways.length&&!won&&!stop;i++){
+    const [l,t]=ways[i];live=0;
+    st.textContent=ways.length>1?`Listening (way ${i+1} of ${ways.length})… keep talking.`:'Listening… keep talking.';
+    const res=await new Promise(done=>{
+      const r=new R();r.lang='en-US';r.continuous=true;r.interimResults=true;if(l){try{r.processLocally=true;}catch(e){}}
+      let txt='',fin=false;const end=(why)=>{if(fin)return;fin=true;clearTimeout(tm);try{r.abort();}catch(e){}done({txt,why});};
+      r.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript).join(' ').trim();hd.textContent='“'+txt+'”';if(txt.split(/\s+/).length>=2)setTimeout(()=>end('words'),900);};
+      r.onerror=e=>{if(e.error!=='aborted'&&e.error!=='no-speech')end(e.error);};r.onend=()=>end(txt?'words':'ended');
+      const tm=setTimeout(()=>end(txt?'words':'nothing'),9000);
+      const chk=setInterval(()=>{if(stop){clearInterval(chk);end('stopped');}if(fin)clearInterval(chk);},200);
+      try{t?r.start(stream.getAudioTracks()[0]):r.start();}catch(e){end('start '+e.message);}
+    });
+    log.push({way:(l?'local':'cloud')+(t?'+track':''),result:res.why,level:+live.toFixed(3),words:res.txt?res.txt.split(/\s+/).length:0});
+    if(res.txt)won=[l,t,res.txt];
+  }
+  clearInterval(meter);stream.getTracks().forEach(x=>x.stop());ctx.close();VT=null;
+  if(stop)return;
+  if(won){
+    try{localStorage.setItem('eiVoiceLocal',won[0]?'1':'0');localStorage.setItem('eiVoiceTrack',won[1]?'1':'0');}catch(e){}
+    st.innerHTML='<b style="color:#7fd896">✓ It hears you.</b> This way of listening is now used on this device.';
+    document.getElementById('vt-btns').innerHTML='<button class="btn btn-blue" onclick="vcMicDone()">Done</button>';
+    if(meeting){MT.v.relisten();MT.v.resume();MT.muted=false;mtHelp(null);mtState();}
+  }else{
+    st.innerHTML=peak<0.02?'<b>No sound is reaching Chrome.</b> Check which microphone the computer uses (System Settings → Sound → Input) and that it isn’t muted, then try again.'
+      :'<b>Chrome picks up sound but can’t make out words.</b> Try again a little closer to the microphone. You can always type instead.';
+    btn.disabled=false;btn.textContent='Try again';if(meeting)MT.v.resume();
+  }
+  try{crSendErr('Voice check (microphone test): '+(won?'worked':'nothing heard'),JSON.stringify({ways:log,peak:+peak.toFixed(3),won:won&&{local:won[0],track:won[1]}}));}catch(e){}
+}
 // The one-time setup for listening on this computer (public/voice.js installLocal), from a tap.
 async function vcInstall(v,btn,after){
   if(!v||!v.installLocal)return;
@@ -8343,7 +8399,7 @@ function mtHelp(k){
   const el=document.getElementById('mt-help');if(!el)return;
   if(!k){el.hidden=true;return;}
   const [t,b]=vcWhy(k);
-  el.innerHTML=`<b>${uxEsc(t)}</b><div>${uxEsc(b)}</div>${k==='install'?'<button class="btn btn-blue" style="margin-top:10px" onclick="vcInstall(MT.v,this,()=>{mtHelp(null);MT.muted=false;MT.v.start();mtState();})">Set up listening</button>':''}<div class="sm">You can also type in the box at the bottom.</div><button class="btn-xs" style="margin-top:8px" onclick="mtHelp(null)">OK</button>`;el.hidden=false;
+  el.innerHTML=`<b>${uxEsc(t)}</b><div>${uxEsc(b)}</div>${k==='install'?'<button class="btn btn-blue" style="margin-top:10px" onclick="vcInstall(MT.v,this,()=>{mtHelp(null);MT.muted=false;MT.v.start();mtState();})">Set up listening</button>':''}<div class="sm">You can also type in the box at the bottom.</div><div class="vd-mbtns" style="margin-top:8px">${k==='mic'||k==='install'?'':'<button class="btn-xs p" onclick="vcMicTest()">🎤 Test my microphone</button>'}<button class="btn-xs" onclick="mtHelp(null)">OK</button></div>`;el.hidden=false;
 }
 // Listening for a while after it finished talking, and nothing at all came through.
 function mtQuiet(s){
@@ -8353,7 +8409,7 @@ function mtQuiet(s){
     if(!MT.on||MT.over||MT.heardAny||MT.muted||!MT.v||MT.v.state!=='listening')return;
     const el=document.getElementById('mt-help');if(!el)return;
     const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent);
-    el.innerHTML=`<b>I’m not hearing anything yet.</b><div>Check that the microphone is allowed for myeaglei.com (the lock next to the address), and that the right microphone is on.${safari&&/Macintosh/.test(navigator.userAgent)?' On a Mac with Safari, Dictation must be on (System Settings → Keyboard), or use Chrome.':''}</div><div class="sm">You can also type in the box at the bottom.</div><button class="btn-xs" style="margin-top:8px" onclick="mtHelp(null)">OK</button>`;el.hidden=false;
+    el.innerHTML=`<b>I’m not hearing anything yet.</b><div>Check that the microphone is allowed for myeaglei.com (the lock next to the address), and that the right microphone is on.${safari&&/Macintosh/.test(navigator.userAgent)?' On a Mac with Safari, Dictation must be on (System Settings → Keyboard), or use Chrome.':''}</div><div class="sm">You can also type in the box at the bottom.</div><div class="vd-mbtns" style="margin-top:8px"><button class="btn-xs p" onclick="vcMicTest()">🎤 Test my microphone</button><button class="btn-xs" onclick="mtHelp(null)">OK</button></div>`;el.hidden=false;
     vcReport('meeting',MT.v,'nothing heard for 20 seconds');
   },20000);
 }
