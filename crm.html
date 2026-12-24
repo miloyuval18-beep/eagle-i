@@ -2117,6 +2117,26 @@ body:has(.mt.on) #gd{display:none!important}
   .em-card{padding:11px 12px;gap:10px}.em-av{width:36px;height:36px;font-size:13.5px}.em-stats{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.fl-ph,.fl-ph img{transition:none}.fl-ph:hover,.fl-ph:hover img{transform:none}}
 
+/* ---- Do these now, Catch up, team scorecard (Dec 24) ---- */
+.bn{border:1px solid var(--gold,#c9a24a);border-radius:16px;background:var(--bg2);padding:14px 16px 12px;margin:0 0 14px;box-shadow:0 6px 18px -10px rgba(0,0,0,.4)}
+.bn-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.bn-h h2{margin:0;font-family:var(--serif,Georgia),serif;font-size:23px;color:var(--ink)}.bn-h span{font-size:15px;color:var(--ink3)}
+.bn-row{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--bdr)}.bn-row:first-of-type{border-top:0}
+.bn-n{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:linear-gradient(150deg,var(--gold2,#e2c178),var(--gold,#c9a24a));color:#14161c}
+.bn-row.late .bn-n{background:linear-gradient(150deg,#f07a6a,#c0392b);color:#fff}
+.bn-b{flex:1;min-width:0}.bn-t{all:unset;cursor:pointer;font-weight:700;font-size:17px;color:var(--ink);overflow-wrap:anywhere;line-height:1.3}.bn-t:hover{text-decoration:underline}
+.bn-s{font-size:14.5px;color:var(--ink3);margin-top:2px}.bn-row.late .bn-s{color:#e5484d}
+.bn-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bn-a .btn-xs{min-height:40px;font-size:15.5px}
+.bn-f{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--bdr);padding-top:10px;margin-top:4px}.bn-f .btn-xs{min-height:42px;font-size:15.5px}
+.bn-empty{font-size:17px;color:var(--ink2);padding:8px 0}
+.cu{display:flex;flex-direction:column;gap:14px;font-size:17px}.cu-bar{height:8px;border-radius:8px;background:var(--bg4);overflow:hidden}.cu-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--gold,#c9a24a),var(--gold2,#e2c178))}
+.cu-card{border:1px solid var(--bdr);border-left:4px solid var(--gold,#c9a24a);border-radius:14px;padding:14px 16px;background:var(--bg2)}
+.cu-why{font-size:14.5px;color:var(--ink3)}.cu-t{font-size:21px;font-weight:700;color:var(--ink);margin:4px 0 8px;overflow-wrap:anywhere}.cu-d{font-size:15.5px;color:var(--ink2);margin-bottom:10px;overflow-wrap:anywhere}
+.cu-acts{display:flex;flex-direction:column;gap:9px}.cu-acts .btn,.cu-acts .btn-xs{min-height:48px;font-size:17px;justify-content:center;width:100%}
+.cu-give{display:flex;gap:8px}.cu-give select{flex:1;min-height:48px;font-size:16px}.cu-give .btn-xs{width:auto!important}
+.cu-skip{align-self:center}.cu-end{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:40px;padding:20px 0}.cu-end b{font-size:22px}.cu-end span{font-size:16.5px;color:var(--ink3)}
+.sc-wrap{overflow-x:auto}.sc{border-collapse:collapse;width:100%;font-size:15.5px;min-width:560px}.sc th,.sc td{padding:9px 8px;border-bottom:1px solid var(--bdr);text-align:center}.sc tr>th:first-child{text-align:left}
+.sc tr:first-child th{font-size:13.5px;color:var(--ink3);border-bottom:2px solid var(--gold,#c9a24a)}.sc tr>th:first-child{position:sticky;left:0;background:var(--bg1,#14161c);z-index:1;min-width:96px}.sc-bad{color:#e5484d;font-weight:700}.sc-up{color:#2fa36b;margin-left:4px}.sc-dn{color:#e5484d;margin-left:4px}
+
 /* ---- The daily report (Dec 24) ---- */
 .dr-home{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid var(--gold,#c9a24a);background:linear-gradient(120deg,#14161c,#262b36);color:#fff;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
 .dr-home:hover{box-shadow:0 0 0 2px var(--gold,#c9a24a),0 8px 22px -8px rgba(0,0,0,.5)}
@@ -5516,8 +5536,8 @@ async function hmLoad(){
     [crCan('reports')?'reports':'refs','Reports','Weekly reports, referrals, marketing','/crm-art/tip-house.jpg',!crPm()],['ask','Ask Eagle I','Ask anything, or talk','/crm-art/setup-emails.jpg',true]];
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;
   // Top: the dashboard. Middle (in the page): Today, what needs a person. Bottom: what's coming and what happened.
-  box.innerHTML=hmMeet()+'<div id="hm-dr"></div>'+dbHtml(d);
-  drHome();
+  box.innerHTML=hmMeet()+'<div id="hm-now"></div><div id="hm-dr"></div>'+dbHtml(d);
+  bnLoad();drHome();
   dzLoad();
   const rest=document.getElementById('hm-rest');
   if(rest)rest.innerHTML=`<div class="hm-grid" style="margin-top:18px">
@@ -5526,6 +5546,80 @@ async function hmLoad(){
     </div>
 `;
   const ns=document.getElementById('nd-sub');if(ns)ns.textContent=document.getElementById('hm-sub').textContent;
+}
+/* ---------- Do these now, Catch up and the team scorecard (lib/crmBoss.js) ----------
+   Eagle I as the boss's right hand: each person's short list, most important first; one late thing
+   at a time to catch up; and for the owner and admins, who's behind and a way to nudge them. */
+const BN={d:null,cu:[],i:0,done:0};
+function bnRow(x,n){
+  const open=x.dealId?`uxClose();plOpenDeal('${x.dealId}')`:"crView('needs')";
+  const acts=x.type==='task'
+    ?`<button class="btn-xs p" onclick="bnTask('${x.id}','done',this)">✓ Done</button><button class="btn-xs" onclick="bnTask('${x.id}','tomorrow',this)">Tomorrow</button>`
+    :`<button class="btn-xs p" onclick="bnInbox('${x.id}','done',this)">✓ Done</button><button class="btn-xs" onclick="bnInbox('${x.id}','snooze',this)">Later</button>${x.taskId&&BN.d&&BN.d.lead?`<button class="btn-xs" onclick="bnNudge('${x.taskId}',this)">👉 Nudge them</button>`:''}`;
+  return `<div class="bn-row${x.late||/late/i.test(x.why)?' late':''}"><span class="bn-n">${n}</span><div class="bn-b"><button class="bn-t" onclick="${open}">${uxEsc(x.title)}</button>
+    <div class="bn-s">${[x.deal,x.why].filter(Boolean).map(uxEsc).join(' · ')}</div><div class="bn-a">${acts}${x.dealId?`<button class="btn-xs" onclick="${open}">Open</button>`:''}</div></div></div>`;
+}
+async function bnLoad(){
+  const el=document.getElementById('hm-now');if(!el)return;
+  try{BN.d=await plApi('/api/crm/boss/now');}catch(e){el.innerHTML='';return;}
+  const d=BN.d;
+  const foot=[d.more?`<button class="btn-xs" onclick="crView('needs')">${d.more} more waiting</button>`:'',d.catchUp>=3?`<button class="btn-xs p" onclick="cuOpen()">🧹 Catch up (${d.catchUp} late)</button>`:'',d.lead?'<button class="btn-xs" onclick="scOpen()">📊 Team scorecard</button>':''].filter(Boolean).join('');
+  el.innerHTML=`<section class="bn"><div class="bn-h"><h2>Do these now</h2><span>${d.items.length?`${d.total} thing${d.total===1?'':'s'} in all, most important first`:'All clear'}</span></div>
+    ${d.items.length?d.items.map((x,i)=>bnRow(x,i+1)).join(''):'<div class="bn-empty">✓ Nothing needs you right now. Nice work.</div>'}
+    ${foot?`<div class="bn-f">${foot}</div>`:''}</section>`;
+}
+async function bnTask(id,what,btn,after){
+  if(btn)btn.disabled=true;
+  const patch=what==='done'?{done:true}:what==='drop'?null:{dueAt:new Date(Date.now()+(what==='week'?7:1)*86400000).toISOString()};
+  try{
+    if(what==='drop'){const r=await plApi('/api/crm/tasks/'+id,{method:'DELETE'});crUndo('Dropped.',async()=>{if(r.undo)await plApi('/api/crm/trash/'+r.undo+'/restore',{body:{}});bnLoad();});}
+    else{await plApi('/api/crm/tasks/'+id,{method:'PATCH',body:patch});crUndo(what==='done'?'Done. It’s off your list.':'Moved.',async()=>{await plApi('/api/crm/tasks/'+id,{method:'PATCH',body:what==='done'?{done:false}:{dueAt:new Date().toISOString()}});bnLoad();});}
+  }catch(e){showNotif('Could not save it',e.message);if(btn)btn.disabled=false;return;}
+  if(after)after();else bnLoad();
+}
+async function bnInbox(id,action,btn,after){
+  if(btn)btn.disabled=true;
+  try{await plApi('/api/crm/inbox/'+id,{body:{action,days:1}});crUndo(action==='done'?'Done. It’s off your list.':'Hidden until tomorrow.',async()=>{await plApi('/api/crm/inbox/'+id,{body:{action:'reopen'}});bnLoad();});}
+  catch(e){showNotif('Could not save it',e.message);if(btn)btn.disabled=false;return;}
+  if(after)after();else bnLoad();
+}
+async function bnNudge(taskId,btn){
+  if(!confirm('Email them now to ask them to finish it?'))return;
+  btn.disabled=true;
+  try{const r=await plApi('/api/crm/boss/nudge/'+taskId,{body:{}});showNotif('Sent',`${r.to} was asked to finish it.`);btn.textContent='Nudged ✓';}
+  catch(e){showNotif('Could not send it',e.message);btn.disabled=false;}
+}
+// Catch up: one late thing at a time.
+async function cuOpen(){
+  try{BN.cu=(await plApi('/api/crm/boss/catchup')).items;}catch(e){showNotif('Could not load it',e.message);return;}
+  BN.i=0;BN.done=0;cuRender();
+}
+function cuNext(){BN.done++;BN.i++;cuRender();}
+function cuRender(){
+  const all=BN.cu,x=all[BN.i];
+  if(!x){uxOpen(uxHead('Catch up')+`<div class="cu-end">🎉<b>All caught up.</b><span>${BN.done} thing${BN.done===1?'':'s'} handled. Your list is clean.</span><button class="btn btn-blue" onclick="uxClose();bnLoad()">Back to Home</button></div>`,'cu-box');return;}
+  const who=(CR.team||[]).filter(m=>!CR.me||m.id!==CR.me.userId).map(m=>`<option value="${m.id}">${uxEsc(m.name||m.email)}</option>`).join('');
+  const acts=x.type==='task'
+    ?`<button class="btn btn-blue" onclick="bnTask('${x.id}','done',this,cuNext)">✓ It’s done</button>
+      <button class="btn-xs" onclick="bnTask('${x.id}','tomorrow',this,cuNext)">Do it tomorrow</button><button class="btn-xs" onclick="bnTask('${x.id}','week',this,cuNext)">Next week</button>
+      ${who?`<div class="cu-give"><select id="cu-who" aria-label="Give it to"><option value="">Give it to…</option>${who}</select><button class="btn-xs" onclick="cuGive('${x.id}',this)">Give it</button></div>`:''}
+      <button class="btn-xs" onclick="if(confirm('Drop it? It goes to the recycle bin.'))bnTask('${x.id}','drop',this,cuNext)">✕ Drop it, not needed</button>`
+    :`<button class="btn btn-blue" onclick="bnInbox('${x.id}','done',this,cuNext)">✓ Handled</button><button class="btn-xs" onclick="bnInbox('${x.id}','snooze',this,cuNext)">Look again tomorrow</button>`;
+  uxOpen(uxHead('Catch up',`${BN.i+1} of ${all.length}`)+`<div class="cu"><div class="cu-bar"><span style="width:${Math.round(BN.i/all.length*100)}%"></span></div>
+    <div class="cu-card"><div class="cu-why">${uxEsc(x.why||'')}${x.deal?' · '+uxEsc(x.deal):''}</div><div class="cu-t">${uxEsc(x.title)}</div>${x.detail?`<div class="cu-d">${uxEsc(x.detail)}</div>`:''}
+      ${x.dealId?`<button class="btn-xs" onclick="uxClose();plOpenDeal('${x.dealId}')">Open the project</button>`:''}</div>
+    <div class="cu-acts">${acts}</div><button class="btn-xs cu-skip" onclick="BN.i++;cuRender()">Skip for now ›</button></div>`,'cu-box');
+}
+async function cuGive(id,btn){const v=document.getElementById('cu-who').value;if(!v){showNotif('Pick someone','Choose who should do it.');return;}
+  btn.disabled=true;try{await plApi('/api/crm/tasks/'+id,{method:'PATCH',body:{assigneeUserId:v,dueAt:new Date(Date.now()+86400000).toISOString()}});}catch(e){showNotif('Could not give it',e.message);btn.disabled=false;return;}cuNext();}
+// The team scorecard (owner and admins).
+async function scOpen(){
+  let d;try{d=await plApi('/api/crm/boss/scorecard');}catch(e){showNotif('Could not load it',e.message);return;}
+  const C=[['lateNow','Late tasks now',-1],['onTime','Done on time (7 days)',1],['doneLate','Done late',-1],['emailsWaiting','Emails waiting over a day',-1],['bossTold','Times you were told',-1],['notContacted','Clients not contacted on time',-1]];
+  const cell=(r,[k,,g])=>{const v=r[k],l=r.last?r.last[k]:null;const tr=l==null||l===v?'':(v-l)*g>0?'<span class="sc-up">▲</span>':'<span class="sc-dn">▼</span>';return `<td class="${g<0&&v>0?'sc-bad':''}">${v}${tr}</td>`;};
+  uxOpen(uxHead('Team scorecard','The last 7 days. It also comes in your Friday 5pm report.')+`<div class="sc-wrap"><table class="sc"><tr><th>Person</th>${C.map(c=>`<th>${c[1]}</th>`).join('')}</tr>
+    ${d.people.map(r=>`<tr><th>${uxEsc(r.name)}</th>${C.map(c=>cell(r,c)).join('')}</tr>`).join('')||'<tr><td colspan="7">No one else on the team yet.</td></tr>'}</table></div>
+    <p class="sm">▲ better than last week, ▼ worse. Red: needs attention.</p>`,'sc-box');
 }
 /* ---------- the daily report (lib/crmDayReports.js): the 5pm email, as a page, with "Is this right?" ----------
    The email is short and its button opens this (#daily/<id>). New details the AI found in emails
@@ -7944,8 +8038,10 @@ async function tdAdd(dealId){
   const ti=document.getElementById(dealId?'pld-task':'td-new'),du=document.getElementById(dealId?'pld-task-due':'td-due'),as=document.getElementById('pld-task-who');
   if(!ti.value.trim())return;
   try{
-    await plApi('/api/crm/tasks',{body:{title:ti.value,dueAt:du.value?new Date(du.value+'T17:00').toISOString():null,dealId:dealId||null,assigneeUserId:dealId?(as&&as.value||null):(CR.me&&CR.me.userId)}});
+    const r=await plApi('/api/crm/tasks',{body:{title:ti.value,dueAt:du.value?new Date(du.value+'T17:00').toISOString():null,dealId:dealId||null,assigneeUserId:dealId?(as&&as.value||null):(CR.me&&CR.me.userId)}});
     ti.value='';du.value='';
+    // Every task has a person and a date: one left out was filled in, so say what.
+    if(r.task&&r.task.filled){const w=(CR.team||[]).find(m=>m.id===r.task.assignee_user_id);showNotif('Task added',`Every task needs a date and a person, so Eagle I set it for ${new Date(r.task.due_at).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${w?' for '+(w.name||w.email):''}. You can change it.`);}
     if(dealId)plOpenDeal(dealId);else plLoadNeeds();
   }catch(e){showNotif('Could not add the task',e.message);}
 }

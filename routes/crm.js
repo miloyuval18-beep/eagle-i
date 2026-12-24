@@ -581,7 +581,9 @@ router.get('/api/crm/today', requireAuth, async (req, res) => {
 router.post('/api/crm/tasks', requireAuth, async (req, res) => {
   const b = req.body || {};
   try {
-    const t = await tasks.createTask({ tenantId: req.tenantId, dealId: b.dealId || null, title: b.title, dueAt: b.dueAt || null, assigneeUserId: b.assigneeUserId || null, createdBy: req.userId });
+    let t = await tasks.createTask({ tenantId: req.tenantId, dealId: b.dealId || null, title: b.title, dueAt: b.dueAt || null, assigneeUserId: b.assigneeUserId || null, createdBy: req.userId });
+    // Every task has a person and a date (lib/crmBoss.js): one left out is filled in now, and said.
+    if (t && (!t.due_at || !t.assignee_user_id)) { await require('../lib/crmBoss').fillTasks(req.tenantId); t = { ...(await query('SELECT * FROM crm_tasks WHERE id = $1', [t.id])).rows[0], filled: true }; }
     res.json({ ok: true, task: t });
   } catch (err) { fail(res, err, 'Failed to add the task'); }
 });

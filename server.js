@@ -60,6 +60,7 @@ const crmAssistRoutes = require('./routes/crmAssist');
 const crmDrawsPulseRoutes = require('./routes/crmDrawsPulse');
 const crmDailyRoutes = require('./routes/crmDaily');
 const crmEmailTrackingRoutes = require('./routes/crmEmailTracking'); // phase 1: email tracking
+const crmBossRoutes = require('./routes/crmBoss'); // Eagle I as the boss's right hand
 const crmJobUpdateRoutes = require('./routes/crmJobUpdates'); // phase 2: the daily 3pm job update, the PMs' Gantt charts
 const crmApprovalRoutes = require('./routes/crmApprovals'); // nothing automatic goes out until the PM approves it
 const crmChangeOrderRoutes = require('./routes/crmChangeOrders'); // phase 4: change orders by talking, quotes, signing, invoicing
@@ -253,6 +254,7 @@ app.use(crmAssistRoutes);
 app.use(crmDrawsPulseRoutes);
 app.use(crmDailyRoutes);
 app.use(crmEmailTrackingRoutes);
+app.use(crmBossRoutes);
 app.use(crmJobUpdateRoutes);
 app.use(crmApprovalRoutes);
 app.use(crmChangeOrderRoutes);
