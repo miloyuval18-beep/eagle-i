@@ -1981,6 +1981,95 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
   .mt-bar{padding:10px 12px}.mt-orb{width:50px;height:50px}.mt-live{font-size:17px}
   .mt-deal .n{font-size:26px}
 }
+/* ---- Meeting: Levi black-and-gold, high-tech look (Moran's website pictures) ---- */
+.mt{background:linear-gradient(180deg,rgba(8,8,10,.55),rgba(8,8,10,.93) 34%,#08080a 70%),url('/dash/hero.jpg') center top/cover no-repeat,#08080a;overflow:hidden}
+.mt::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(226,184,94,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(226,184,94,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 100%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 100%,#000 10%,transparent 70%)}
+.mt::after{content:'';position:absolute;left:0;right:0;top:-30%;height:30%;pointer-events:none;z-index:0;background:linear-gradient(180deg,transparent,rgba(246,220,152,.05),transparent);animation:mtScan 9s linear infinite}
+@keyframes mtScan{to{top:110%}}
+.mt>*{position:relative;z-index:1}
+.mt-top{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2));border-bottom:0;box-shadow:0 1px 0 rgba(226,184,94,.0);padding:14px 20px}
+.mt-top::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#e2b85e 30%,#fff1c4 50%,#e2b85e 70%,transparent);box-shadow:0 0 12px rgba(246,220,152,.6)}
+.mt-lion{flex:none;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(226,184,94,.55))}
+.mt-t{padding-left:12px;border-left:1px solid rgba(226,184,94,.45)}
+.mt-t b{background:linear-gradient(180deg,#fff6e2,#f6dc98 55%,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:30px;letter-spacing:.01em}
+.mt-t span{display:flex;align-items:center;gap:10px;white-space:nowrap;font:600 13px/1.4 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#d9c18a}
+.mt-t span::before{content:'LIVE';font:700 11px/1 Montserrat,sans-serif;letter-spacing:.14em;color:#1a1206;background:#f2c24e;border-radius:5px;padding:4px 6px 3px 16px;background-image:radial-gradient(circle at 7px 50%,#b3261e 3px,transparent 4px);animation:mtLive 1.6s ease-in-out infinite}
+.mt.practice .mt-t span::before{content:'PRACTICE'}
+@keyframes mtLive{50%{box-shadow:0 0 12px rgba(242,194,78,.8)}}
+.mt-top button{background:rgba(10,10,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:rgba(226,184,94,.6);box-shadow:inset 0 0 12px rgba(226,184,94,.08)}
+.mt-top button:hover{box-shadow:0 0 14px rgba(226,184,94,.45),inset 0 0 12px rgba(226,184,94,.15)}
+.mt-top .mt-end{box-shadow:0 0 18px rgba(242,194,78,.45)}
+.mt-agenda{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid rgba(226,184,94,.22)}
+.mt-agenda ol{counter-reset:ag}
+.mt-agenda li button{counter-increment:ag;background:rgba(12,12,14,.7);border-color:rgba(226,184,94,.45)}
+.mt-agenda li button::before{content:counter(ag);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 13px/1 Montserrat,sans-serif;color:#1a1206;background:linear-gradient(180deg,#ffe08a,#d99c22)}
+.mt-agenda li.now button{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);box-shadow:0 0 18px rgba(242,194,78,.55)}
+.mt-agenda li.now button::before{background:#1a1206;color:#ffe08a}
+.mt-agenda li.done button::before{content:'✓'}.mt-agenda li button>span{display:none}.mt-agenda li.skipped button::before{content:'–'}
+.mt-h{display:flex;align-items:center;gap:10px}.mt-h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(226,184,94,.6),transparent)}
+.mt-col+.mt-col{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-left:1px solid rgba(226,184,94,.25)}
+.mt-deal{position:relative;border:1px solid rgba(226,184,94,.7);background:linear-gradient(180deg,rgba(20,18,14,.82),rgba(10,10,12,.9));box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 26px rgba(226,184,94,.22),inset 0 1px 0 rgba(255,241,196,.15)}
+.mt-deal::before,.mt-deal::after{content:'';position:absolute;width:18px;height:18px;border:2px solid #f6dc98;pointer-events:none;filter:drop-shadow(0 0 4px rgba(246,220,152,.8))}
+.mt-deal::before{top:-4px;left:-4px;border-right:0;border-bottom:0;border-top-left-radius:6px}
+.mt-deal::after{bottom:-4px;right:-4px;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.mt-deal .n{background:linear-gradient(180deg,#fff6e2,#f6dc98);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mt-deal .k div{background:rgba(226,184,94,.06);border:1px solid rgba(226,184,94,.22)}
+.mt-deal .k b{font-variant-numeric:tabular-nums}
+.mt-step{background:linear-gradient(90deg,rgba(226,184,94,.09),rgba(20,18,14,.75) 30%);border:1px solid rgba(226,184,94,.25);border-left:3px solid #e2b85e;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mt-step.run{border-left-color:#fff1c4;box-shadow:0 0 16px rgba(226,184,94,.2)}
+.mt-step.ok{border-left-color:#3fbf6f}.mt-step.bad{border-left-color:#e05252}
+.mt-msg.a{border-left:2px solid rgba(226,184,94,.6);padding-left:12px}.mt-msg.u{padding-left:14px;color:#e9dcbc}
+.mt-bar{flex-direction:row;justify-content:center;gap:26px;padding:22px 28px 14px;background:radial-gradient(420px 150px at 50% 100%,rgba(226,184,94,.16),transparent 70%),linear-gradient(180deg,transparent,rgba(0,0,0,.6));border-top:0}
+.mt-bar::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(226,184,94,.7),transparent)}
+.mt-orb{position:relative;width:84px;height:84px;border-radius:50%;padding:0;cursor:pointer;border:2px solid #f2c24e;background:radial-gradient(circle at 50% 40%,#2a2214,#0b0a08 70%);box-shadow:0 0 22px rgba(242,194,78,.55),inset 0 0 22px rgba(242,194,78,.35);display:grid;place-items:center;animation:none;filter:none}
+.mt-orb .mic{width:34px;height:34px;color:#ffe08a;filter:drop-shadow(0 0 6px rgba(255,224,138,.9))}
+.mt-orb .r1,.mt-orb .r2{position:absolute;border-radius:50%;pointer-events:none}
+.mt-orb .r1{inset:-12px;border:2px dashed rgba(242,194,78,.55);animation:mtSpin 14s linear infinite}
+.mt-orb .r2{inset:-24px;border:1px solid transparent;border-top-color:rgba(255,241,196,.85);border-bottom-color:rgba(226,184,94,.5);animation:mtSpin 3.2s linear infinite reverse}
+.mt-orb.listening,.mt-orb.hearing{animation:mtRing 1.8s ease-out infinite}
+.mt-orb.hearing{border-color:#fff1c4;box-shadow:0 0 34px rgba(255,241,196,.8),inset 0 0 26px rgba(242,194,78,.5)}
+.mt-orb.hearing .r2{animation-duration:1.1s}
+.mt-orb.speaking{animation:mtPulse .7s ease-in-out infinite alternate;background:radial-gradient(circle at 50% 40%,#f6dc98,#d99c22 55%,#6b4a12)}
+.mt-orb.speaking .mic{color:#1a1206;filter:none}
+.mt-orb.thinking{animation:none;background:radial-gradient(circle at 50% 40%,#2a2214,#0b0a08 70%)}
+.mt-orb.thinking .r1{border-style:solid;border-color:transparent;border-top-color:#ffe08a;border-left-color:#ffe08a;animation-duration:.9s}
+.mt-orb.paused{filter:saturate(.7) brightness(.8);box-shadow:0 0 12px rgba(242,194,78,.3),inset 0 0 14px rgba(242,194,78,.2)}.mt-orb.paused .r1,.mt-orb.paused .r2{animation-play-state:paused}
+.mt-wave{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;height:40px;margin:0 4px}
+.mt-wave i{display:block;width:4px;height:6px;border-radius:3px;background:linear-gradient(180deg,#fff1c4,#e2b85e);box-shadow:0 0 6px rgba(242,194,78,.7);opacity:.45;transition:height .2s}
+.mt[data-st=hearing] .mt-wave i,.mt[data-st=speaking] .mt-wave i{opacity:1;animation:mtBar .9s ease-in-out infinite alternate}
+.mt[data-st=listening] .mt-wave i{opacity:.75;animation:mtBar 2.6s ease-in-out infinite alternate;--h:10px}
+.mt[data-st=thinking] .mt-wave i{opacity:.9;animation:mtDot 1.2s ease-in-out infinite}
+.mt-wave i:nth-child(3n){animation-delay:-.3s}.mt-wave i:nth-child(3n+1){animation-delay:-.55s}.mt-wave i:nth-child(4n){animation-delay:-.15s}.mt-wave i:nth-child(5n){animation-delay:-.7s}
+@keyframes mtBar{0%{height:5px}100%{height:var(--h,30px)}}
+@keyframes mtDot{0%,100%{height:5px}50%{height:14px}}
+.mt-say{flex:1;min-width:0;max-width:640px;text-align:left}
+.mt-st{font:700 13px/1.6 Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f2c24e}
+.mt-live{font-family:var(--serif);font-size:24px;font-weight:600;color:#fff6e2;-webkit-line-clamp:2}
+.mt-chips{justify-content:center;background:transparent}
+.mt-chips button{background:rgba(10,10,12,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(226,184,94,.6);box-shadow:inset 0 0 10px rgba(226,184,94,.08)}
+.mt-chips button:hover,.mt-chips button:focus-visible{box-shadow:0 0 14px rgba(226,184,94,.45);background:rgba(30,26,18,.85)}
+.mt-chips .yes{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);box-shadow:0 0 16px rgba(242,194,78,.5)}
+.mt-type{background:transparent;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box}
+.mt-type input{background:rgba(10,10,12,.75);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(226,184,94,.55)}
+.mt-type input:focus{outline:none;border-color:#f6dc98;box-shadow:0 0 14px rgba(226,184,94,.4)}
+.mt-type button{background:linear-gradient(180deg,#ffe08a,#f2c24e 45%,#d99c22);box-shadow:0 0 14px rgba(242,194,78,.4)}
+.mt-tip{background:transparent;text-align:center}
+.mt-help{background:rgba(40,30,12,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(226,184,94,.25)}
+.mt-notes h2{background:linear-gradient(180deg,#fff6e2,#f6dc98 55%,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:820px){
+  .mt-lion{width:32px;height:32px}.mt-t{padding-left:8px}.mt-t b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt-t span{font-size:11px;letter-spacing:.08em;gap:6px}
+  .mt-top{flex-wrap:wrap;row-gap:8px;padding:10px 12px}.mt-t{flex:1 1 calc(100% - 44px)}.mt-top button{flex:1;min-height:44px;font-size:15.5px}
+  .mt-st{font-size:12px;letter-spacing:.08em}
+  .mt-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.mt-chips::-webkit-scrollbar{display:none}.mt-chips button{flex:none}
+  .mt-tabs button{background:rgba(10,10,12,.6)}.mt-tabs button.on{background:linear-gradient(180deg,#ffe08a,#d99c22);color:#1a1206;border-color:transparent}
+  .mt-bar{gap:16px;padding:18px 16px 8px}.mt-orb{width:62px;height:62px}.mt-orb .mic{width:24px;height:24px}.mt-orb .r1{inset:-7px}.mt-orb .r2{inset:-13px}
+  .mt-wave{display:none}.mt-live{font-size:19px}
+}
+body:has(.mt.on) #gd{display:none!important}
+@media (min-width:821px){#mt-work{position:relative}}
+#mt-work::before{content:'';position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-45%);pointer-events:none;border-radius:50%;opacity:.09;background:url('/home/lion.png') center/150px no-repeat,radial-gradient(circle,transparent 58%,rgba(242,194,78,.9) 59%,transparent 60%),radial-gradient(circle,transparent 69%,rgba(242,194,78,.6) 69.5%,transparent 70.5%)}
+#mt-work>*{position:relative}
+@media (prefers-reduced-motion:reduce){.mt::after,.mt-orb .r1,.mt-orb .r2,.mt-wave i,.mt-t span::before{animation:none!important}}
 /* ---- Small fixes from the Dec 22 site check ---- */
 .fx-tbl td:nth-child(2){width:205px;min-width:205px;max-width:205px}.fx-tbl .fx-proj{max-width:100%;min-width:0}.fx-tbl .fx-proj>span:last-child{min-width:0;flex:1}.fx-tbl td:nth-child(2) *{white-space:normal}
 .dx-pill:not(.ok):not(.bad) .dx-dot{background:rgba(255,231,174,.18);color:#ffe7ae}
@@ -8442,14 +8531,14 @@ function mtTyped(e){e.preventDefault();const i=document.getElementById('mt-in');
 function mtBuild(){
   if(document.getElementById('mt'))return;
   const d=document.createElement('div');d.id='mt';d.className='mt';d.setAttribute('role','dialog');d.setAttribute('aria-label','Meeting with Eagle I');
-  d.innerHTML=`<div class="mt-top"><div class="mt-t"><b id="mt-title">Meeting with Eagle I</b><span id="mt-clock">Just started</span></div><button id="mt-mute" onclick="mtMute()">🎙 Mute</button><button class="mt-end" onclick="mtEnd()">End meeting</button></div>
+  d.innerHTML=`<div class="mt-top"><img class="mt-lion" src="/home/lion.png" alt=""><div class="mt-t"><b id="mt-title">Meeting with Eagle I</b><span id="mt-clock">Just started</span></div><button id="mt-mute" onclick="mtMute()">🎙 Mute</button><button class="mt-end" onclick="mtEnd()">End meeting</button></div>
     <div class="mt-prac mt-strip">🎓 Practice meeting: works exactly like a real one, but nothing is saved or sent</div>
     <div class="mt-agenda" id="mt-agenda" hidden></div>
     <div class="mt-tabs"><button class="on" data-c="work" onclick="mtTab('work')">On screen</button><button data-c="talk" onclick="mtTab('talk')">Conversation</button></div>
     <div class="mt-main" id="mt-main"><section class="mt-col on" id="mt-work"><div class="mt-h">On screen</div><div id="mt-deal"></div><div id="mt-feed"></div></section>
     <section class="mt-col" id="mt-talk"><div class="mt-h">Conversation</div><div id="mt-log"></div></section></div>
     <div class="mt-help" id="mt-help" hidden></div>
-    <div class="mt-bar"><button class="mt-orb" id="mt-orb" onclick="mtTap()" aria-label="Talk"></button><div class="mt-say"><div class="mt-st" id="mt-st">Starting…</div><div class="mt-live" id="mt-live" aria-live="polite"></div></div></div>
+    <div class="mt-bar"><button class="mt-orb" id="mt-orb" onclick="mtTap()" aria-label="Talk"><span class="r1"></span><span class="r2"></span><svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button><div class="mt-wave" aria-hidden="true">${'<i></i>'.repeat(28)}</div><div class="mt-say"><div class="mt-st" id="mt-st">Starting…</div><div class="mt-live" id="mt-live" aria-live="polite"></div></div></div>
     <div class="mt-chips" id="mt-chips"></div>
     <form class="mt-type" onsubmit="mtTyped(event)"><input id="mt-in" type="text" autocomplete="off" placeholder="Or type here…" aria-label="Type to Eagle I"><button type="submit">Send</button></form>
     <div class="mt-tip" id="mt-tip" hidden></div>`;
@@ -8489,7 +8578,7 @@ async function mtStart(practice){
   mtSend('(The meeting just started.)',true);
 }
 function mtClock(){const el=document.getElementById('mt-clock');if(!el||!MT.on)return;const n=Math.round((Date.now()-MT.t0)/60000);el.textContent=n<1?'Just started':n+' min';}
-function mtSet(cls,text){const o=document.getElementById('mt-orb'),s=document.getElementById('mt-st');if(o)o.className='mt-orb '+cls;if(s)s.textContent=text;}
+function mtSet(cls,text){const o=document.getElementById('mt-orb'),s=document.getElementById('mt-st'),m=document.getElementById('mt');if(o)o.className='mt-orb '+cls;if(m)m.dataset.st=cls;if(s)s.textContent=text;}
 // The agenda they gave at the top: where we are, what's done; tap one to go to it.
 function mtAgenda(items){
   const el=document.getElementById('mt-agenda');if(!el)return;
