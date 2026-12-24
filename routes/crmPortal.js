@@ -153,9 +153,10 @@ router.post('/api/crm/deals/:id/portal/email', requireAuth, async (req, res) => 
   } catch (err) { fail(res, err, 'Failed to send the link'); }
 });
 
+// Anyone on the team can (a project's information is everyone's to keep up); it must be this company's project.
 router.post('/api/crm/deals/:id/portal/reset', requireAuth, async (req, res) => {
-  if (!team.can(req.crmUser, 'settings')) return res.status(403).json({ error: { message: team.denyText('settings') } });
-  try { res.json({ ok: true, url: `${baseUrlOf(req)}/p/${await portal.resetPortalToken(req.tenantId, req.params.id)}` }); } catch (err) { fail(res, err, 'Failed to make a new link'); }
+  try {
+    if (!(await dealInTenant(req, res))) return; res.json({ ok: true, url: `${baseUrlOf(req)}/p/${await portal.resetPortalToken(req.tenantId, req.params.id)}` }); } catch (err) { fail(res, err, 'Failed to make a new link'); }
 });
 
 router.post('/api/crm/deals/:id/updates', requireAuth, async (req, res) => {

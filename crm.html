@@ -5832,7 +5832,7 @@ async function plOpenDeal(id){
       ${plField('pld-address','Property address',x.property_address,{full:true})}
       <div class="full"><label for="pld-lang">Reads</label><select id="pld-lang"><option value="en">English</option><option value="es"${x.contact_language==='es'?' selected':''}>Español: automatic emails and their pages in Spanish</option></select></div>
       <div class="full"><label for="pld-visit">Site visit</label><input id="pld-visit" type="datetime-local" class="cred-input" value="${x.site_visit_at?plLocalInput(x.site_visit_at):''}"></div>
-      <div class="${CR.team.length>1?'':'full'} pm-hide"><label for="pld-source">Where it came from</label><select id="pld-source">${plSourceOptions(x.source)}</select></div>
+      <div class="${CR.team.length>1?'':'full'}"><label for="pld-source">Where it came from</label><select id="pld-source">${plSourceOptions(x.source)}</select></div>
       ${CR.team.length>1?`<div><label for="pld-owner">Who's handling it</label><select id="pld-owner">${crOwnerOptions(x.owner_user_id)}</select></div><div><label for="pld-pm">Project manager</label><select id="pld-pm">${crPmOptions(x.pm_user_id)}</select></div>`:''}
       ${CR.subs.length?`<div class="full"><label for="pld-sub">Company</label><select id="pld-sub">${sbOptions(x.subsidiary_id)}</select></div>`:''}
     </div>
@@ -5841,7 +5841,7 @@ async function plOpenDeal(id){
       ${x.contact_phone?`<a class="btn-xs" href="tel:${uxEsc(x.contact_phone)}">📞 Call</a>`:''}${x.contact_email?`<a class="btn-xs" href="mailto:${uxEsc(x.contact_email)}">✉️ Email</a>`:''}
       ${crCan('delete')?`<button class="btn-xs" style="color:var(--red);margin-left:auto" onclick="plDeleteDeal('${x.id}')">Delete</button>`:''}</div>
     <div class="sm" id="pld-msg"></div>${sold?'</details>':''}
-    ${['signed','production','complete'].includes(x.stage)?'':`<div class="pm-hide"><div class="pl-h">✨ Coach</div>
+    ${['signed','production','complete'].includes(x.stage)?'':`<div><div class="pl-h">✨ Coach</div>
     <div id="pld-coach"><div class="sm">Loading…</div></div>
     <div class="pl-h">Fit &amp; visit prep</div>
     <div id="pld-fit"><div class="sm">Loading…</div></div></div>`}
@@ -5872,8 +5872,8 @@ async function plOpenDeal(id){
     <div id="pld-pq"></div>
     <div id="pld-pulse"></div>
     <div id="pld-bids"></div>
-    <div class="pl-h pm-hide">Referrals${['signed','production','complete'].includes(x.stage)?' &amp; home file':''}</div>
-    <div id="pld-life" class="pm-hide" data-stage="${x.stage}"><div class="sm">Loading…</div></div>
+    <div class="pl-h">Referrals${['signed','production','complete'].includes(x.stage)?' &amp; home file':''}</div>
+    <div id="pld-life" data-stage="${x.stage}"><div class="sm">Loading…</div></div>
     <div class="pl-h">Tasks</div>
     <div class="pl-list">${(d.tasks||[]).filter(t=>!t.done_at).map(t=>tdRow(t,false)).join('')||'<div class="sm">No open tasks.</div>'}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="pld-task" class="cred-input" placeholder="Add a task…" style="flex:1;min-width:150px" onkeydown="if(event.key==='Enter')tdAdd('${x.id}')"><input id="pld-task-due" type="date" class="cred-input" style="width:auto" aria-label="Due date">${CR.team.length>1?`<select id="pld-task-who" aria-label="Who">${crOwnerOptions(x.owner_user_id||(CR.me&&CR.me.userId)).replace('Unassigned','Anyone')}</select>`:''}<button class="btn-xs p" onclick="tdAdd('${x.id}')">Add</button></div>
@@ -5881,7 +5881,7 @@ async function plOpenDeal(id){
     <div style="position:relative"><textarea id="pld-note" class="cred-input" rows="3" placeholder="What happened, what's next… or tap 🎤 and talk"></textarea></div>
     <label class="pl-switch" style="margin-top:6px;font-size:16px"><input type="checkbox" id="pld-pick" checked><span>Let Eagle I pick out the job value, next step and visit time</span></label>
     <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="plAddNote('${x.id}',this)">Save note</button>${window.SpeechRecognition||window.webkitSpeechRecognition?`<button class="btn-xs" id="pld-mic" onclick="vnToggle()">🎤 Talk</button>`:''}</div>
-    <div class="pm-hide"><div class="pl-h">Coming up automatically</div>
+    <div><div class="pl-h">Coming up automatically</div>
     ${upcoming.length?'<ul class="pl-tl">'+upcoming.map(a=>`<li class="eagle_i">✉️ ${uxEsc(a.playbook_name)}, email ${a.step}<div class="pl-tl-meta">${new Date(a.due_at)>new Date()?'Going out '+crWhen(a.due_at):'Going out at the next chance (weekdays 9 to 5 Central)'}${a.cancel_reason==='one_a_day'?' · held a day so they don’t get two at once':''}</div></li>`).join('')+'</ul>':`<div class="sm">Nothing scheduled.${x.contact_email?'':' This contact has no email address, so no automatic emails can go out.'}</div>`}
     ${(()=>{const why={replied:'they replied',stage_changed:'the project moved to another status',opted_out:'they asked not to get emails',no_email:'there’s no email address for them',switched_off:'that automatic email was switched off',not_approved:'its wording wasn’t approved yet',no_address:'your business address is missing (Account → Company details)',rescheduled:'the visit was rescheduled',too_late:'it was too late to send',skipped:'someone chose to skip it',invoice_changed:'the invoice changed or was paid',estimate_changed:'the estimate changed or was signed',no_review_link:'no review link is set up yet',deal_closed:'the project was closed',item_removed:'the item was removed',warranty_changed:'the warranty date changed',deal_deleted:'the project was deleted'};
       const not=d.automations.filter(a=>a.status==='cancelled'&&a.cancel_reason&&a.cancel_reason!=='rescheduled_auto'&&Date.now()-new Date(a.due_at)<30*86400000).slice(-6);
@@ -7661,7 +7661,7 @@ async function ptLoad(dealId){
       <label for="pt-body" style="font-size:15px;font-weight:700;display:block;margin-top:10px">Post an update</label>
       ${d.draft?'<div class="sm" style="margin-top:2px">✨ Eagle I drafted this week’s update from the shared logs, the schedule and the photos. Read it over, then post.</div>':''}
       <textarea id="pt-body" class="cred-input" rows="${d.draft?6:3}" placeholder="e.g. Cabinets arrive Thursday; tile goes in next week.">${uxEsc(d.draft||'')}</textarea>
-      <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="ptPost('${dealId}',this)">Post</button><button class="btn-xs" onclick="ptDraft('${dealId}',this)">✨ Draft this week’s update</button><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="pt-email" checked> Also email it to them</label>${crCan('settings')?`<button class="btn-xs" onclick="ptReset('${dealId}')" style="margin-left:auto">New link</button>`:''}</div>
+      <div class="vd-mbtns" style="margin-top:6px"><button class="btn-xs p" onclick="ptPost('${dealId}',this)">Post</button><button class="btn-xs" onclick="ptDraft('${dealId}',this)">✨ Draft this week’s update</button><label class="pl-switch" style="font-size:16px"><input type="checkbox" id="pt-email" checked> Also email it to them</label>${!(CR.me&&CR.me.viewOnly)?`<button class="btn-xs" onclick="ptReset('${dealId}')" style="margin-left:auto">New link</button>`:''}</div>
       <div class="sm" id="pt-msg"></div>
       <div id="pt-invite"></div>
       ${d.updates.length?'<ul class="pl-tl" style="margin-top:8px">'+d.updates.map(u=>`<li>${uxEsc(u.body)}<div class="pl-tl-meta">${uxEsc(u.author||'')} · ${new Date(u.created_at).toLocaleString()}${u.emailed_at?' · emailed':''}</div></li>`).join('')+'</ul>':''}`;
