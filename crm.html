@@ -2070,6 +2070,53 @@ body:has(.mt.on) #gd{display:none!important}
 #mt-work::before{content:'';position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-45%);pointer-events:none;border-radius:50%;opacity:.09;background:url('/home/lion.png') center/150px no-repeat,radial-gradient(circle,transparent 58%,rgba(242,194,78,.9) 59%,transparent 60%),radial-gradient(circle,transparent 69%,rgba(242,194,78,.6) 69.5%,transparent 70.5%)}
 #mt-work>*{position:relative}
 @media (prefers-reduced-motion:reduce){.mt::after,.mt-orb .r1,.mt-orb .r2,.mt-wave i,.mt-t span::before{animation:none!important}}
+/* ---- Files and emails: picture tiles, coloured file badges, email cards (Dec 24) ---- */
+.fl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:4px 0 6px}
+.fl-ph{position:relative;border-radius:14px;overflow:hidden;background:var(--char2,#1f232c);box-shadow:0 2px 8px rgba(16,24,40,.12);transition:transform .15s,box-shadow .15s}
+.fl-ph:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,24,40,.2),0 0 0 2px var(--gold,#c9a24a)}
+.fl-ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transition:transform .3s}.fl-ph:hover img{transform:scale(1.04)}
+.fl-ph::after{content:'';position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(transparent,rgba(10,12,16,.72));pointer-events:none}
+.fl-ph-tag{position:absolute;left:6px;bottom:6px;z-index:2;font:600 13px/1.2 inherit;color:#fff;background:rgba(20,22,28,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 9px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.fl-ph-tag.on{background:rgba(201,162,74,.9);border-color:var(--gold2,#e2c178);color:#14161c}
+.fl-ph-from{position:absolute;left:6px;top:6px;z-index:2;font:600 12.5px/1.2 inherit;background:#fff;color:var(--ink);border-radius:999px;padding:3px 8px}
+.fl-ph-more{position:absolute;right:6px;top:6px;z-index:3}.fl-ph-more>.fl-more>summary{background:rgba(255,255,255,.92);border-radius:999px;min-width:34px;text-align:center}
+.fl-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin-top:10px}
+.fl-doc{display:flex;flex-direction:column;gap:10px;border:1px solid var(--bdr);border-radius:14px;background:var(--bg2);padding:12px 12px 10px;box-shadow:0 1px 3px rgba(16,24,40,.06);transition:border-color .15s,box-shadow .15s}
+.fl-doc:hover{border-color:var(--gold,#c9a24a);box-shadow:0 6px 16px rgba(16,24,40,.1)}
+.fl-doc-main{display:flex;gap:12px;align-items:center;min-width:0;color:inherit;text-decoration:none}
+.fl-doc-txt{display:flex;flex-direction:column;min-width:0}
+.fl-doc-n{font-weight:700;font-size:16.5px;color:var(--ink);overflow-wrap:anywhere;line-height:1.3}.fl-doc-main:hover .fl-doc-n{text-decoration:underline}
+.fl-doc-m{font-size:14px;color:var(--ink3);margin-top:2px}
+.fl-doc-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--bdr);padding-top:9px}
+.fl-doc-acts{display:flex;gap:6px;align-items:center;margin-left:auto}
+.fl-doc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.fl-ty{flex:none;width:48px;height:56px;border-radius:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font:800 12px/1 inherit;letter-spacing:.04em;color:#fff;position:relative;background:#5b6577;clip-path:polygon(0 0,72% 0,100% 22%,100% 100%,0 100%)}
+.fl-ty::before{content:'';position:absolute;right:0;top:0;width:28%;height:22%;background:rgba(255,255,255,.35);border-bottom-left-radius:5px}
+.fl-ty-pdf{background:linear-gradient(160deg,#e0524a,#b3261e)}.fl-ty-doc{background:linear-gradient(160deg,#3d7be0,#1d4f91)}.fl-ty-gdoc{background:linear-gradient(160deg,#5a95f5,#2a62c9)}
+.fl-ty-xls{background:linear-gradient(160deg,#2fa36b,#187a4b)}.fl-ty-ppt{background:linear-gradient(160deg,#ee8a3c,#c85a14)}.fl-ty-cad{background:linear-gradient(160deg,#e2c178,#a8822f);color:#14161c}
+.fl-ty-vid{background:linear-gradient(160deg,#8a5be0,#5a2fb0)}.fl-ty-img{background:linear-gradient(160deg,#2bb3b0,#167a78)}.fl-ty-oth{background:linear-gradient(160deg,#6b7486,#3f4a5c)}
+.em-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.em-st{border:1px solid var(--bdr);border-radius:12px;background:var(--bg2);padding:10px 12px;border-top:3px solid var(--gold,#c9a24a)}
+.em-st b{display:block;font-size:19px;color:var(--ink);line-height:1.2}.em-st span{font-size:14px;color:var(--ink3)}
+.em-st.warn{border-top-color:#d9822b;background:rgba(217,130,43,.12)}.em-st.warn b{color:#d9822b}
+.em-list{display:flex;flex-direction:column;gap:10px}
+.em-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--bdr);border-left:4px solid #3d6fb0;border-radius:14px;background:var(--bg2);padding:12px 14px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.em-card.out{border-left-color:var(--gold,#c9a24a)}
+.em-av{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px/1 inherit;letter-spacing:.02em;color:#fff;background:linear-gradient(150deg,#4a7cc0,#1d4f91)}
+.em-card.out .em-av{background:linear-gradient(150deg,#2b303b,#14161c);color:var(--gold2,#e2c178);box-shadow:inset 0 0 0 2px var(--gold,#c9a24a)}
+.em-body{flex:1;min-width:0}
+.em-top{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.em-who{font-weight:700;font-size:16.5px;color:var(--ink);overflow-wrap:anywhere}.em-when{font-size:14px;color:var(--ink3);white-space:nowrap}
+.em-sub{font-size:16px;color:var(--ink);margin-top:3px;overflow-wrap:anywhere}
+.em-dir{display:inline-block;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:1px;background:#e8f0fb;color:#1d4f91}
+.em-card.out .em-dir{background:#f7efd9;color:var(--gold-ink,#7a5a12)}.em-dir.em-party{background:var(--bg4);color:var(--ink2)}
+.em-snip{margin-top:7px;font-size:15px;line-height:1.45;color:var(--ink2);background:var(--bg4);border-radius:10px;padding:8px 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.em-open{display:inline-block;margin-top:8px;font-weight:600;font-size:15px}
+.em-card .pl-acts{margin-top:10px}
+@media (max-width:820px){.fl-grid{grid-template-columns:repeat(3,1fr);gap:7px}.fl-docs{grid-template-columns:1fr}.fl-ty{width:42px;height:50px}
+  .em-card{padding:11px 12px;gap:10px}.em-av{width:36px;height:36px;font-size:13.5px}.em-stats{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.fl-ph,.fl-ph img{transition:none}.fl-ph:hover,.fl-ph:hover img{transform:none}}
+
 /* ---- Small fixes from the Dec 22 site check ---- */
 .fx-tbl td:nth-child(2){width:205px;min-width:205px;max-width:205px}.fx-tbl .fx-proj{max-width:100%;min-width:0}.fx-tbl .fx-proj>span:last-child{min-width:0;flex:1}.fx-tbl td:nth-child(2) *{white-space:normal}
 .dx-pill:not(.ok):not(.bad) .dx-dot{background:rgba(255,231,174,.18);color:#ffe7ae}
@@ -4901,7 +4948,10 @@ async function wlLoad(){
   catch(e){el.innerHTML='';}
 }
 const FL={dealId:null,files:[],folder:'all',folders:{},drive:{on:false},maxMb:8};
-const flIcon=f=>f.googleDoc?'🟦':f.kind==='video'?'🎬':/pdf/.test(f.content_type)?'📄':/word|msword/.test(f.content_type)?'📝':/sheet|excel|csv/.test(f.content_type)?'📊':/presentation|powerpoint/.test(f.content_type)?'📽':/acad|dxf/.test(f.content_type)?'📐':'🗂';
+// A coloured file-type badge (PDF, DOC, XLS…) instead of a small emoji: easier to tell apart at a glance.
+const flType=f=>{const ext=((f.filename||'').match(/\.([a-z0-9]{1,5})$/i)||[])[1];const ct=f.content_type||'';
+  const t=f.googleDoc?['DOC','gdoc']:f.kind==='video'?['VIDEO','vid']:/pdf/.test(ct)?['PDF','pdf']:/word|msword/.test(ct)?['DOC','doc']:/sheet|excel|csv/.test(ct)?[/csv/.test(ct)?'CSV':'XLS','xls']:/presentation|powerpoint/.test(ct)?['PPT','ppt']:/acad|dxf|dwg/.test(ct)?['CAD','cad']:/^image\//.test(ct)?['IMG','img']:[(ext||'FILE').toUpperCase().slice(0,4),'oth'];
+  return `<span class="fl-ty fl-ty-${t[1]}" aria-hidden="true">${t[0]}</span>`;};
 const flSize=n=>!n?'':n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
 async function flLoad(dealId){
   const el=document.getElementById('pld-files');if(!el)return;
@@ -4929,13 +4979,15 @@ function flRender(){
       ${f.drive_link?`<a class="btn-xs" href="${uxEsc(f.drive_link)}" target="_blank" rel="noopener">Open in Drive</a>`:''}
       <a class="btn-xs" href="/api/crm/files/${f.id}?download=1">Download</a>
       <button class="btn-xs" style="color:var(--red)" onclick="flDelete('${f.id}')">Delete</button></div></details>`;
-  const grid=photos.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${photos.map(f=>`<div style="position:relative"><a href="/api/crm/files/${f.id}" target="_blank" rel="noopener"><img src="/api/crm/files/${f.id}" alt="${uxEsc(f.caption||f.filename)}" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block"></a>
-      <button class="pl-tag" style="position:absolute;left:4px;bottom:4px;background:var(--bg2);cursor:pointer" onclick="flShare('${f.id}',${!f.shared})" title="${f.shared?'The homeowner can see this. Tap to hide.':'Only your team can see this. Tap to share.'}">${f.shared?'👁 Homeowner':'🔒 Team'}</button>${f.from_homeowner?'<span class="pl-tag" style="position:absolute;right:4px;top:4px;background:var(--bg2)">From them</span>':''}
-      <span style="position:absolute;right:2px;bottom:2px">${menu(f)}</span></div>`).join('')}</div>`:'';
-  const list=docs.length?'<div class="pl-list" style="margin-top:8px">'+docs.map(f=>{const o=older(f);return `<div class="pl-item" style="padding:8px 10px">
-      <div style="display:flex;gap:8px;align-items:center"><a href="/api/crm/files/${f.id}" target="_blank" rel="noopener" style="flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700">${flIcon(f)} ${uxEsc(f.caption&&f.caption!=='Receipt'?f.caption:f.filename)}</a>${shareBtn(f)}${menu(f)}</div>
-      <div class="pl-tags">${f.version>1?`<span class="pl-tag gB">v${f.version}</span>`:''}${FL.folder==='all'?`<span class="pl-tag">${uxEsc(FL.folders[f.folder]||f.folder)}</span>`:''}${f.size?`<span class="pl-tag">${flSize(Number(f.size))}</span>`:''}${f.in_drive?'<span class="pl-tag auto">In Drive</span>':''}${f.sub_shared?'<span class="pl-tag gB">Subs</span>':''}<span class="pl-tag">${new Date(f.created_at).toLocaleDateString([], {month:'short',day:'numeric'})}${f.uploaded_by_name?' · '+uxEsc(f.uploaded_by_name):''}</span></div>
-      ${o.length?`<details style="margin-top:4px"><summary class="sm" style="cursor:pointer;margin:0">${o.length} older version${o.length===1?'':'s'}</summary>${o.map(x=>`<div class="sm" style="margin:4px 0 0"><a href="/api/crm/files/${x.id}" target="_blank" rel="noopener">v${x.version} · ${uxEsc(x.filename)}</a> · replaced ${new Date(x.superseded_at).toLocaleDateString()}</div>`).join('')}</details>`:''}</div>`;}).join('')+'</div>':'';
+  const grid=photos.length?`<div class="fl-grid">${photos.map(f=>`<div class="fl-ph"><a href="/api/crm/files/${f.id}" target="_blank" rel="noopener"><img src="/api/crm/files/${f.id}" alt="${uxEsc(f.caption||f.filename)}" loading="lazy"></a>
+      <button class="fl-ph-tag${f.shared?' on':''}" onclick="flShare('${f.id}',${!f.shared})" title="${f.shared?'The homeowner can see this. Tap to hide.':'Only your team can see this. Tap to share.'}">${f.shared?'👁 Homeowner':'🔒 Team'}</button>${f.from_homeowner?'<span class="fl-ph-from">From them</span>':''}
+      <span class="fl-ph-more">${menu(f)}</span></div>`).join('')}</div>`:'';
+  const list=docs.length?'<div class="fl-docs">'+docs.map(f=>{const o=older(f);return `<div class="fl-doc">
+      <a class="fl-doc-main" href="/api/crm/files/${f.id}" target="_blank" rel="noopener">${flType(f)}<span class="fl-doc-txt"><span class="fl-doc-n">${uxEsc(f.caption&&f.caption!=='Receipt'?f.caption:f.filename)}</span>
+        <span class="fl-doc-m">${[new Date(f.created_at).toLocaleDateString([], {month:'short',day:'numeric'})+(f.uploaded_by_name?' · '+uxEsc(f.uploaded_by_name):''),f.size?flSize(Number(f.size)):''].filter(Boolean).join(' · ')}</span></span></a>
+      <div class="fl-doc-foot"><div class="fl-doc-tags">${f.version>1?`<span class="pl-tag gB">v${f.version}</span>`:''}${FL.folder==='all'?`<span class="pl-tag">${uxEsc(FL.folders[f.folder]||f.folder)}</span>`:''}${f.in_drive?'<span class="pl-tag auto">In Drive</span>':''}${f.sub_shared?'<span class="pl-tag gB">Subs</span>':''}</div>
+      <div class="fl-doc-acts">${shareBtn(f)}${menu(f)}</div></div>
+      ${o.length?`<details class="fl-doc-old"><summary class="sm" style="cursor:pointer;margin:0">${o.length} older version${o.length===1?'':'s'}</summary>${o.map(x=>`<div class="sm" style="margin:4px 0 0"><a href="/api/crm/files/${x.id}" target="_blank" rel="noopener">v${x.version} · ${uxEsc(x.filename)}</a> · replaced ${new Date(x.superseded_at).toLocaleDateString()}</div>`).join('')}</details>`:''}</div>`;}).join('')+'</div>':'';
   const ago=FL.drive.checkedAt?Math.round((Date.now()-new Date(FL.drive.checkedAt))/60000):null;
   const drive=FL.drive.on?`<div class="sm" style="margin:0 0 6px">☁️ Saved to your Google Drive${FL.drive.folderLink?` · <a href="${uxEsc(FL.drive.folderLink)}" target="_blank" rel="noopener">Open this job’s folder</a>`:' · the job’s folder is being made'}</div>
     ${FL.drive.folderLink?`<div class="sm" style="margin:0 0 8px">Files added to this folder in Drive show up here by themselves, about every half hour${ago==null?'':` (last checked ${ago<1?'just now':ago<60?ago+' min ago':Math.round(ago/60)+' h ago'})`}. <button class="btn-xs" onclick="flDriveCheck(this)">🔄 Check Drive now</button></div>`:''}`:'';
@@ -6008,14 +6060,22 @@ async function etUnsorted(el){
   if(!PL.data)await plLoad();
   const opts=(PL.data.deals||[]).map(x=>`<option value="${x.id}">${uxEsc(x.title)}${x.contact_name?' · '+uxEsc(x.contact_name):''}</option>`).join('');
   el.innerHTML=`<div class="sm" style="margin-top:0">Emails Eagle I couldn’t place on its own. Pick the job once: the rest of that conversation, and the next emails from that person, sort themselves.</div>
-    <div class="pl-list">${r.items.map(x=>`<div class="pl-item" data-et="${x.id}"><div class="pl-item-t">${uxEsc(x.subject||'(no subject)')}</div>
-      <div class="pl-item-d">${x.direction==='in'?'From':'To'} ${uxEsc(x.otherName||x.other||'')} · ${crWhen(x.at)}${x.emails>1?' · '+x.emails+' emails':''}</div>
-      ${x.snippet?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(x.snippet)}</div>`:''}
+    <div class="em-list">${r.items.map(x=>`<div class="em-card ${x.direction==='in'?'in':'out'}" data-et="${x.id}"><span class="em-av" aria-hidden="true">${uxEsc(emInit(x.otherName||x.other))}</span><div class="em-body">
+      <div class="em-top"><span class="em-who">${x.direction==='in'?'From':'To'} ${uxEsc(x.otherName||x.other||'')}</span><span class="em-when">${crWhen(x.at)}</span></div>
+      <div class="em-sub">${x.emails>1?`<span class="em-dir">${x.emails} emails</span>`:''}${uxEsc(x.subject||'(no subject)')}</div>
+      ${x.snippet?`<div class="em-snip">${uxEsc(x.snippet)}</div>`:''}
       <div class="pl-acts" style="margin-top:8px"><select id="et-d-${x.id}" aria-label="Which job"><option value="">Which job?</option>${opts}</select>
         <select id="et-p-${x.id}" aria-label="Who they are"><option value="client"${x.party==='client'?' selected':''}>The client</option><option value="vendor"${x.party==='vendor'?' selected':''}>A sub or vendor</option><option value="other"${x.party==='other'?' selected':''}>Someone else</option></select>
         <button class="btn-xs p" onclick="etSort('${x.id}',this)">Put it on the job</button><button class="btn-xs" onclick="etSort('${x.id}',this,'other')">Not a job</button><button class="btn-xs" onclick="etSort('${x.id}',this,'personal')">Personal</button>
-        ${x.gmail?`<a class="btn-xs" href="${uxEsc(x.gmail)}" target="_blank" rel="noopener">Open in Gmail</a>`:''}</div></div>`).join('')||'<div class="pl-empty">Nothing to sort. Every email is on its job.</div>'}</div>`;
+        ${x.gmail?`<a class="btn-xs" href="${uxEsc(x.gmail)}" target="_blank" rel="noopener">Open in Gmail</a>`:''}</div></div></div>`).join('')||'<div class="pl-empty">Nothing to sort. Every email is on its job.</div>'}</div>`;
 }
+// One email as a card: a round badge with their initials, who and when, the subject, and the start of the message.
+const emInit=t=>{const w=String(t||'?').replace(/<.*?>|["']/g,'').replace(/@.*/,'').split(/[\s._-]+/).filter(Boolean);return ((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase();};
+function emCard(m){const out=m.direction==='out',who=m.from||'';
+  return `<div class="em-card ${out?'out':'in'}"><span class="em-av" aria-hidden="true">${uxEsc(emInit(who))}</span><div class="em-body">
+    <div class="em-top"><span class="em-who">${uxEsc(who.replace(/\s*<.*>$/,'')||'Someone')}</span><span class="em-when">${crWhen(m.at)}</span></div>
+    <div class="em-sub"><span class="em-dir">${out?'Sent':'Received'}</span>${m.party&&m.party!=='client'?`<span class="em-dir em-party">${m.party==='vendor'?'Sub / vendor':uxEsc(m.party)}</span>`:''}${uxEsc(m.subject||'(no subject)')}</div>
+    ${m.snippet?`<div class="em-snip">${uxEsc(m.snippet)}</div>`:''}${m.gmail?`<a class="em-open" href="${uxEsc(m.gmail)}" target="_blank" rel="noopener">Open in Gmail ↗</a>`:''}</div></div>`;}
 // A project's emails with the client (and subs), and how the PM is keeping in touch.
 async function etDeal(dealId,elId){
   const el=document.getElementById(elId);if(!el)return;
@@ -6023,9 +6083,8 @@ async function etDeal(dealId,elId){
   if(!r.emails.length){el.innerHTML='';return;}
   const n=r.numbers,show=r.emails.slice(0,8);
   el.innerHTML=`<div class="pl-h">Emails (${r.emails.length}${r.emails.length>=50?'+':''})</div>
-    ${n?`<div class="pl-tags" style="margin:0 0 8px"><span class="pl-tag${n.active&&(n.daysSincePm==null||n.daysSincePm>=7)?' warn':''}">${n.pm?'PM '+uxEsc(n.pm)+' last wrote: '+uxEsc(etAgo(n.daysSincePm)):'No PM set'}</span><span class="pl-tag">Last 30 days: ${n.sentByTeam} sent · ${n.received} from client</span><span class="pl-tag">Answers in ${uxEsc(etHrs(n.avgReplyHours))}</span>${n.unanswered?`<span class="pl-tag warn">${n.unanswered} not answered</span>`:''}</div>`:''}
-    <div class="pl-list">${show.map(m=>`<div class="pl-item"><div class="pl-item-t">${m.direction==='out'?'→':'←'} ${uxEsc(m.subject||'(no subject)')}</div><div class="pl-item-d">${uxEsc(m.from||'')} · ${crWhen(m.at)}${m.party&&m.party!=='client'?' · '+(m.party==='vendor'?'sub/vendor':m.party):''}</div>
-      ${m.snippet?`<div class="pl-item-d" style="color:var(--ink)">${uxEsc(m.snippet)}</div>`:''}${m.gmail?`<div class="pl-acts"><a class="btn-xs" href="${uxEsc(m.gmail)}" target="_blank" rel="noopener">Open in Gmail</a></div>`:''}</div>`).join('')}</div>
+    ${n?`<div class="em-stats"><div class="em-st${n.active&&(n.daysSincePm==null||n.daysSincePm>=7)?' warn':''}"><b>${n.pm?uxEsc(etAgo(n.daysSincePm)):'—'}</b><span>${n.pm?uxEsc(n.pm)+' last wrote':'No PM set'}</span></div><div class="em-st"><b>${n.sentByTeam} / ${n.received}</b><span>Sent / from client, 30 days</span></div><div class="em-st"><b>${uxEsc(etHrs(n.avgReplyHours))}</b><span>Usual time to answer</span></div>${n.unanswered?`<div class="em-st warn"><b>${n.unanswered}</b><span>Not answered</span></div>`:''}</div>`:''}
+    <div class="em-list">${show.map(emCard).join('')}</div>
     ${r.emails.length>show.length?`<div class="sm">${r.emails.length-show.length} more in Gmail.</div>`:''}`;
 }
 async function etSort(id,btn,notJob){
