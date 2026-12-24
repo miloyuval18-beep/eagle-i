@@ -6,7 +6,7 @@
 // estimate; the person told; on signing, the winning sub on their phase and purchase
 // orders drafted; the reminder the day prices are due; building with what's in after
 // the due date; a stuck read given up on.
-const { R, endOfDay } = require('./_local');
+const { R, endOfDay, full } = require('./_local');
 const assert = require('assert/strict');
 process.env.ANTHROPIC_API_KEY = 'test-only'; process.env.RESEND_API_KEY = 'test-only';
 process.env.RESEND_INBOUND_DOMAIN = 'in.eaglei.dev'; process.env.GOOGLE_PLACES_API_KEY = 'test-only';
@@ -151,7 +151,7 @@ const tag = Date.now().toString(36);
     // In the owner's end-of-day email, not one of its own.
     assert.ok(!sent.some(m => m.to === owner.email), 'not one by one');
     await endOfDay(t);
-    const told = sent.find(m => m.to === owner.email);
+    const told = await full(sent.find(m => m.to === owner.email));
     assert.match(told.text, /PRICING\n- Prices are in: Ruiz primary bath/); assert.match(told.html, /#price\//); assert.match(told.html, /Cost \$12,726/);
     await assert.rejects(P.compile({ tenantId: t, id: run.id }), /isn’t waiting/, 'built once');
     // A late change of price is kept on the bid but doesn't rebuild the estimate.

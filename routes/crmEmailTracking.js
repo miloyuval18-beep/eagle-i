@@ -43,4 +43,20 @@ router.get('/api/crm/deals/:id/emails', requireAuth, wrap('Failed to load', asyn
   res.json(await stats.forDeal(req.tenantId, req.params.id));
 }));
 
+// The daily report (the 5pm email, kept as a page) and its "Is this right?" questions (lib/crmDayReports.js).
+const DR = require('../lib/crmDayReports');
+const meOf = (req) => ({ tenantId: req.tenantId, email: req.crmUser.email, userId: req.crmUser.id || req.userId, role: req.crmUser.role });
+router.get('/api/crm/day-reports', requireAuth, wrap('Failed to load', async (req, res) => {
+  const m = meOf(req);
+  res.json({ reports: await DR.list(m), facts: await DR.openFor(m) });
+}));
+router.get('/api/crm/day-reports/:id', requireAuth, wrap('Failed to load', async (req, res) => {
+  const m = meOf(req);
+  res.json({ report: await DR.get({ ...m, id: req.params.id }), facts: await DR.openFor(m), reports: await DR.list({ ...m, limit: 14 }) });
+}));
+router.post('/api/crm/email-facts/:id', requireAuth, wrap('Couldn’t save it', async (req, res) => {
+  const b = req.body || {};
+  res.json(await DR.decide({ ...meOf(req), id: req.params.id, action: b.action, value: b.value }));
+}));
+
 module.exports = router;

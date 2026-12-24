@@ -5,7 +5,7 @@
 // matters: a reminder about an email answered since is left out, the same thing twice
 // is in it once. "For your information": what they were kept in the loop on. Urgent goes
 // straight away, any time; after 5pm the rest waits for tomorrow's.
-const { R, endOfDay } = require('./_local');
+const { R, endOfDay, lastReport } = require('./_local');
 const assert = require('assert/strict');
 const sent = [];
 let failFor = null;
@@ -50,9 +50,13 @@ const tag = Date.now().toString(36);
     // In order: leads, then customers.
     const at = (x) => L.html.indexOf(x);
     assert.ok(at('New leads') < at('New lead: Maria') && at('Maria') < at('From customers') && at('From customers') < at('Payment received'));
-    assert.match(L.html, /Kim Lee paid invoice #12: \$5,000 by card\./, 'an email’s words, without its markup');
-    assert.match(L.html, /mailto:rita@home\.dev\?subject=Re%3A%20Rita%20replied/, 'a customer’s reply can be answered straight from it');
-    assert.match(L.html, /href="https:\/\/app\.test\/crm\/app#pipeline"/);
+    // The email is short and opens the whole report in Eagle I (lib/crmDayReports.js).
+    const LR = await lastReport(levi.email);
+    assert.ok(L.html.includes(`https://app.test/crm/app#daily/${LR.id}`), 'the button opens the report');
+    assert.ok(!/Kim Lee paid invoice/.test(L.html), 'the details are in the report, not the email');
+    assert.ok(LR.items.some(i => /Kim Lee paid invoice #12: \$5,000 by card\./.test(i.body)), 'an email’s words, without its markup');
+    assert.ok(LR.items.some(i => i.reply_to === 'rita@home.dev' && i.subject === 'Rita replied'), 'a customer’s reply can be answered straight from it');
+    assert.ok(LR.items.some(i => i.link === 'https://app.test/crm/app#pipeline'));
     assert.ok(!/Plumbing permit/.test(L.html), 'the urgent one went already');
     // Once.
     sent.length = 0;
@@ -80,7 +84,8 @@ const tag = Date.now().toString(36);
     assert.equal(sent.length, 1); assert.equal(r2.dropped, 2, 'the answered one and the repeat');
     assert.ok(!/Kim Lee/.test(sent[0].html), 'answered since: left out');
     assert.match(sent[0].html, /Ann Fox is waiting/); assert.equal(sent[0].html.split('Order today for Fox deck').length, 2, 'once');
-    assert.match(sent[0].html, /For your information/); assert.match(sent[0].html, /Bo Rhee<\/b>: Window sizes/);
+    assert.match(sent[0].html, /an email for your information/);
+    assert.ok((await lastReport(levi.email)).fyi.items.some(i => i.from === 'Bo Rhee' && i.subject === 'Window sizes'));
     assert.match(sent[0].subject, /2 updates · 1 for your information$/);
     // Kept in the loop only: still told, once a day.
     sent.length = 0; await endOfDay(t); assert.equal(sent.length, 0);
@@ -113,7 +118,7 @@ const tag = Date.now().toString(36);
     assert.deepEqual(held.map(h => [h.to_email, h.kind, h.reply_to]), [[`office.${tag}@mail.dev`, 'pricing', 'maria@tile.dev']]);
     assert.match(held[0].subject, /Maria Tile replied about prices/); assert.match(held[0].body, /\$3\.50 a foot/);
     await endOfDay(t);
-    assert.match(sent[0].html, /mailto:maria@tile\.dev/);
+    assert.ok((await lastReport(sent[0].to)).items.some(i => i.reply_to === 'maria@tile.dev'));
 
     // Made-up test addresses never get it.
     const robot = (await query(`INSERT INTO users (tenant_id, email, password_hash, name, role, app) VALUES ($1, $2, 'x', 'Bot', 'member', 'crm') RETURNING *`, [t, `bot.${tag}@eagle-i-test.com`])).rows[0];

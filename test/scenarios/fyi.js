@@ -4,7 +4,7 @@
 //  - The same email sent separately to two of the team, naming one ("Moran - Please
 //    complete this checklist"): only Moran's to answer; the other's closed and kept in
 //    the loop ("for Moran Levi"). Naming neither: both stay.
-const { R, endOfDay } = require('./_local');
+const { R, endOfDay, lastReport } = require('./_local');
 const assert = require('assert/strict');
 const sent = [];
 const realEmail = require(R + '/lib/email');
@@ -54,9 +54,10 @@ const tag = Date.now().toString(36);
     const mine = sent.find(m => m.to === sam.email);
     assert.ok(mine, 'she gets one');
     assert.match(mine.subject, /2 emails for your information/);
-    assert.match(mine.html, /Your October statement <span[^>]*>\(nothing to answer\)/);
-    assert.match(mine.html, /Moran - Please complete this checklist - Nov <span[^>]*>\(for Moran Levi\)/);
-    assert.ok(!/Rank #1/.test(mine.html));
+    const fy = (await lastReport(sam.email)).fyi.items;
+    assert.ok(fy.some(i => i.subject === 'Your October statement' && i.why === 'fyi'), 'nothing to answer');
+    assert.ok(fy.some(i => i.subject === 'Moran - Please complete this checklist - Nov' && i.why === 'for' && i.to === 'Moran Levi'));
+    assert.ok(!fy.some(i => /Rank #1/.test(i.subject)) && !/Rank #1/.test(mine.html));
     console.log('FYI SCENARIO PASSED');
   } catch (e) {
     console.error('FYI SCENARIO FAILED:', e);

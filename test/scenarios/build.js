@@ -6,7 +6,7 @@
 // put on the job, warned about when they hold up a phase, their inspections due when
 // the phase before is done, checked on when stuck; worked out for a job not priced
 // from plans; and in a project manager's daily check-in.
-const { R, endOfDay } = require('./_local');
+const { R, endOfDay, full } = require('./_local');
 const assert = require('assert/strict');
 process.env.ANTHROPIC_API_KEY = 'test-only'; process.env.RESEND_API_KEY = 'test-only'; delete process.env.GOOGLE_PLACES_API_KEY;
 const { query, pool } = require(R + '/db');
@@ -117,7 +117,7 @@ const noon = (day) => new Date(day + 'T17:00:00Z'); // noon Central
     assert.equal(sent.length, 0, 'not one by one');
     await endOfDay(t);
     const toPm = () => sent.filter(m => m.to === pm.email);
-    assert.equal(toPm().length, 1); assert.match(toPm()[0].text, /- Ready to order by/); assert.match(toPm()[0].html, /Nothing goes to the supplier until you send it/);
+    assert.equal(toPm().length, 1); assert.match(toPm()[0].text, /- Ready to order by/); assert.match((await full(toPm()[0])).html, /Nothing goes to the supplier until you send it/);
     assert.ok(!/Ready to order/.test(sent.filter(m => m.to !== pm.email).map(m => m.text).join(' ')), 'only in the project manager’s');
     assert.deepEqual(await at(orderBy), { ready: 0, due: 1 });
     await endOfDay(t);
@@ -151,7 +151,7 @@ const noon = (day) => new Date(day + 'T17:00:00Z'); // noon Central
     let z = await PM.processPermits({ now: noon(today), send: sender, appUrl: 'https://app.test', tenantId: t });
     assert.equal(z.holding, 2);
     await endOfDay(t);
-    assert.equal(sent.length, 1, 'both in one email'); assert.equal(sent[0].to, pm.email); assert.match(sent[0].html, /Apply with City of Houston now/);
+    assert.equal(sent.length, 1, 'both in one email'); assert.equal(sent[0].to, pm.email); assert.match((await full(sent[0])).html, /Apply with City of Houston now/);
     assert.equal((await PM.processPermits({ now: noon(today), send: sender, tenantId: t })).holding, 0, 'once');
     // Approved: its warnings go.
     await PM.save({ tenantId: t, id: pl[0].id, body: { status: 'approved', permitNo: 'B-2026-1' } });

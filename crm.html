@@ -2117,6 +2117,34 @@ body:has(.mt.on) #gd{display:none!important}
   .em-card{padding:11px 12px;gap:10px}.em-av{width:36px;height:36px;font-size:13.5px}.em-stats{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.fl-ph,.fl-ph img{transition:none}.fl-ph:hover,.fl-ph:hover img{transform:none}}
 
+/* ---- The daily report (Dec 24) ---- */
+.dr-home{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid var(--gold,#c9a24a);background:linear-gradient(120deg,#14161c,#262b36);color:#fff;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
+.dr-home:hover{box-shadow:0 0 0 2px var(--gold,#c9a24a),0 8px 22px -8px rgba(0,0,0,.5)}
+.dr-home-i{font-size:28px}.dr-home-t{flex:1;display:flex;flex-direction:column;min-width:0}.dr-home-t b{font-family:var(--serif,Georgia),serif;font-size:20px;color:var(--gold2,#e2c178)}.dr-home-t small{font-size:15px;color:#d5d9e0}
+.dr-home-q{flex:none;font-weight:700;font-size:15px;background:var(--gold,#c9a24a);color:#14161c;border-radius:999px;padding:5px 12px}
+.dr-home .hm-chev{color:var(--gold2,#e2c178)}
+.dr{font-size:16.5px}
+.dr-h{font-family:var(--serif,Georgia),serif;font-size:20px;margin:20px 0 8px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.dr-h::before{content:'';width:4px;height:18px;border-radius:3px;background:var(--gold,#c9a24a)}.dr-h.urgent{color:#e5484d}.dr-h.urgent::before{background:#e5484d}
+.dr-ask{border:2px solid var(--gold,#c9a24a);border-radius:16px;padding:4px 14px 14px;background:rgba(201,162,74,.08)}
+.dr-ask .dr-h{margin-top:12px}
+.dr-fact{border:1px solid var(--bdr);border-radius:14px;background:var(--bg2);padding:12px 14px;margin-top:10px}
+.dr-fact-top{display:flex;gap:12px;align-items:flex-start}.dr-fact-i{font-size:24px;line-height:1}
+.dr-fact-l{font-size:14.5px;color:var(--ink3)}.dr-fact-v{font-size:19px;font-weight:700;color:var(--ink);margin-top:2px;overflow-wrap:anywhere}
+.dr-fact-now{font-size:14.5px;color:var(--ink3);margin-top:2px}
+.dr-fact-q{margin-top:8px;font-style:italic;font-size:15px;color:var(--ink2);background:var(--bg4);border-left:3px solid var(--gold,#c9a24a);border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}.dr-fact-q span{font-style:normal;color:var(--ink3);margin-left:6px}
+.dr-fact-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dr-fact-acts .btn-xs{min-height:44px;font-size:16px}
+.dr-fact-edit{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.dr-fact-edit input{flex:1;min-width:180px}
+.dr-item{border:1px solid var(--bdr);border-left:4px solid var(--gold,#c9a24a);border-radius:14px;background:var(--bg2);padding:12px 14px;margin-top:10px}
+.dr-item.urgent{border-left-color:#e5484d}
+.dr-item-t{font-weight:700;font-size:17px;color:var(--ink);overflow-wrap:anywhere}.dr-item-d{font-size:14.5px;color:var(--ink3);margin-top:2px}
+.dr-item-b{white-space:pre-wrap;margin-top:6px;font-size:15.5px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.dr-item-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dr-item-acts:empty{display:none}
+.dr-sec{margin-top:8px;background:#fff;color:#14202b;border-radius:10px;padding:10px 14px;overflow-x:auto;font-size:15.5px}.dr-sec a{color:#163a6b}
+.dr-fyi{display:flex;flex-direction:column;gap:6px}.dr-fyi-r{font-size:15.5px;border-bottom:1px solid var(--bdr);padding:6px 0;overflow-wrap:anywhere}.dr-fyi-r span{color:var(--ink3)}
+.dr-older{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:820px){.dr-home{padding:12px 13px;gap:10px}.dr-home-t b{font-size:18px}.dr-fact-acts .btn-xs{flex:1 1 auto}}
+
 /* ---- Small fixes from the Dec 22 site check ---- */
 .fx-tbl td:nth-child(2){width:205px;min-width:205px;max-width:205px}.fx-tbl .fx-proj{max-width:100%;min-width:0}.fx-tbl .fx-proj>span:last-child{min-width:0;flex:1}.fx-tbl td:nth-child(2) *{white-space:normal}
 .dx-pill:not(.ok):not(.bad) .dx-dot{background:rgba(255,231,174,.18);color:#ffe7ae}
@@ -3081,15 +3109,18 @@ async function crInit(){
   const jobDeal=start==='job'&&/^[0-9a-f-]{36}$/.test(hashParts[1]||'')?hashParts[1]:null;
   // A link to one project (#deal/<deal id>, from Claude or ChatGPT): opens it.
   const openDeal=start==='deal'&&/^[0-9a-f-]{36}$/.test(hashParts[1]||'')?hashParts[1]:null;
+  // The 5pm email's button (#daily/<report id>): Home, with that daily report open over it.
+  const dailyId=start==='daily'?(/^[0-9a-f-]{36}$/.test(hashParts[1]||'')?hashParts[1]:''):null;
   // A new company (or a new person) is walked through setting up first.
   crView(me.needsSetup?'start':priceDeal||jobDeal||openDeal?'pipeline':['home','approvals','emails','sops','ask','pipeline','needs','calendar','jobs','estimates','auto','team','company','reports','refs','growth','setup','billing','start','co','checkin'].includes(start)?start:'home');
   if(priceDeal&&!me.needsSetup)prOpen(priceDeal);
   if(jobDeal&&!me.needsSetup)jbOpen(jobDeal);
   if(openDeal&&!me.needsSetup)plOpenDeal(openDeal);
+  if(dailyId!=null&&!me.needsSetup)drOpen(dailyId);
   // From the "connect your email" request: straight to the Connect my Gmail button.
   if(start==='connect-gmail')setTimeout(()=>dyOpen(),600);
   // Important things not set up yet: a reminder each time the CRM is opened (a slim bar when they came from a link to something).
-  crSetupRemind(!!priceDeal||!!jobDeal||!!openDeal||start==='checkin'||(start==='ask'&&!!hashParts[1]));
+  crSetupRemind(!!priceDeal||!!jobDeal||!!openDeal||dailyId!=null||start==='checkin'||(start==='ask'&&!!hashParts[1]));
   crSetupBanner();
   if(AI.loading)aiLoad(AI.loading);
   plApi('/api/crm/today').then(d=>plBadge(d.needsYou!=null?d.needsYou:d.inbox.length+tdOverdue(d.tasks))).catch(()=>{});
@@ -5485,7 +5516,8 @@ async function hmLoad(){
     [crCan('reports')?'reports':'refs','Reports','Weekly reports, referrals, marketing','/crm-art/tip-house.jpg',!crPm()],['ask','Ask Eagle I','Ask anything, or talk','/crm-art/setup-emails.jpg',true]];
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;
   // Top: the dashboard. Middle (in the page): Today, what needs a person. Bottom: what's coming and what happened.
-  box.innerHTML=hmMeet()+dbHtml(d);
+  box.innerHTML=hmMeet()+'<div id="hm-dr"></div>'+dbHtml(d);
+  drHome();
   dzLoad();
   const rest=document.getElementById('hm-rest');
   if(rest)rest.innerHTML=`<div class="hm-grid" style="margin-top:18px">
@@ -5494,6 +5526,73 @@ async function hmLoad(){
     </div>
 `;
   const ns=document.getElementById('nd-sub');if(ns)ns.textContent=document.getElementById('hm-sub').textContent;
+}
+/* ---------- the daily report (lib/crmDayReports.js): the 5pm email, as a page, with "Is this right?" ----------
+   The email is short and its button opens this (#daily/<id>). New details the AI found in emails
+   (a phone number, an address, the job's value, news) are asked here first: nothing is saved until
+   someone says yes, and a save can be undone. */
+const DR={report:null,facts:[],reports:[]};
+const DR_SEC=[['urgent','Needs you first'],['today','Today on the jobs'],['lead','New leads'],['customer','From customers'],['job','Jobs, orders and permits'],['pricing','Pricing'],['other','Other updates'],['checkins','Today’s check-ins']];
+const DR_ICON={phone:'📞',address:'🏠',value:'💲',note:'📝'};
+const drDay=d=>new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+async function drHome(){
+  const el=document.getElementById('hm-dr');if(!el)return;
+  let r;try{r=await plApi('/api/crm/day-reports');}catch(e){return;}
+  DR.facts=r.facts||[];DR.reports=r.reports||[];
+  const last=DR.reports[0],n=DR.facts.length;
+  if(!last&&!n){el.innerHTML='';return;}
+  el.innerHTML=`<button class="dr-home" onclick="drOpen('${last?last.id:''}')"><span class="dr-home-i" aria-hidden="true">📰</span><span class="dr-home-t"><b>Your daily report</b><small>${last?uxEsc(drDay(last.day))+(last.opened_at?'':' · not read yet'):'Nothing yet'}</small></span>${n?`<span class="dr-home-q">${n} to check</span>`:''}<span class="hm-chev" aria-hidden="true">›</span></button>`;
+}
+async function drOpen(id){
+  let r;
+  try{r=id?await plApi('/api/crm/day-reports/'+id):await plApi('/api/crm/day-reports');}
+  catch(e){uxOpen(uxHead('Your daily report')+`<div class="pl-empty">${uxEsc(e.message)}</div>`,'dr-box');return;}
+  DR.report=r.report||null;DR.facts=r.facts||[];DR.reports=r.reports||[];
+  if(!id&&DR.reports[0]&&!DR.facts.length)return drOpen(DR.reports[0].id);
+  drRender();
+  try{if(location.hash.startsWith('#daily'))history.replaceState(null,'',location.pathname);}catch(e){}
+  drHome();
+}
+function drFact(f){
+  return `<div class="dr-fact" id="drf-${f.id}"><div class="dr-fact-top"><span class="dr-fact-i" aria-hidden="true">${DR_ICON[f.field]||'✉️'}</span><div style="min-width:0">
+      <div class="dr-fact-l">${uxEsc(f.label)} · <a href="#" onclick="event.preventDefault();uxClose();plOpenDeal('${f.dealId}')">${uxEsc(f.deal)}</a></div>
+      <div class="dr-fact-v">${uxEsc(f.value)}</div>
+      ${f.field==='note'?'':`<div class="dr-fact-now">Now in Eagle I: ${f.current?uxEsc(f.current):'<i>nothing yet</i>'}</div>`}</div></div>
+    ${f.quote?`<div class="dr-fact-q">“${uxEsc(f.quote)}”<span>${f.from?'— '+uxEsc(f.from):''}${f.at?', '+crWhen(f.at):''}</span></div>`:''}
+    <div class="dr-fact-acts"><button class="btn-xs p" onclick="drDecide('${f.id}','save',this)">✓ Yes, ${f.field==='note'?'add it to the project':'save it'}</button><button class="btn-xs" onclick="drChange('${f.id}')">✎ Change it</button><button class="btn-xs" onclick="drDecide('${f.id}','dismiss',this)">✕ No, it’s wrong</button></div>
+    <div class="dr-fact-edit" id="drfe-${f.id}" hidden><input class="cred-input" id="drfv-${f.id}" value="${uxEsc(f.field==='value'?f.raw:f.value)}" aria-label="The right ${uxEsc(f.label.toLowerCase())}"><button class="btn-xs p" onclick="drDecide('${f.id}','save',this,document.getElementById('drfv-${f.id}').value)">Save this</button></div></div>`;
+}
+function drChange(id){const e=document.getElementById('drfe-'+id);e.hidden=!e.hidden;if(!e.hidden)document.getElementById('drfv-'+id).focus();}
+async function drDecide(id,action,btn,value){
+  const f=DR.facts.find(x=>x.id===id);if(btn)btn.disabled=true;
+  try{await plApi('/api/crm/email-facts/'+id,{body:{action,value:value||null}});}
+  catch(e){showNotif('Could not save it',e.message);if(btn)btn.disabled=false;return;}
+  DR.facts=DR.facts.filter(x=>x.id!==id);drRender();drHome();
+  const what=f?`${f.label} for ${f.deal}`:'it';
+  crUndo(action==='save'?`Saved: ${what}.`:`Left out: ${what}.`,async()=>{await plApi('/api/crm/email-facts/'+id,{body:{action:'undo'}});if(f)DR.facts.unshift(f);drRender();drHome();});
+}
+function drGo(link){
+  try{const u=new URL(link,location.href);if(u.origin===location.origin&&u.pathname===location.pathname){uxClose();history.replaceState(null,'',u.hash||'#home');location.reload();return;}}catch(e){}
+  window.open(link,'_blank','noopener');
+}
+function drItem(i){
+  const deal=i.deal_id&&DR.report.deals?DR.report.deals[i.deal_id]:null;
+  if(i.section_html)return `<div class="dr-item dr-wide"><div class="dr-item-t">${uxEsc(i.subject)}</div><div class="dr-sec">${i.section_html}</div></div>`;
+  return `<div class="dr-item${i.urgent?' urgent':''}"><div class="dr-item-t">${uxEsc(i.subject)}</div>${deal?`<div class="dr-item-d">${uxEsc(deal)}</div>`:''}
+    ${i.body?`<div class="dr-item-b">${uxEsc(i.body)}</div>`:''}
+    <div class="dr-item-acts">${i.deal_id?`<button class="btn-xs" onclick="uxClose();plOpenDeal('${i.deal_id}')">Open the project</button>`:''}${i.link?`<button class="btn-xs" onclick="drGo('${uxEsc(i.link)}')">Open in Eagle I</button>`:''}${i.reply_to?`<a class="btn-xs" href="mailto:${uxEsc(i.reply_to)}?subject=${encodeURIComponent('Re: '+i.subject)}">✉️ Reply to them</a>`:''}</div></div>`;
+}
+function drRender(){
+  const r=DR.report,items=r?r.items||[]:[];
+  const facts=DR.facts.length?`<section class="dr-ask"><h3 class="dr-h">Is this right?</h3><p class="sm" style="margin-top:0">Eagle I read these in emails. Nothing was changed yet: tap <b>Yes</b> to save it on the project.</p>${DR.facts.map(drFact).join('')}</section>`:'';
+  const groups=DR_SEC.map(([k,l])=>[l,items.filter(i=>k==='urgent'?i.urgent:!i.urgent&&i.kind===k),k]).filter(g=>g[1].length);
+  const body=groups.map(([l,list,k])=>`<h3 class="dr-h${k==='urgent'?' urgent':''}">${uxEsc(l)}</h3>${list.map(drItem).join('')}`).join('');
+  const why=i=>i.why==='fyi'?'nothing to answer':i.why==='for'?(i.to?'for '+i.to:'for a teammate'):'you were copied';
+  const fyi=r&&r.fyi&&r.fyi.count?`<h3 class="dr-h">For your information</h3><p class="sm" style="margin-top:0">Nothing needed from you: you were only copied, it was for someone else, or there’s nothing to answer.</p><div class="dr-fyi">${r.fyi.items.map(i=>`<div class="dr-fyi-r"><b>${uxEsc(i.from)}</b>: ${uxEsc(i.subject)} <span>(${uxEsc(why(i))}${i.deal?' · '+uxEsc(i.deal):''})</span>${i.gmail?` <a href="${uxEsc(i.gmail)}" target="_blank" rel="noopener">Read it</a>`:''}</div>`).join('')}</div>`:'';
+  const others=DR.reports.filter(x=>!r||x.id!==r.id).slice(0,10);
+  const older=others.length?`<h3 class="dr-h">Earlier reports</h3><div class="dr-older">${others.map(x=>`<button class="btn-xs" onclick="drOpen('${x.id}')">${uxEsc(drDay(x.day))}</button>`).join('')}</div>`:'';
+  const empty=!r&&!DR.facts.length?'<div class="pl-empty">No daily reports yet. Each workday at 5pm, Eagle I puts together what happened for you, and it shows here.</div>':'';
+  uxOpen(uxHead('Your daily report',r?uxEsc(drDay(r.day)):'')+`<div class="dr">${facts}${r&&!items.length&&!(r.fyi&&r.fyi.count)?'<div class="pl-empty">Nothing else in this one.</div>':''}${body}${fyi}${empty}${older}</div>`,'dr-box');
 }
 // The big meeting button at the top of Home, for the people it's switched on for (users.home_meeting).
 // Seeing the CRM as that person: the practice meeting, as them (nothing is saved or sent).

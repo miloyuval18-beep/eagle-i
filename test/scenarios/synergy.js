@@ -10,7 +10,7 @@
 //  - the owner's and admins' one 5pm email: "Today on the jobs" (each PM's daily updates in or not,
 //    urgent jobs, approvals stuck over a day) with everything else for them that day; urgent things
 //    go straight away.
-const { R } = require('./_local');
+const { R, lastReport } = require('./_local');
 const assert = require('assert/strict');
 const http = require('http');
 process.env.CRM_EMAIL_TEST_ADDRESSES = '1';
@@ -131,9 +131,10 @@ const wd = (day) => new Date(day + 'T12:00:00Z').getUTCDay();
     assert.equal(lm.length, 1, 'one email for Moran'); assert.equal(sm.length, 1, 'one for Samantha'); assert.equal(to(`alex@${D}`).length, 0);
     assert.ok(!lm[0].essential, 'waits for the email pause');
     assert.match(lm[0].html, /Today on the jobs/);
-    assert.match(lm[0].text, /DAILY UPDATES: 1 OF 1 IN\nAlex Cheng:\n  ✓ Ruiz home: Framing going well/);
-    assert.match(lm[0].text, /WAITING FOR APPROVAL OVER A DAY\n- Email to Ana about tile \(Alex Cheng\)/);
-    assert.match(sm[0].text, /Call them back|raised something/, 'Samantha’s survey note is in hers');
+    const todayRep = (await lastReport(`levi@${D}`)).items.find(i => i.kind === 'today');
+    assert.match(todayRep.body, /DAILY UPDATES: 1 OF 1 IN\nAlex Cheng:\n  ✓ Ruiz home: Framing going well/);
+    assert.match(todayRep.body, /WAITING FOR APPROVAL OVER A DAY\n- Email to Ana about tile \(Alex Cheng\)/);
+    assert.ok((await lastReport(`sam@${D}`)).items.some(i => /call them back|raised something/i.test((i.subject || '') + (i.body || ''))), 'Samantha’s survey note is in hers');
     sent.length = 0;
     await TM.processEndOfDay({ now: new Date(fivePm.getTime() + 600000), tenantId: t, appUrl: 'https://x.test' });
     assert.equal(sent.length, 0, 'once a day');

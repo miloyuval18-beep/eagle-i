@@ -2,7 +2,7 @@
 // unanswered emails, reminders for emails waiting on us, owners told when it
 // drags on, promises and deadlines as tasks, newsletters and robots skipped,
 // a colleague's answer settling it, and the morning email.
-const { R, endOfDay } = require('./_local');
+const { R, endOfDay, full } = require('./_local');
 const assert = require('assert/strict');
 const crypto = require('crypto');
 delete process.env.RESEND_API_KEY;
@@ -126,7 +126,7 @@ const ymd = (d) => d.toISOString().slice(0, 10);
     // In Sam's one end-of-day email: the follow-up ready, and the urgent one first.
     assert.equal(sent.length, 0, 'nothing one by one');
     await endOfDay(t);
-    const sams = sent.filter(m => m.to === 'sam@levi.test');
+    const sams = await Promise.all(sent.filter(m => m.to === 'sam@levi.test').map(full));
     assert.equal(sams.length, 1, 'one email for Sam');
     assert.ok(/No reply from Gulf Framing/.test(sams[0].text) && /Any update on the framing price/.test(sams[0].text), 'Sam gets the follow-up, ready');
     assert.match(sams[0].text, /NEEDS YOU FIRST\n- Urgent: Dana Ruiz is waiting for your reply/);
@@ -161,7 +161,7 @@ const ymd = (d) => d.toISOString().slice(0, 10);
     const r3 = await w.processWatch({ now: NOW, onlyTenantId: t });
     assert.equal(r3.autoSent, 0, 'never more than twice');
     await endOfDay(t);
-    assert.ok(sent.some(m => m.to === 'sam@levi.test' && /No reply from Gulf Framing/.test(m.text) && /2 follow-ups/.test(m.text)));
+    assert.ok((await Promise.all(sent.map(full))).some(m => m.to === 'sam@levi.test' && /No reply from Gulf Framing/.test(m.text) && /2 follow-ups/.test(m.text)));
 
     // 6. Still no reply to the customer 2 business days after the reminder: the owner hears.
     await query(`UPDATE crm_mail_threads SET nudged_at = $2 WHERE tenant_id = $1 AND thread_id = 't2'`, [t, ago(4)]);
