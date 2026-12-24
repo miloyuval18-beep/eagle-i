@@ -1845,6 +1845,12 @@ body.on-home #view-home>.sh{display:none}
 .jb-sec>summary{background:linear-gradient(90deg,#15130f 0%,#15130f 48%,rgba(21,19,15,.55) 78%,rgba(21,19,15,.3) 100%),var(--sph,none) right center/48% auto no-repeat;border-radius:13px}
 .jb-sec[open]>summary{border-radius:13px 13px 0 0;border-bottom:1px solid rgba(212,175,97,.25)}
 .jb-st,.jb-sl{text-shadow:0 1px 6px rgba(0,0,0,.85)}
+/* The heading's words stay off its photo (they ran over it on phones), and the arrow sits in a dark circle. */
+.jb-sec>summary{padding-right:calc(34% + 12px);background:#15130f}
+.jb-sec>summary::before{content:'';position:absolute;top:0;right:0;bottom:0;width:34%;border-radius:0 13px 13px 0;background:linear-gradient(90deg,#15130f 0%,rgba(21,19,15,.25) 45%,rgba(21,19,15,.05) 100%),var(--sph,none) center/cover no-repeat;pointer-events:none}
+.jb-sec[open]>summary::before{border-radius:0 13px 0 0}
+.jb-sec>summary::after{right:12px;width:36px;height:36px;border-radius:50%;background:rgba(14,12,9,.78);border:1px solid rgba(212,175,97,.55);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;padding-bottom:3px;box-sizing:border-box;z-index:1}
+@media (min-width:821px){.jb-sec>summary{padding-right:calc(30% + 12px)}.jb-sec>summary::before{width:30%}}
 /* Today and Tools on Home: photo banners */
 .hm-today-h{position:relative;padding:22px 18px 16px;border-radius:16px;border:1.5px solid rgba(212,175,97,.45);box-shadow:0 0 30px -12px rgba(212,175,97,.45);background:linear-gradient(90deg,#12100c 0%,#12100c 38%,rgba(18,16,12,.55) 70%,rgba(18,16,12,.2) 100%),var(--hph,url('/stock/kitchen-pendants.jpg')) right center/cover no-repeat,#12100c}
 #hm-tools-h{--hph:url('/stock/tools-flatlay.jpg')}
@@ -1876,11 +1882,11 @@ button.pl-tag,a.pl-tag{min-height:40px;padding:6px 12px}
 .ai-panel button,.vd-modal-box .btn-xs,.view .btn-xs{min-height:44px}
 .view select,.vd-modal-box select,.view input:not([type=checkbox]):not([type=radio]),.vd-modal-box input:not([type=checkbox]):not([type=radio]){min-height:44px}
 /* The job's Gantt chart */
-.gc-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:16px;margin:0 0 10px}
+.gc-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:16px;margin:0 0 10px}.gc-sum>span{white-space:nowrap}.gc-up{opacity:.85}
 .gc-done{color:#8fd49a}.gc-on{color:var(--gold,#d4af61)}.gc-late{color:#ff9b84}.gc-up{color:#a9a294}
 .gc-scale{position:relative;height:22px;border-bottom:1px solid var(--bdr2);margin:0 0 4px;font-size:13px;color:var(--ink3,#9a917f)}
 .gc-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.gc-scale span:first-child{transform:none}
-.gc-scale .gc-tl{color:#ff9b84;font-weight:800;top:auto;bottom:-1px;font-size:12px;transform:translateX(-50%) translateY(100%)}
+.gc-scale .gc-tl{color:#ff9b84;font-weight:800;top:1px;font-size:12.5px;transform:translateX(-50%)}.gc-scale .gc-tl.r{transform:translateX(-100%)}.gc-scale .gc-tl.l{transform:none}
 .gc-rows{display:flex;flex-direction:column;gap:2px;margin-top:16px}
 .gc-row{display:grid;grid-template-columns:1fr;gap:4px;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--bdr2);padding:10px 2px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
 button.gc-row:hover{background:rgba(212,175,97,.06)}
@@ -1898,7 +1904,7 @@ button.gc-row:hover{background:rgba(212,175,97,.06)}
 .ai-meet{display:flex;align-items:center;gap:14px;width:100%;max-width:620px;margin:16px auto 4px;padding:14px 16px;border-radius:16px;text-align:left;cursor:pointer;border:1.5px solid rgba(226,184,94,.7);background:linear-gradient(180deg,rgba(226,184,94,.18),rgba(226,184,94,.06));color:inherit;font:inherit}
 .ai-meet.practice{margin-top:8px;border-style:dashed;border-color:rgba(226,184,94,.5);background:rgba(226,184,94,.06)}
 .mt-prac{display:none;margin-top:4px;font-size:14px;font-weight:700;color:#1c1a16;background:#e8c36a;border-radius:8px;padding:3px 8px;width:max-content;max-width:100%}.mt.practice .mt-prac{display:block}.mt-strip{width:auto;max-width:none;margin:0;border-radius:0;text-align:center;padding:7px 12px;font-size:15px}
-.hm-meet{margin:4px 0 16px}
+.hm-meet{margin:4px 0 16px}.hm-after:not(:empty){margin-top:16px}
 .hm-meet-b{display:flex;align-items:center;gap:16px;width:100%;padding:18px 20px;border-radius:18px;text-align:left;cursor:pointer;border:1.5px solid rgba(226,184,94,.8);background:linear-gradient(90deg,rgba(16,15,13,.94) 0%,rgba(16,15,13,.82) 55%,rgba(16,15,13,.55) 100%),url('/portfolio/levi-homes.jpg') center/cover;color:#fff6e2;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 10px 30px -12px rgba(226,184,94,.45)}
 .hm-meet-b .i{font-size:40px;flex:none}.hm-meet-b b{display:block;font-family:var(--serif);font-size:26px;line-height:1.15}.hm-meet-b small{display:block;font-size:16px;opacity:.9;margin-top:4px;line-height:1.35}
 .hm-meet-x{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
@@ -2079,7 +2085,13 @@ body:has(.mt.on) #gd{display:none!important}
 .fl-ph-tag{position:absolute;left:6px;bottom:6px;z-index:2;font:600 13px/1.2 inherit;color:#fff;background:rgba(20,22,28,.55);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 9px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .fl-ph-tag.on{background:rgba(201,162,74,.9);border-color:var(--gold2,#e2c178);color:#14161c}
 .fl-ph-from{position:absolute;left:6px;top:6px;z-index:2;font:600 12.5px/1.2 inherit;background:#fff;color:var(--ink);border-radius:999px;padding:3px 8px}
-.fl-ph-more{position:absolute;right:6px;top:6px;z-index:3}.fl-ph-more>.fl-more>summary{background:rgba(255,255,255,.92);border-radius:999px;min-width:34px;text-align:center}
+.fl-ph-more{position:absolute;right:6px;top:6px;z-index:3}.fl-ph-more>.fl-more>summary{background:rgba(255,255,255,.94);color:#14161c;font-weight:800;font-size:18px;line-height:1;border-radius:999px;min-width:38px;min-height:34px;display:flex;align-items:center;justify-content:center;border:0}
+/* A file's "⋯" menu opens as a panel at the bottom of the screen, so no photo tile or card can cut it off; tap outside to close. */
+.fl-more[open]>summary::before{content:'';position:fixed;inset:0;background:rgba(8,10,14,.55);z-index:1000;cursor:default}
+.fl-more[open]>.fl-menu{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));top:auto;z-index:1001;max-width:440px;margin:0 auto;padding:16px;gap:10px;font-size:16px;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);border:1px solid var(--gold,#c9a24a)}
+.fl-more[open]>.fl-menu .btn-xs{min-height:46px;font-size:16px;justify-content:center;width:100%}.fl-more[open]>.fl-menu select{min-height:44px;font-size:16px}
+.fl-ph:has(details[open]),.fl-ph:has(details[open]) img{transform:none!important}
+.fl-ph:has(details[open]),.fl-doc:has(details[open]),.fl-ph-more:has(details[open]){z-index:60!important;position:relative}.fl-ph-more:has(details[open]){position:absolute}
 .fl-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px;margin-top:10px}
 .fl-doc{display:flex;flex-direction:column;gap:10px;border:1px solid var(--bdr);border-radius:14px;background:var(--bg2);padding:12px 12px 10px;box-shadow:0 1px 3px rgba(16,24,40,.06);transition:border-color .15s,box-shadow .15s}
 .fl-doc:hover{border-color:var(--gold,#c9a24a);box-shadow:0 6px 16px rgba(16,24,40,.1)}
@@ -5536,7 +5548,8 @@ async function hmLoad(){
     [crCan('reports')?'reports':'refs','Reports','Weekly reports, referrals, marketing','/crm-art/tip-house.jpg',!crPm()],['ask','Ask Eagle I','Ask anything, or talk','/crm-art/setup-emails.jpg',true]];
   const card=(title,icon,body,empty,foot='')=>`<section class="hm-card"><h2 class="hm-h">${hmI(icon)}${title}</h2>${body||`<div class="hm-empty">${empty}</div>`}${foot}</section>`;
   // Top: the dashboard. Middle (in the page): Today, what needs a person. Bottom: what's coming and what happened.
-  box.innerHTML=hmMeet()+'<div id="hm-now"></div><div id="hm-dr"></div>'+dbHtml(d);
+  // The dashboard first; then what to do now, the daily report and the meeting button.
+  box.innerHTML=dbHtml(d)+'<div id="hm-now" class="hm-after"></div><div id="hm-dr"></div>'+hmMeet();
   bnLoad();drHome();
   dzLoad();
   const rest=document.getElementById('hm-rest');
@@ -6339,8 +6352,8 @@ function gcRender(){
   }).join('');
   el.innerHTML=`<div class="gc">
     ${g?`<div class="sm" style="margin:0 0 8px">${src}</div>`:''}
-    ${ph.length?`<div class="gc-sum">${cnt('late')?`<span class="gc-late">⚠ ${cnt('late')} late</span>`:''}<span class="gc-on">▶ ${cnt('underway')} underway</span><span class="gc-done">✓ ${cnt('done')} done</span><span class="gc-up">· ${cnt('upcoming')} coming up</span></div>
-    <div class="gc-scale">${marks.join('')}${tIn?`<span class="gc-tl" style="left:${at(today)}%">Today</span>`:''}</div>`:''}
+    ${ph.length?`<div class="gc-sum">${cnt('late')?`<span class="gc-late">⚠ ${cnt('late')} late</span>`:''}<span class="gc-on">▶ ${cnt('underway')} underway</span><span class="gc-done">✓ ${cnt('done')} done</span><span class="gc-up">${cnt('upcoming')} coming up</span></div>
+    <div class="gc-scale">${marks.join('')}${tIn?`<span class="gc-tl${at(today)>88?' r':at(today)<12?' l':''}" style="left:${at(today)}%">Today ▾</span>`:''}</div>`:''}
     <div class="gc-rows">${rows}${GC.edit===-1?(()=>{const last=ph.map(x=>x.end||x.start).filter(Boolean).sort().pop();const st=last?gcAdd(last,1):today;return gcForm({name:'',start:st,end:st,percent:0},-1);})():''}</div>
     ${GC.canEdit&&GC.edit===null?`<div class="pl-acts" style="margin-top:10px">${ph.length?`<button class="btn-xs" onclick="gcEditOpen(-1)">＋ Add a phase</button>`:''}${GC.versions>1?`<button class="btn-xs" onclick="gcUndo(this)">↩ Undo the last change</button>`:''}</div>
       <div class="sm" style="margin-top:6px">Tap a phase to change its dates or how far along it is. The PM’s daily updates change the chart too, once the PM approves.</div>`:''}
